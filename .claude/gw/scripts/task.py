@@ -161,6 +161,7 @@ def _config(root):
         config = gwconfig.load(root)
     except gwconfig.ConfigError as exc:
         raise Refused(f"cannot read .claude/gw.json ({exc}); fix it: python3 {HERE / 'config.py'} validate")
+    use_git_timeout(config)
     return config, Path(config["_root"]), gwconfig.task_record(config)
 
 
@@ -184,7 +185,13 @@ BRANCH_PREFIX = "agent/"
 MARK = "gw/current-task"
 
 
-GIT_TIMEOUT = 10.0  # seconds a git call may take (like config-guard.py's GIT_TIMEOUT); questions-guard.py runs these on every edit
+GIT_TIMEOUT = 10.0  # seconds a git call may take (like config-guard.py's); `taskRecord.gitTimeout` (E30) sets it per run; questions-guard.py runs these on every edit
+
+
+def use_git_timeout(config):
+    """E30 (D2): the git calls of this process take `taskRecord.gitTimeout` seconds (the default for a config `{}`)."""
+    global GIT_TIMEOUT
+    GIT_TIMEOUT = float(gwconfig.task_record(config)["gitTimeout"])
 
 
 class GitStuck(Exception):
@@ -233,6 +240,7 @@ def mark_task(root, config):
 def current_task(root, config):
     """(id, source): the current task and where it came from ("branch" or "mark"); (None, None) when there is none.
     The branch beats the mark."""
+    use_git_timeout(config)
     found = branch_task(root, config)
     if found:
         return found, "branch"

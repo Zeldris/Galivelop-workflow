@@ -182,6 +182,35 @@ class Hook(Snapshot):
         self.p.git("remote", "set-url", "origin", str(self.tmp / "missing.git"))
         self.assertBlocked(self.create(), "cannot query origin", "missing.git", "ls-remote")
 
+    def hang_git(self, seconds, limit):
+        """A `git` ahead on PATH that sleeps on `ls-remote`, and reviewGitTimeout set to `limit` in the working tree."""
+        wrapper = self.bin / "git"
+        wrapper.write_text(f'#!/bin/sh\ncase "$*" in *ls-remote*) sleep {seconds};; esac\n'
+                           f'exec "{shutil.which("git")}" "$@"\n')
+        wrapper.chmod(0o755)
+        gw = self.p.work / ".claude" / "gw.json"
+        cfg = json.loads(gw.read_text())
+        cfg["reviewGitTimeout"] = limit
+        gw.write_text(json.dumps(cfg))
+
+    def test_c2_a_git_that_hangs_blocks_with_the_limit_and_the_retry_command(self):
+        self.hang_git(5, 1)
+        code, out = self.create()
+        self.assertEqual(code, 2, out)
+        self.assertIn("took more than 1s", out)
+        self.assertIn("so the PR cannot be checked", out)
+        self.assertIn("retry: git -C", out)
+        self.assertIn("ls-remote origin refs/heads/", out)
+        self.assertIn("reviewGitTimeout", out)
+
+    def test_c2_a_longer_reviewGitTimeout_lets_a_slow_git_answer(self):
+        self.hang_git(2, 30)
+        self.assertBlocked(self.create(), "no review mark")  # git answered (slowly): the usual rule judges the PR
+
+    def test_c2_zero_means_no_limit(self):
+        self.hang_git(2, 0)
+        self.assertBlocked(self.create(), "no review mark")
+
     def test_branch_not_on_origin_blocked(self):
         self.assertBlocked(self.create(head="nowhere"), "not on origin", "push.sh nowhere")
 

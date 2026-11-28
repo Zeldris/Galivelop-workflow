@@ -516,8 +516,10 @@ def closed_tasks(root, cfg, since):
         path, done = files[0]["path"], files[0]["done"].lower()
         words = tuple(w.lower() for w in files[0].get("open") or [])
 
+        limit = config.context_guard(cfg or {})["gitTimeout"]  # E30 (D5): `contextGuard.gitTimeout`
+
         def git(*args):
-            r = subprocess.run(["git", "-C", str(root)] + list(args), capture_output=True, text=True, timeout=10)
+            r = subprocess.run(["git", "-C", str(root)] + list(args), capture_output=True, text=True, timeout=limit)
             return r.stdout if r.returncode == 0 else None
 
         def statuses(text):

@@ -278,6 +278,35 @@ class Restrictive(Guard):
                                stdin=event, env={"PATH": f"{fake}{os.pathsep}{os.environ.get('PATH', '')}"})
         self.assertDenies(out, "git did not answer", "symbolic-ref", "index.lock")
 
+    def set_guard_config(self, **changes):
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg.update(changes)
+        self.p.write(".claude/gw.json", json.dumps(cfg))
+
+    def test_e30_git_hanging_past_taskRecord_gitTimeout_fails_closed_naming_the_limit(self):
+        fake = self.tmp / "bin"
+        fake.mkdir()
+        (fake / "git").write_text(f'#!/bin/sh\nfor a in "$@"; do [ "$a" = symbolic-ref ] && exec sleep 60; done\n'
+                                  f'exec "{shutil.which("git")}" "$@"\n')
+        (fake / "git").chmod(0o755)
+        self.set_guard_config(taskRecord={"gitTimeout": 1})
+        import os
+        event = json.dumps({"tool_name": "Edit", "cwd": str(self.p.work), "tool_input": {"file_path": "src/app.py"}})
+        code, out = self.p.run(sys.executable, "-B", str(self.p.work / ".claude" / "gw" / "scripts" / "questions-guard.py"),
+                               stdin=event, env={"PATH": f"{fake}{os.pathsep}{os.environ.get('PATH', '')}"})
+        self.assertDenies(out, "git did not answer", "took more than 1s")
+
+    def test_e30_a_slow_is_code_sh_counts_as_code_past_questions_gitTimeout_and_not_before(self):
+        script = self.p.work / ".claude" / "gw" / "scripts" / "is-code.sh"
+        first, _, rest = (ROOT / "scripts" / "is-code.sh").read_text().partition("\n")
+        script.write_text(first + "\nsleep 2\n" + rest)
+        results = []
+        for limit in (1, 30):
+            self.set_guard_config(questions={"path": "docs/questions.md", "gitTimeout": limit})
+            results.append(self.hook("docs/a.md"))
+        self.assertDenies(results[0], "task C4", "Q-1")  # timed out: counted as code (the safe side)
+        self.assertEqual(results[1], "")  # answered in time: documentation
+
     def test_worktree_has_its_own_branch_and_mark(self):
         wt = self.tmp / "wt"
         self.p.git("worktree", "add", "-q", "-b", "agent/C9-side", str(wt))

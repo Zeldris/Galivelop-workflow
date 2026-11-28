@@ -88,10 +88,13 @@ def block(*lines):
     raise Blocked("\n".join(lines))
 
 
-def run(cmd, cwd=None, stdin=None):
+GIT_TIMEOUT = 120  # seconds per git call (E30, C2); project() sets `reviewGitTimeout` (0 = no limit)
+
+
+def run(cmd, cwd=None, stdin=None, timeout=None):
     try:
         return subprocess.run(cmd, cwd=cwd, env=GIT_ENV, capture_output=True, text=True, input=stdin,
-                              stdin=None if stdin is not None else subprocess.DEVNULL)
+                              stdin=None if stdin is not None else subprocess.DEVNULL, timeout=timeout)
     except OSError as exc:
         return subprocess.CompletedProcess(cmd, 127, "", str(exc))
 
@@ -804,6 +807,8 @@ def project():
     except config.ConfigError as exc:
         block(f"cannot read the project config: {exc}",
               f"fix it and retry: python3 {os.path.join(HERE, 'config.py')} validate")
+    global GIT_TIMEOUT
+    GIT_TIMEOUT = cfg["reviewGitTimeout"]
     root = str(cfg["_root"])
     real_root = os.path.realpath(root)
     try:
@@ -818,7 +823,13 @@ def project():
 
 
 def git(root, *args):
-    return run(["git", "-C", root, *args])
+    cmd = ["git", "-C", root, *args]
+    try:
+        return run(cmd, timeout=GIT_TIMEOUT or None)
+    except subprocess.TimeoutExpired:  # fail closed: a git that hangs must not let a PR through unchecked (E30, C2)
+        block(f"`git {args[0]}` took more than {GIT_TIMEOUT}s, so the PR cannot be checked.",
+              f"check the repository and the network, then retry: {shlex.join(cmd)} "
+              f"(or raise reviewGitTimeout in .claude/gw.json; 0 = no limit)")
 
 
 def has_commit(root, sha):

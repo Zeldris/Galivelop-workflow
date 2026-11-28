@@ -4,6 +4,7 @@ the deviations log, `new --related`). A temporary project laid out like one that
 output. Every case that expects a warning or a deny checks what it says, not only the exit code."""
 import json
 import os
+import re
 import shutil
 import sys
 import unittest
@@ -415,6 +416,22 @@ class VersionStamp(ScopeBase):
         code, err = self.staged_err(set())  # the project edited it: no longer an unchanged copy
         self.assertEqual(code, 0)
         self.assertIn("  src/b.py", err)
+
+    def test_e30_vendored_lookup_takes_its_time_limit_from_scopeGuard_vendoredTimeout(self):
+        self.p.write("src/b.py", "b = 5\n")
+        self.p.git("add", "-A")
+        code = ("import importlib.util, sys; from pathlib import Path\n"
+                "spec = importlib.util.spec_from_file_location('sg', '.claude/gw/scripts/scope-guard.py')\n"
+                "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n"
+                "m.rs.workflow_dir = lambda arg, root, cfg: Path('.')\n"
+                "m.rs.vendored = lambda root, workflow, timeout=None: print('LIMIT', timeout) or set()\n"
+                "sys.exit(m.staged(None))\n")
+        seen = []
+        for value in (None, 7):
+            self.set_config(scopeGuard={"mode": "warn"} if value is None else {"mode": "warn", "vendoredTimeout": value})
+            out = self.p.run(sys.executable, "-B", "-c", code, cwd=str(self.p.work))[1]
+            seen.append(re.search(r"LIMIT (\S+)", out).group(1))
+        self.assertEqual(seen, ["30", "7"])
 
     def test_hook_skips_a_stamp_only_edit_but_not_a_real_one(self):
         def edit(old, new):

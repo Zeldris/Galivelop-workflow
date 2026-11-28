@@ -481,7 +481,10 @@
         "review",
         "modes",
         "taskRecord",
-        "scopeGuard"
+        "scopeGuard",
+        "reviewGitTimeout",
+        "configGuard",
+        "doctor"
       ],
       "description": "Top-level keys of .claude/gw.json whose change does not make a branch push run the full check (E47): when the push's new commits change only these keys of the config, its related tests run. Any other key, an added, removed or broken config, and fullCheckSkipKeys itself still count as an environment change. The list replaces the default one."
     },
@@ -1290,9 +1293,10 @@
         "systemAdvice": {"type": "boolean", "default": true},
         "nearRatio": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.8},
         "warnedMax": {"type": "integer", "minimum": 1, "default": 32},
-        "clearAfterTask": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.25}
+        "clearAfterTask": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.25},
+        "gitTimeout": {"type": "integer", "minimum": 1, "maximum": 600, "default": 10, "description": "E30: seconds each git call of context_guard.py may take."}
       },
-      "default": {"cutoff": 0, "window": 200000, "autocompactShare": 0.8, "warn": 25, "alarm": 50, "charsPerToken": 3.5, "bigWindow": 1000000, "systemAdvice": true, "nearRatio": 0.8, "warnedMax": 32, "clearAfterTask": 0.25},
+      "default": {"cutoff": 0, "window": 200000, "autocompactShare": 0.8, "warn": 25, "alarm": 50, "charsPerToken": 3.5, "bigWindow": 1000000, "systemAdvice": true, "nearRatio": 0.8, "warnedMax": 32, "clearAfterTask": 0.25, "gitTimeout": 10},
       "description": "Startup-context guard (B21): recover.py --state compares the first turn after a /clear or a compaction with the compaction cutoff (cutoff tokens, or 0 = window x autocompactShare) and warns above warn percent and alarms above alarm percent; a second startup over alarm after a compaction is a loop. systemAdvice: when a big startup (over warn) weighs most in the system (prompt, tools, MCP), the loop alarm and the compaction-budget warning ask to disable unused connectors instead of /clear (D122). nearRatio (B31): when the task's compaction budget is already spent and the current context reaches this fraction of the cutoff, the Stop hook (before-stop.py) blocks once per stretch telling the agent to close the step before the next compaction; only with a known window (cutoff or window written in the project's contextGuard, or a [1m] model id); 0 = off. warnedMax (B31): sessions (transcripts) whose warned stretch that once-per-stretch marker (<git dir>/gw-context-warn) remembers; the oldest is dropped first. clearAfterTask (E66): when a roadmap row turned done in a commit of the current stretch and the conversation the stretch added since its startup (what a /clear drops) reaches this fraction of the cutoff, recover.py --state says so and the Stop hook blocks once per closed task (<git dir>/gw-clear-warn) asking for /clear before the next task; 0 = off."
     },
     "metrics": {
@@ -1517,6 +1521,40 @@
       "default": {"python": ["pyproject.toml", "requirements.txt", "setup.py", "setup.cfg", "Pipfile"], "node": ["package.json"], "go": ["go.mod"], "rust": ["Cargo.toml"]},
       "description": "E30: for each stack of gitignoreStacks, the root files (exact names) whose presence apply.py --init takes as the project using it when gitignoreStacks is empty. The object replaces the default one (a stack left out is no longer detected)."
     },
+    "reviewGitTimeout": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3600,
+      "default": 120,
+      "description": "E30: seconds each git call of review-before-main.sh (the main-branch guard of the Bash hook) may take; when one runs past it the hook blocks (fails closed) and says how to retry. 0 = no limit."
+    },
+    "configGuard": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gitTimeout": {"type": "integer", "minimum": 1, "maximum": 600, "default": 10, "description": "Seconds each git call of config-guard.py (the PreToolUse hook on Bash that looks at what a git command would change) may take; past it the hook cannot tell and asks."}
+      },
+      "default": {"gitTimeout": 10},
+      "description": "E30: limits of config-guard.py."
+    },
+    "doctor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutSeconds": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scout": {"type": "integer", "minimum": 1, "maximum": 3600, "default": 60, "description": "Seconds the scout comparison (gw-scout-updates) that doctor.py runs may take."},
+            "imagemagick": {"type": "integer", "minimum": 1, "maximum": 600, "default": 30, "description": "Seconds the ImageMagick probe of doctor.py may take."},
+            "gh": {"type": "integer", "minimum": 1, "maximum": 600, "default": 10, "description": "Seconds `gh auth status` may take in doctor.py."}
+          },
+          "default": {"scout": 60, "imagemagick": 30, "gh": 10}
+        }
+      },
+      "default": {"timeoutSeconds": {"scout": 60, "imagemagick": 30, "gh": 10}},
+      "description": "E30: limits of doctor.py's external calls (seconds); a call that runs past its limit counts as unavailable."
+    },
     "decisionsFile": {
       "type": "string",
       "default": "",
@@ -1602,9 +1640,10 @@
           "default": "docs/questions.md",
           "pattern": "^(?!/)(?!(.*/)?\\.\\.(/|$)).+[^/]$",
           "description": "Repo-relative path of the questions file that questions.py reads and rewrites (C1)."
-        }
+        },
+        "gitTimeout": {"type": "integer", "minimum": 1, "maximum": 600, "default": 30, "description": "E30: seconds each git call of questions-guard.py may take (the guard fails closed past it)."}
       },
-      "default": {"path": "docs/questions.md"},
+      "default": {"path": "docs/questions.md", "gitTimeout": 30},
       "description": "The questions file (C1-C3, C10): one entry per question for the user, answered by number with questions.py answer."
     },
     "privateCheck": {
@@ -1651,9 +1690,10 @@
         "requiredFor": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "default": ["feat", "fix", "hotfix"]},
         "sections": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true, "default": ["Goal", "Scope", "Acceptance", "Files", "Change log", "Verification"]},
         "logSections": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true, "default": ["Why", "Alternatives", "Changed because"]},
-        "pendingMarker": {"type": "string", "minLength": 1, "default": "pending"}
+        "pendingMarker": {"type": "string", "minLength": 1, "default": "pending"},
+        "gitTimeout": {"type": "integer", "minimum": 1, "maximum": 600, "default": 10, "description": "E30: seconds each git call of task.py (which questions-guard.py and scope-guard.py run on every edit) may take."}
       },
-      "default": {"enabled": false, "path": "docs/tasks", "requiredFor": ["feat", "fix", "hotfix"], "sections": ["Goal", "Scope", "Acceptance", "Files", "Change log", "Verification"], "logSections": ["Why", "Alternatives", "Changed because"], "pendingMarker": "pending"},
+      "default": {"enabled": false, "path": "docs/tasks", "requiredFor": ["feat", "fix", "hotfix"], "sections": ["Goal", "Scope", "Acceptance", "Files", "Change log", "Verification"], "logSections": ["Why", "Alternatives", "Changed because"], "pendingMarker": "pending", "gitTimeout": 10},
       "description": "Task record (C11, I-lifecycle design): with enabled true, the commit-msg hook (commit-message.py) requires that a commit of a type in requiredFor that changes code (what is-code.sh calls code; the files under path do not count) and is not WIP, a merge or the review mark touches <path>/<id>.md (with the headings of sections, in order) and ADDS a new file <path>/<id>/<date>-<agent>-<token>.md for each id of its Refs trailer: a first line `# <date> · <skill or session> · <commit or pendingMarker> · <id>` and a non-empty `## <heading>` for each of logSections (form only; REVIEW.md asks for the quality). The commit sha of an entry is not written into the file (that would dirty the tree after the commit): scripts/task.py resolves the pendingMarker from `git log --diff-filter=A`. Default off so installed projects keep working; this repo turns it on. Create the files with: python3 scripts/task.py new <id> and python3 scripts/task.py log <id> --agent <skill|session>."
     },
     "scopeGuard": {
@@ -1662,7 +1702,8 @@
       "properties": {
         "mode": {"type": "string", "enum": ["off", "warn", "block", "auto"], "default": "warn"},
         "skipStamps": {"type": "boolean", "default": true, "description": "B44: a change that only touches the stamped version (galivelop-workflow vX.Y.Z, version) is not a deviation (scope-guard.py), and review-scope.py --trivial does not count those lines. false = they count."},
-        "skipVendored": {"type": "boolean", "default": true, "description": "B44: a staged file that apply.py --vendored says is an unchanged copy of the workflow is not a deviation (pre-commit only; needs the workflow repo: $GW_WORKFLOW). false = it counts."}
+        "skipVendored": {"type": "boolean", "default": true, "description": "B44: a staged file that apply.py --vendored says is an unchanged copy of the workflow is not a deviation (pre-commit only; needs the workflow repo: $GW_WORKFLOW). false = it counts."},
+        "vendoredTimeout": {"type": "integer", "minimum": 1, "maximum": 600, "default": 30, "description": "E30: seconds the apply.py --vendored question of scope-guard.py may take; past it the files count as before (the safe side)."}
       },
       "default": {"mode": "warn"},
       "description": "Frozen scope (C13): scope-guard.py, a PreToolUse hook on Edit/Write/MultiEdit/NotebookEdit, compares the edited file with the `## Files` section of the current task's record (taskRecord.path/<id>.md; the current task as in questions-guard.py). A file outside it: warn = allowed with a warning once per task and file, and a line in <git common dir>/gw/deviations.jsonl (task.py deviations); block = denied; auto = block while modes.questions is true (restrictive), else warn; off = nothing. The record, its folder, the questions file and the log are always allowed; no task, no record or no Files section = allowed. The pre-commit hook checks the staged files the same way (outside Claude Code too): warns, or refuses in block mode. To go on: add the file to Files and explain it in the record's Change log, or open a new task: python3 scripts/task.py new <newid> --related <id>."
