@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.9.1` en `main`** (`664c0dd`, 2026-11-26; las tres fases hechas: revisión de B58-B61 con 3 leves arreglados, retro, `reviewed.sh`; CI de `664c0dd` en verde). Release de GitHub `v0.9.1` publicada (2026-11-26, sesión local; etiqueta sobre `664c0dd`) |
-| Siguiente paso | **`0.10` «Estable»**. **E29 hecha** (2026-11-28; ficha `docs/tasks/E29.md`, registro `docs/records/anonymization-review-E29.md`; Q-48..Q-58, todas a). **E30 hecha** (2026-11-28; ficha `docs/tasks/E30.md`, registro `docs/records/configurable-review-E30.md`; Q-59..Q-64, todas a; ola 1 con 43 claves nuevas, ola 2 y hallazgos 3 y 4 de la revisión en `pending.md`; `/code-review` del bloque con 8 arreglos, `Findings: 8`). Recordar al usuario: ramas viejas, alias N5/N6 en `gw.local.json` y `GW_LOCAL_JSON` (pending.md). Siguiente: **E8/E31** (mirar el roadmap). Presupuesto de compactaciones: 2 (3 gastadas) |
+| Siguiente paso | **`0.10` «Estable»**. **E29 y E30 hechas** (2026-11-28; registros `docs/records/anonymization-review-E29.md` y `configurable-review-E30.md`). Recordar al usuario: ramas viejas, alias N5/N6 en `gw.local.json` y `GW_LOCAL_JSON` (pending.md). **E8/E31 en curso** (2026-11-28; fichas `docs/tasks/E8.md` y `E31.md`; tres lectores de solo lectura, zonas A-C, dejan hallazgos en el scratchpad; falta consolidarlos en `docs/records/docs-review-E8.md`, decidir con el usuario y arreglar en E31). Siguiente: consolidar E8. Presupuesto de compactaciones: 2 (3 gastadas) |
 
 ### Fases
 
