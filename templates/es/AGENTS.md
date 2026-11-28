@@ -34,8 +34,9 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
   está haciendo. Una tarea a medias dice qué está hecho y qué falta.
 - Si hay que parar con algo a medias o en rojo: commit igualmente con `WIP:` al principio del mensaje y, en la
   bitácora, qué falla y por qué. Nunca dejar trabajo solo en local.
-- Push a la rama de trabajo con `bash .claude/gw/scripts/push.sh <rama>` (reintenta si falla por red, `pushRetryDelays`, y
-  da por subido solo lo que `git ls-remote` confirma). El push y el check largo, en segundo plano con `timeout` de 5400000 ms (90 min), sin bucles de espera.
+- Push a la rama de trabajo con `bash .claude/gw/scripts/push.sh <rama>` (reintenta si falla por red, `pushRetryDelays`,
+  y da por subido solo lo que `git ls-remote` confirma). El push y el check largo, en segundo plano con `timeout` de
+  5400000 ms (90 min), sin bucles de espera.
 - **Tras una llamada interrumpida o rechazada, `git status` y `git diff` antes de repetirla**: el cambio puede
   haberse guardado, o incluso subido, y repetirlo lo duplica.
 - Si la persona dice que se para, se para: se sube lo que haya, se deja la bitácora al día y no se sigue con nada más.
@@ -43,11 +44,11 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
   devuelve a la sesión principal); responde por número y `questions.py answer "5. a, 6. ok"` lo apunta.
 - **Al cerrar cada tarea o PR** (y cada fase), con todo subido y la bitácora al día, se pide un `/clear` en una línea,
   con el porqué (el contexto largo es casi todo el gasto); un «Siguiente» tras un cierre se contesta igual.
-- **Al cerrar cada bloque o fase, mira el CI de la última subida** con
-  `python3 .claude/gw/scripts/ci-status.py` (un rojo se lee con `--failed`, no con el registro entero del job). Un CI que no arranca (sin cuota, sin runners)
-  cuenta como rojo: se dice a la persona y no se da nada por comprobado en el CI. Entonces vale el check pasado en
-  local sobre el mismo commit (el de `.githooks/pre-push`) **solo si la persona lo confirma**, y se dice y se apunta en
-  la bitácora como «comprobado solo en local». Un CI que arrancó y falló nunca se sustituye así.
+- **Al cerrar cada bloque o fase, mira el CI de la última subida** con `python3 .claude/gw/scripts/ci-status.py` (un
+  rojo se lee con `--failed`, no con el registro entero del job). Un CI que no arranca (sin cuota, sin runners) cuenta
+  como rojo: se dice a la persona y no se da nada por comprobado en el CI. Entonces vale el check pasado en local sobre
+  el mismo commit (el de `.githooks/pre-push`) **solo si la persona lo confirma**, y se dice y se apunta en la bitácora
+  como «comprobado solo en local». Un CI que arrancó y falló nunca se sustituye así.
 
 ## Comprobar
 
@@ -73,13 +74,16 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
   `commitFormat: "conventional"` en `.claude/gw.json`, en la forma `tipo(id): …` (`feat`, `fix`, `docs`…), y con
   `commitRefs: true`, un trailer `Refs: <id>` en el último párrafo, antes de `Siguiente:`; lo comprueba `commit-msg`.
 - Cuerpo: qué se hizo, qué queda de esa tarea si no está cerrada, y estado del check.
-- **Última línea: `Siguiente: <próximo paso concreto>`**, en el mismo bloque final que las líneas de atribución, si las hay.
+- **Última línea: `Siguiente: <próximo paso concreto>`**, en el mismo bloque final que las líneas de atribución, si las
+  hay.
 - El commit con los arreglos de una revisión lleva `Findings: <n aceptados>`, y el de un trabajo que subió de peldaño,
   `Retries: <n>` (`metrics.py quality`), en el último párrafo con los demás trailers (`commit-msg` rechaza uno suelto).
 - Con `agentSignatures: false` en `.claude/gw.json`, el commit **no lleva firmas del agente** (ni `Co-Authored-By` de
   Claude, ni `Claude-Session`, ni «Generated with Claude Code», ni enlaces de sesión) y el gancho `commit-msg` rechaza
-  el mensaje que las traiga. En la nube, el gancho `Stop` de Claude Code puede pedir que se reescriba el autor o se
-  firme como Claude: no se sigue (la regla de este archivo manda). Tampoco se hace un commit solo para el ledger de métricas aunque lo pida: lo lleva el `pre-commit` del siguiente commit de trabajo.
+  el mensaje que las traiga.
+- En la nube, el gancho `Stop` de Claude Code puede pedir que se reescriba el autor o se firme como Claude: no se sigue
+  (la regla de este archivo manda). Tampoco se hace un commit solo para el ledger de métricas aunque lo pida: lo lleva
+  el `pre-commit` del siguiente commit de trabajo.
 
 ## Ramas y `{{protectedBranch}}`
 
@@ -100,33 +104,34 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
   «Relevos» con la confirmación de la persona: se sube directo (el `pre-push` corre el check) o, para un pull
   request, `python3 .claude/gw/scripts/ci-local.py --record` corre el CI en local y lo apunta; con esa línea verde
   subida, el gancho deja fusionar.
-- La rama de un subagente vuelve con `bash .claude/gw/scripts/merge-branch.sh <rama> $'<mensaje>\n\nSiguiente: <próximo paso>'`
-  (el mensaje acaba con el trailer que exige el `commit-msg`), que corre el check y los tests
-  relacionados, y limpia su worktree.
+- La rama de un subagente vuelve con
+  `bash .claude/gw/scripts/merge-branch.sh <rama> $'<mensaje>\n\nSiguiente: <próximo paso>'` (el mensaje acaba con el
+  trailer que exige el `commit-msg`), que corre el check y los tests relacionados, y limpia su worktree.
 
 ## Antes de ir a `{{protectedBranch}}`: tres fases
 
 Nunca sobre trabajo ya fusionado.
 
-1. **Código:** `git fetch origin {{protectedBranch}}` y revisión del diff contra `origin/{{protectedBranch}}` con
-   todos los hallazgos (en Claude Code, `/code-review --max-findings all`), con el criterio de `REVIEW.md`. Arreglos
-   con commit y subidos: lo grave o medio y lo que el propio arreglo rompe; lo leve se apunta como pendiente en la
-   bitácora y no vuelve a revisarse en ese PR. Solo el código necesita revisión: lo que casa con `content` de `.claude/gw.json` es
-   contenido. Tampoco se revisa lo copiado tal cual del flujo (`vendored`;
-   `python3 .claude/gw/scripts/review-scope.py --workflow <repo del flujo>` lista lo que sí: uno editado en el
-   proyecto entra). Un diff trivial (`review-scope.py --trivial` sale en 0: sin código o de `reviewTrivialLines` líneas o menos) se
-   revisa en la sesión, sin subagente. El encargo del revisor nombra `pendingFile` de `.claude/gw.json` con «no
-   informes de lo que ya está aquí»; los arreglos de la revisión van a un subagente `sonnet`, salvo ganchos, guardas, seguridad y los
-   scripts que llaman (`opus`, como en `gw-orchestrate-dealer`).
-   **En una rama larga, esta fase se adelanta a cada bloque cerrado:** revisión solo del diff desde la
-   última revisión de bloque (el último commit con el trailer `Findings:`; el `commit-msg` avisa cuando el bloque pasa
-   de `changeSize.block` líneas), para que una sola revisión de muchos commits no deje módulos sin mirar; antes de `{{protectedBranch}}`, solo lo que quede desde entonces.
-2. **Entorno:** la skill `gw-opt-tokens` y luego `retro` (más `/gw-opt-ai` si hubo medidas con un modelo de IA local: la lanza la persona, el agente se lo pide). Sus
-   propuestas se **presentan a la persona**; lo que confirme se aplica en la rama. Una retro escrita sin presentarla no
-   vale. Si la persona pidió ir a `{{protectedBranch}}` y no está para decidir la retro, se deja todo listo (retro con
-   `**Estado:** pendiente`, check en verde sobre la fusión con `{{protectedBranch}}`, descripción del pull request) y
-   se para antes de `reviewed.sh`: su confirmación de la retro es el único paso que falta; la decisión no se escribe
-   por ella.
+1. **Código:** `git fetch origin {{protectedBranch}}` y revisión del diff contra `origin/{{protectedBranch}}` con todos
+   los hallazgos (en Claude Code, `/code-review --max-findings all`), con el criterio de `REVIEW.md`. Arreglos con
+   commit y subidos: lo grave o medio y lo que el propio arreglo rompe; lo leve se apunta como pendiente en la bitácora
+   y no vuelve a revisarse en ese PR. Solo el código necesita revisión: lo que casa con `content` de `.claude/gw.json`
+   es contenido. Tampoco se revisa lo copiado tal cual del flujo (`python3
+   .claude/gw/scripts/review-scope.py --workflow <repo del flujo>` lista lo que sí se revisa: uno editado en el proyecto
+   entra). Un diff trivial (`review-scope.py --trivial` sale en 0: sin código o de `reviewTrivialLines` líneas o menos)
+   se revisa en la sesión, sin subagente. El encargo del revisor nombra `pendingFile` de `.claude/gw.json` con «no
+   informes de lo que ya está aquí»; los arreglos de la revisión van a un subagente `sonnet`, salvo ganchos, guardas,
+   seguridad y los scripts que llaman (`opus`, como en `gw-orchestrate-dealer`). **En una rama larga, esta fase se
+   adelanta a cada bloque cerrado:** revisión solo del diff desde la última revisión de bloque (el último commit con el
+   trailer `Findings:`; el `commit-msg` avisa cuando el bloque pasa de `changeSize.block` líneas), para que una sola
+   revisión de muchos commits no deje módulos sin mirar; antes de `{{protectedBranch}}`, solo lo que quede desde
+   entonces.
+2. **Entorno:** la skill `gw-opt-tokens` y luego `retro` (más `/gw-opt-ai` si hubo medidas con un modelo de IA local: la
+   lanza la persona, el agente se lo pide). Sus propuestas se **presentan a la persona**; lo que confirme se aplica en
+   la rama. Una retro escrita sin presentarla no vale. Si la persona pidió ir a `{{protectedBranch}}` y no está para
+   decidir la retro, se deja todo listo (retro con `**Estado:** pendiente`, check en verde sobre la fusión con
+   `{{protectedBranch}}`, descripción del pull request) y se para antes de `reviewed.sh`: su confirmación de la retro es
+   el único paso que falta; la decisión no se escribe por ella.
 3. **Cierre:** si la fase 2 trajo código, revisión solo de esos commits y sus arreglos; luego
    `bash .claude/gw/scripts/reviewed.sh` (escribe la marca de revisión, `{{reviewMark}}`, y hace su commit) y
    `git push`; para un pull request, su descripción con la skill `pr`. Solo entonces se sube a `{{protectedBranch}}`

@@ -78,7 +78,7 @@ The version follows [SemVer](https://semver.org/) and lives **only** in `.claude
 | A new skill or hook, or a compatible improvement | **minor** |
 | Fixes | **patch** |
 
-Only the latest published minor gets patches (plan §7): a harvest sends fixes to its next patch (`0.5.x` today) and new features to the next minor not yet under way (`0.7` today, with `0.6` being built), following the [roadmap](../roadmap.en.md).
+Only the latest published minor gets patches (plan §7): a harvest sends fixes to its next patch and new features to the next minor not yet under way, following the [roadmap](../roadmap.en.md).
 
 To split a patch off the minor's branch, from the patch branch: `bash scripts/backport.sh [--from <branch>] <sha>...` applies the commits with `cherry-pick -x` (oldest first; `-m 1` for merges), resolves with the patch's version any conflict that is only in the log or the roadmap, skips the ones that end empty and finally checks that every sha is in the patch; on a code conflict it stops and says what to do and which shas remain. With `--from` it also brings, in a commit of its own, the harvest files the branch has and the patch lacks (`version.py --release` requires them); with no shas, `--from` brings just those, and `--refs <id>` sets the `Refs:` id of that commit when the patch branch's `commit-msg` accepts none of the brought commits' ids.
 
@@ -128,8 +128,9 @@ the project that installs the flow go without backticks, or with the full path i
 
 - **Commit and push at every stable point**, never more than 30-45 minutes without pushing; **the log in the same
   commit**.
-- Message in Spanish; first line with the phase (`Fase 4: …`); body with what was done, what is left and the state of
-  the tests; **last line `Siguiente: <next concrete step>`**, in the same final block as the attribution.
+- Message in Spanish; first line in Conventional Commits with the roadmap id as scope (`feat(D12): …`); body with what
+  was done, what is left and the state of the tests; **last paragraph, trailers only**: `Refs: <id>` and, at the end,
+  `Siguiente: <next concrete step>`. No agent signatures or attribution.
 - If you must stop with something red: commit with `WIP:` at the start and, in the log, what fails and why.
 - **To `main` only with the person's confirmation**, and `/code-review` of the diff against `origin/main` first. `main`
   is the latest published version, the one other projects install.

@@ -72,11 +72,12 @@ Los comprueba el `commit-msg` (`commitFormat`, `commitRefs`, `commitNext` y `age
 - Se trabaja en la rama que indique la bitácora.
 - **A `main` solo con confirmación del usuario**, y antes las tres fases del flujo:
   1. **Código:** tras `/clear` o en un subagente limpio, `/code-review` del diff contra `origin/main` (con `git fetch`
-     antes) sin lo copiado tal cual del flujo (`vendored`: `python3 scripts/review-scope.py` lista lo que se revisa,
-     D82; uno editado aquí sí entra); un diff trivial (`review-scope.py --trivial` sale en 0: sin
-     código o de `reviewTrivialLines` líneas o menos) se revisa en la sesión, sin subagente (B27); el revisor recibe `pendingFile` («no informes de lo que ya está
+     antes) sin lo copiado tal cual del flujo (`python3 scripts/review-scope.py` lista lo que se revisa, D82; uno editado
+     aquí sí entra); un diff trivial (`review-scope.py --trivial` sale en 0: sin código o de `reviewTrivialLines` líneas o
+     menos) se revisa en la sesión, sin subagente (B27); el revisor recibe `pendingFile` («no informes de lo que ya está
      aquí», D113); arreglos subidos con sus tests. En una rama larga se adelanta a cada bloque cerrado (aviso del
-     `commit-msg` desde `changeSize.block`), solo del diff desde el último `Findings:`; antes de `main`, lo que quede y lo leve de `pendingFile`.
+     `commit-msg` desde `changeSize.block`), solo del diff desde el último `Findings:`; antes de `main`, lo que quede y lo
+     leve de `pendingFile`.
   2. **Entorno:** `/gw-opt-tokens` y `/retro`; sus propuestas se presentan al usuario y lo que confirme se aplica en la
      rama (lo general para el flujo se aplica aquí mismo: este repo es el flujo). Si el usuario pidió ir a `main` y no
      está para decidir la retro: todo listo (retro con `**Estado:** pendiente`, check en verde sobre la fusión con

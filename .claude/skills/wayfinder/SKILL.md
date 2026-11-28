@@ -142,11 +142,11 @@ This section is the only change to the upstream skill. The workflow has no issue
 (`.claude/gw/wayfinder.md`) names a tracker or other folders. Where the text above names the tracker, a label, an
 assignee or `/setup-matt-pocock-skills`, this section wins: map those words onto these files.
 
-- **Map:** `docs/mapas/<effort>.md`, with the body above plus a `## Tickets` checklist after `## Notes`. The checklist
+- **Map:** `docs/maps/<effort>.md`, with the body above plus a `## Tickets` checklist after `## Notes`. The checklist
   is the only place a ticket's state lives: one line per ticket, in frontier order, as
   `- [ ] [<title>](<effort>/NN-<slug>.md) · <type> · blocked by: NN, NN · claimed: <branch>` (drop the parts that
   do not apply). `<type>` replaces the `wayfinder:<type>` label.
-- **Ticket:** `docs/mapas/<effort>/NN-<slug>.md`, numbered from `01`, one file per ticket, holding `## Question` and,
+- **Ticket:** `docs/maps/<effort>/NN-<slug>.md`, numbered from `01`, one file per ticket, holding `## Question` and,
   once resolved, `## Answer`. The title is the ticket's name.
 - **Closed** means the line is checked. **Frontier:** the unchecked lines with no `claimed:` whose blockers are all checked; first in list order wins.
 - **Claim:** add `claimed: <branch>` to the line, then commit and push before any other work, so a session on

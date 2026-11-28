@@ -35,7 +35,8 @@ Each session may run in a throwaway container: **what is not pushed does not exi
 - If you have to stop with something half-done or red: commit anyway with `WIP:` at the start of the message and, in
   the log, what fails and why. Never leave work only on the local machine.
 - Push with `bash .claude/gw/scripts/push.sh <branch>` (retries network failures, `pushRetryDelays`; pushed is only what
-  `git ls-remote` confirms). Push and long check run in the background with a `timeout` of 5400000 ms (90 min): wait for their notice, never poll.
+  `git ls-remote` confirms). Push and long check run in the background with a `timeout` of 5400000 ms (90 min): wait for
+  their notice, never poll.
 - **After an interrupted or rejected call, run `git status` and `git diff` before repeating it**: the change may
   already be saved, or even pushed, and repeating it duplicates it.
 - If the person says stop, stop: push what there is, leave the log up to date and do nothing else.
@@ -43,11 +44,11 @@ Each session may run in a throwaway container: **what is not pushed does not exi
   them to the main session); they answer by number and `questions.py answer "5. a, 6. ok"` records it.
 - **When each task or PR closes** (and each phase), with everything pushed and the log up to date, ask for a `/clear`
   in one line, saying why (a long context is almost all the spend); a "next" after a close gets the same answer.
-- **When each block or phase closes, look at the CI of the last push** with
-  `python3 .claude/gw/scripts/ci-status.py` (read a red with `--failed`, not with the whole job log). A CI that does not start (no quota, no
-  runners) counts as red: tell the person and treat nothing as checked by CI. Then the check passed locally on the
-  same commit (the one `.githooks/pre-push` runs) counts **only if the person confirms it**, and it is said and logged
-  as "checked only locally". A CI that started and failed is never replaced this way.
+- **When each block or phase closes, look at the CI of the last push** with `python3 .claude/gw/scripts/ci-status.py`
+  (read a red with `--failed`, not with the whole job log). A CI that does not start (no quota, no runners) counts as
+  red: tell the person and treat nothing as checked by CI. Then the check passed locally on the same commit (the one
+  `.githooks/pre-push` runs) counts **only if the person confirms it**, and it is said and logged as
+  "checked only locally". A CI that started and failed is never replaced this way.
 
 ## Checking
 
@@ -77,8 +78,10 @@ Each session may run in a throwaway container: **what is not pushed does not exi
   `Retries: <n>` (`metrics.py quality`), in the last paragraph with the other trailers (commit-msg rejects a loose one).
 - With `agentSignatures: false` in `.claude/gw.json`, the commit carries **no agent signatures** (no Claude
   `Co-Authored-By`, no `Claude-Session`, no "Generated with Claude Code", no session links) and the `commit-msg` hook
-  rejects a message that has them. In the cloud, Claude Code's `Stop` hook may ask to rewrite the author or sign as
-  Claude: it is not followed (this file's rule wins). Nor is a commit made only for the metrics ledger, even if it asks: the next work commit's `pre-commit` carries it.
+  rejects a message that has them.
+- In the cloud, Claude Code's `Stop` hook may ask to rewrite the author or sign as Claude: it is not followed (this
+  file's rule wins). Nor is a commit made only for the metrics ledger, even if it asks: the next work commit's
+  `pre-commit` carries it.
 
 ## Branches and `{{protectedBranch}}`
 
@@ -107,26 +110,25 @@ Each session may run in a throwaway container: **what is not pushed does not exi
 
 Never on work that is already merged.
 
-1. **Code:** `git fetch origin {{protectedBranch}}`, then a review of the diff against `origin/{{protectedBranch}}`
-   with every finding (in Claude Code, `/code-review --max-findings all`), with the criteria of `REVIEW.md`. Fixes
-   committed and pushed: what is serious or medium, and what the fix itself breaks; minor findings are logged as
-   pending and not reviewed again in that PR. Only code needs review: what matches `content` in `.claude/gw.json` is content.
-   Files copied unchanged from the workflow (`vendored`) are not reviewed either (`python3
-   .claude/gw/scripts/review-scope.py --workflow <workflow repo>` lists what is: one edited in the project is). A
-   trivial diff (`review-scope.py --trivial` exits 0: no code, or `reviewTrivialLines` changed lines or fewer) is reviewed in the session, without a
-   subagent. The reviewer's brief names `pendingFile` from `.claude/gw.json` with "do not report what is already
-   there"; the review's fixes go to a `sonnet` subagent, except hooks, guards, security and the scripts they call
-   (`opus`, as in `gw-orchestrate-dealer`).
-   **On a long branch, this phase moves forward to each closed block:** a review of the diff since the last block
-   review only (the last commit with a `Findings:` trailer; the commit-msg hook warns when the block passes
-   `changeSize.block` lines), so one review of many commits does not leave modules unread;
-   before `{{protectedBranch}}`, only what is left since then.
-2. **Environment:** the `gw-opt-tokens` skill, then `retro` (plus `/gw-opt-ai` if there were measurements with a local AI
-   model: the person launches it, the agent asks them to). Their proposals are **presented to the person**; what they confirm is applied on the branch. A retro written
-   without presenting it does not count. If the person asked to go to `{{protectedBranch}}` and is not there to decide
-   the retro, leave everything ready (retro with `**Status:** pending`, check green on the merge with
-   `{{protectedBranch}}`, pull request description) and stop before `reviewed.sh`: their confirmation of the retro is
-   the only missing step; do not write the decision for them.
+1. **Code:** `git fetch origin {{protectedBranch}}`, then a review of the diff against `origin/{{protectedBranch}}` with
+   every finding (in Claude Code, `/code-review --max-findings all`), with the criteria of `REVIEW.md`. Fixes committed
+   and pushed: what is serious or medium, and what the fix itself breaks; minor findings are logged as pending and not
+   reviewed again in that PR. Only code needs review: what matches `content` in `.claude/gw.json` is content. Files
+   copied unchanged from the workflow are not reviewed either (`python3
+   .claude/gw/scripts/review-scope.py --workflow <workflow repo>` lists what is reviewed: one edited in the project
+   is). A trivial diff (`review-scope.py --trivial` exits 0: no code, or `reviewTrivialLines` changed lines or fewer) is
+   reviewed in the session, without a subagent. The reviewer's brief names `pendingFile` from `.claude/gw.json` with "do
+   not report what is already there"; the review's fixes go to a `sonnet` subagent, except hooks, guards, security and
+   the scripts they call (`opus`, as in `gw-orchestrate-dealer`). **On a long branch, this phase moves forward to each
+   closed block:** a review of the diff since the last block review only (the last commit with a `Findings:` trailer;
+   the commit-msg hook warns when the block passes `changeSize.block` lines), so one review of many commits does not
+   leave modules unread; before `{{protectedBranch}}`, only what is left since then.
+2. **Environment:** the `gw-opt-tokens` skill, then `retro` (plus `/gw-opt-ai` if there were measurements with a local
+   AI model: the person launches it, the agent asks them to). Their proposals are **presented to the person**; what they
+   confirm is applied on the branch. A retro written without presenting it does not count. If the person asked to go to
+   `{{protectedBranch}}` and is not there to decide the retro, leave everything ready (retro with `**Status:** pending`,
+   check green on the merge with `{{protectedBranch}}`, pull request description) and stop before `reviewed.sh`: their
+   confirmation of the retro is the only missing step; do not write the decision for them.
 3. **Close:** if phase 2 brought code, review only those commits and their fixes; then
    `bash .claude/gw/scripts/reviewed.sh` (writes the review mark, `{{reviewMark}}`, and commits it) and `git push`;
    for a pull request, its description with the `pr` skill. Only then push to `{{protectedBranch}}` or create the
