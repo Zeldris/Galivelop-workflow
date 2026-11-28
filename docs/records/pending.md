@@ -546,3 +546,25 @@ El importante se arregló en D172 (el aviso de D169 solo corre en el repo del fl
 
 - `0.11` · **D179 n.º 15 (`gw-update`):** la skill busca el clon a mano (`workflowClone`, `workflowCloneAlso`, `{owner}`/`{repo}`, sin distinguir mayúsculas) aunque `config.find_workflow_clone` ya lo hace. Arreglo: orden `config.py workflow-clone` y la skill la usa (usuario, 2026-11-26).
 - `0.10` · **D179 n.º 19 (`fullCheckSkipKeys`):** el valor por defecto difiere entre `schema/gw.schema.json`, `templates/gw.json` (`review`, `wholeReadShortLines`) y las filas de `docs/{es,en}/config.md` (les faltan `testUnitTimeout`, `pushRetryDelays`, `pushLsRemoteTimeout`, `decisionsFile`, `taskRecord`, `scopeGuard`); ya en `main` (usuario, 2026-11-26).
+
+
+## De la revisión de valores configurables (E30, ola 2)
+
+Informe: `docs/records/configurable-review-E30.md`. Todos leves y sin riesgo para la `0.10`; ninguno cambia el
+comportamiento por defecto.
+
+- `0.11` · **Claves nuevas por valor repetido** (cada una con su defecto actual): `fetchDeepen` 200 (`git fetch --deepen` que
+  sugieren 7 sitios, D29, C3 `reviewFetchDeepen`) y `harvest.fetchDepth` 500; `stopPsTimeout` 10 (D6) y `stopCiMarkKeep` 32 (D7)
+  en `before-stop.py`; `wipAncestorDepth` 20 (D9), `prepushListCommits` 20 (D10) y `prepushShownLines` 10 (D12) en el
+  `pre-push`; `privateCheck.binarySniffBytes` 8000 (D16); `subagentAgentFileBytes` 20000 (D17); `ciStatusMaxPages` 10 (D19,
+  hoy el tope de 1000 check-runs es silencioso); `trace.snippetChars` 160 (D23); `roadmap.descriptionChars` 80 (D24);
+  `modes.shownChars` 160/120 (D25, o dejarlo).
+- `0.11` · **Tiempo límite de `front.py` (C20):** `npm ci`, `docker info`, `git ls-files` y Stylelint/Playwright no tienen
+  `timeout`; una instalación colgada bloquea sin límite. Una clave `front.timeout` con su defecto.
+- `0.11` · **Unificar las tres listas de rutas protegidas (C4/C5):** `GUARD_PATHS` de `review-before-main.sh`,
+  `EXACT`/`TREES`/`ANCESTORS` de `config-guard.py` y `protectedPaths` del esquema dicen casi lo mismo; leer las tres de
+  `protectedPaths` (con cuidado: es una lista de seguridad y `config-guard.py` falla cerrado).
+- `0.11` · **A confirmar o decidir:** B10 (`doctor.py` aplica `instructionLines` también a `SKILL.md`; clave aparte solo si
+  alguien quiere otro tope), C12 (`BASE_ENV` de `ci-local.py`, lista de seguridad; ya existe `ciLocalPassEnv`), C13
+  (`PACKAGE_VERB`; ya existe `ciSystemCommands`) y A18 (comprobar que cada clave `subagentCap…` sale en `docs/{es,en}/config.md`).
+- Se quedan como están por contrato (A7): los recortes de texto de los mensajes de error de `handoff.py` (60-100 caracteres).
