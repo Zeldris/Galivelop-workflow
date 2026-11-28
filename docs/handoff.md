@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.9.1` en `main`** (`664c0dd`, 2026-11-26; las tres fases hechas: revisión de B58-B61 con 3 leves arreglados, retro, `reviewed.sh`; CI de `664c0dd` en verde). Release de GitHub `v0.9.1` publicada (2026-11-26, sesión local; etiqueta sobre `664c0dd`) |
-| Siguiente paso | **`0.10` «Estable»**. **E29 y E30 hechas** (2026-11-28; registros `docs/records/anonymization-review-E29.md` y `configurable-review-E30.md`). Recordar al usuario: ramas viejas, alias N5/N6 en `gw.local.json` y `GW_LOCAL_JSON` (pending.md). **E8 hecha** (2026-11-28; registro `docs/records/docs-review-E8.md`, 49 hallazgos; Q-65..Q-67 contestadas «a», 2026-11-28). Siguiente: **E31**: los 12 mecánicos M1-M12, más renombrar `docs/mapas` a `docs/maps` en `wayfinder` (Q-65), `AGENTS.md` se queda (solo `vendored` y reenvuelto, Q-66) y `config.md` solo acorta duplicados (M7; partirlo, a `pending.md`, Q-67). **Antes de cerrar la `0.10`, lanzar `gw-harvest`** (usuario, 2026-11-28; `pending.md`). Presupuesto de compactaciones: 2 (3 gastadas) |
+| Siguiente paso | **`0.10` «Estable»**. **E29 y E30 hechas** (2026-11-28; registros `docs/records/anonymization-review-E29.md` y `configurable-review-E30.md`). Recordar al usuario: ramas viejas, alias N5/N6 en `gw.local.json` y `GW_LOCAL_JSON` (pending.md). **E8 hecha** (2026-11-28; registro `docs/records/docs-review-E8.md`, 49 hallazgos; Q-65..Q-67 contestadas «a», 2026-11-28). **E31 hecha** (2026-11-28; los 12 mecánicos M1-M12, `docs/maps` en `wayfinder`; leves de E8 y partir `config.md` en `pending.md`). Siguiente: revisión del bloque E29-E31 (`/code-review` desde el último `Findings:`), CHANGELOG de la `0.10` y las tres fases antes de `main`. **Antes de cerrar la `0.10`, lanzar `gw-harvest`** (usuario, 2026-11-28; `pending.md`). Presupuesto de compactaciones: 2 (3 gastadas) |
 
 ### Fases
 
@@ -30,12 +30,10 @@
 
 ## Para la próxima publicación
 
-**Política de versiones** (usuario, 2026-11-01, plan §7): solo la última menor publicada recibe parches (hoy la `0.5`);
+**Política de versiones** (usuario, 2026-11-01, plan §7): solo la última menor publicada recibe parches (la última menor publicada, `0.9` al escribir esto);
 los evolutivos van a la siguiente menor que no esté en obra (`docs/roadmap.md`). Cada versión se publica en este repo
 (público), a lo sumo una al día. La sesión en la nube no puede subir etiquetas (403 del proxy): la release, a mano o
 desde una sesión local.
-
-**Orden de publicación** (usuario, 2026-11-15): primero el parche `0.6.2` (D109-D115) desde su rama `version/0.6.2`, sacada de `main`; después la `0.7.0` desde esta rama, con `main` ya traído.
 
 ## Hecho (5 últimas)
 
