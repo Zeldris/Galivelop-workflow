@@ -76,6 +76,7 @@ the same and prints nothing at all. Project root: config.find_root (never the cu
 Python 3.8+ standard library only.
 """
 import argparse
+import contextlib
 import datetime
 import glob
 import json
@@ -93,7 +94,7 @@ sys.path.insert(0, HERE)
 import config  # noqa: E402
 import session_log  # noqa: E402
 
-GIT_TIMEOUT = 30  # seconds per git call; the quality report takes `metrics.gitTimeout` instead (same default)
+GIT_TIMEOUT = 30  # seconds per git call; each command that runs git sets `metrics.gitTimeout` (same default) with git_timeout()
 FIELDS = (("input", "input_tokens"), ("cacheWrite", "cache_creation_input_tokens"),
           ("cacheRead", "cache_read_input_tokens"), ("output", "output_tokens"))
 TOKEN_KEYS = tuple(k for k, _ in FIELDS)
@@ -490,6 +491,17 @@ def alerts(root, cfg, today):
     return out
 
 
+@contextlib.contextmanager
+def git_timeout(cfg):
+    """C8: the git calls inside the block take `metrics.gitTimeout` seconds (the module default outside it)."""
+    global GIT_TIMEOUT
+    saved, GIT_TIMEOUT = GIT_TIMEOUT, config.metrics(cfg)["gitTimeout"]
+    try:
+        yield
+    finally:
+        GIT_TIMEOUT = saved
+
+
 def git(root, *args, ok=(0,)):
     """stdout of git; with `ok` holding more than 0, the exit code (for a git call that answers with it)."""
     try:
@@ -679,12 +691,8 @@ def quality_report(root, cfg, kind, day, write=False):
     settings = config.metrics(cfg)
     name, first, last = period_of(kind, day)
     rows = period_rows(root, settings, first, last)
-    global GIT_TIMEOUT
-    saved, GIT_TIMEOUT = GIT_TIMEOUT, settings["gitTimeout"]  # metrics.gitTimeout, for the git calls of this report
-    try:
+    with git_timeout(cfg):
         commits = history_commits(root)
-    finally:
-        GIT_TIMEOUT = saved
     signals, ignored = commit_signals(commits, first, last, settings["quality"], config.commit_wip_prefix(cfg))
     spend = summarize(rows, settings["prices"])
     if not signals and not rows:
@@ -767,8 +775,9 @@ def record(root, transcript, cfg):
             new.append((key, diff))
     if not new:
         return 0
-    branch = git(root, "rev-parse", "--abbrev-ref", "HEAD").strip()
-    refs = head_refs(root)
+    with git_timeout(cfg):
+        branch = git(root, "rev-parse", "--abbrev-ref", "HEAD").strip()
+        refs = head_refs(root)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     text = ""
     for (session, agent, model, day), diff in new:
@@ -930,6 +939,12 @@ def git_path(root, name):
 
 
 def stage_ledger(root, cfg, index_file=None):
+    """B36 (see _stage_ledger), with the git calls limited by `metrics.gitTimeout` (C8)."""
+    with git_timeout(cfg):
+        return _stage_ledger(root, cfg, index_file)
+
+
+def _stage_ledger(root, cfg, index_file=None):
     """B36: add the ledger to the commit being made. Returns (staged, why): staged True when `git add` ran; why says
     why not (None when the ledger has no changes, so there is nothing worth saying). Raises MetricsError if git fails."""
     settings = config.metrics(cfg)

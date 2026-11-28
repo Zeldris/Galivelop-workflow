@@ -779,6 +779,12 @@ def questions_path(config):
     return _section(config, "questions")["path"]
 
 
+def questions(config):
+    """The `questions` key as a dict (path, gitTimeout) (C1, E30): the questions file and the seconds the git/is-code.sh
+    calls of questions-guard.py may take."""
+    return _section(config, "questions")
+
+
 def modes(config):
     """The `modes` key as a dict (careful, questions, carefulExempt, carefulWorktrees) (C8, C6): on/off switches of the workflow's opt-out hooks."""
     return _section(config, "modes")
@@ -797,6 +803,22 @@ def scope_guard(config):
     out = _section(config, "scopeGuard")
     mode = out["mode"]
     out["effective"] = ("block" if modes(config)["questions"] else "warn") if mode == "auto" else mode
+    return out
+
+
+def doctor_timeouts(config):
+    """The `doctor.timeoutSeconds` key (E30) as a dict (scout, imagemagick, gh): the seconds each external call of
+    doctor.py may take; a missing or invalid value (or `{}`, an unreadable config) gives the schema default."""
+    props = _schema()["properties"]["doctor"]["properties"]["timeoutSeconds"]["properties"]
+    given = config.get("doctor")
+    given = given.get("timeoutSeconds") if isinstance(given, dict) else None
+    given = given if isinstance(given, dict) else {}
+    out = {}
+    for k, prop in props.items():
+        v = given.get(k, prop["default"])
+        ok = (isinstance(v, int) and not isinstance(v, bool) and v >= prop.get("minimum", v)
+              and v <= prop.get("maximum", v))
+        out[k] = v if ok else prop["default"]
     return out
 
 
@@ -1074,6 +1096,26 @@ def hook_stdin_wait(root=None):
 def schema_default(key):
     """The schema default of the top-level key `key` (the only place the defaults live)."""
     return _schema()["properties"][key]["default"]
+
+
+def int_setting(root, *path):
+    """E30: the integer at `path` (a top-level key, then inner keys: ("configGuard", "gitTimeout")) of the project's
+    config, for a script that must keep running when the config is unreadable (a guard hook, a git time limit): a
+    missing, unreadable or invalid config, or a value outside the schema's minimum and maximum, gives the schema
+    default, never an error (`config.py validate` and `load` are what reject the bad value)."""
+    node = _schema()["properties"][path[0]]
+    for key in path[1:]:
+        node = node["properties"][key]
+    default = node["default"]
+    try:
+        given = load(root)
+        for key in path:
+            given = given[key]
+    except (ConfigError, OSError, ValueError, KeyError, TypeError):
+        return default
+    ok = (isinstance(given, int) and not isinstance(given, bool) and given >= node.get("minimum", given)
+          and given <= node.get("maximum", given))
+    return given if ok else default
 
 
 SUBAGENT_KEYS = ("subagentCap", "subagentCapStep", "subagentCounterStaleDays", "subagentTranscriptBytes",

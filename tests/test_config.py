@@ -314,12 +314,48 @@ class Config(unittest.TestCase):
         self.write(VALID)
         default = {"cutoff": 0, "window": 200000, "autocompactShare": 0.8, "warn": 25, "alarm": 50,
                    "charsPerToken": 3.5, "bigWindow": 1000000, "systemAdvice": True, "nearRatio": 0.8,
-                   "warnedMax": 32, "clearAfterTask": 0.25}
+                   "warnedMax": 32, "clearAfterTask": 0.25, "gitTimeout": 10}
         self.assertEqual(json.loads(cli(self.tmp, "get", "contextGuard").stdout), default)
         self.assertEqual(config.context_guard({}), default)
         self.assertEqual(config.context_guard({"contextGuard": {"cutoff": 140000}}), dict(default, cutoff=140000))
         self.write(dict(VALID, contextGuard={"cutoff": 140000, "autocompactShare": 1, "warn": 10}))
         self.assertEqual(cli(self.tmp, "validate").returncode, 0)
+
+    def test_e30_time_limit_keys_keep_their_defaults_and_fail_closed_on_bad_values(self):
+        self.write(VALID)
+        defaults = {"reviewGitTimeout": 120, "configGuard": {"gitTimeout": 10},
+                    "doctor": {"timeoutSeconds": {"scout": 60, "imagemagick": 30, "gh": 10}},
+                    "metrics": {"gitTimeout": 30}}
+        for key, want in defaults.items():
+            got = json.loads(cli(self.tmp, "get", key).stdout)
+            self.assertEqual(got if key != "metrics" else {"gitTimeout": got["gitTimeout"]}, want, key)
+        self.assertEqual(config.context_guard({})["gitTimeout"], 10)
+        self.assertEqual(config.questions({}), {"path": "docs/questions.md", "gitTimeout": 30})
+        self.assertEqual(config.task_record({})["gitTimeout"], 10)
+        self.assertEqual(config.scope_guard({})["vendoredTimeout"], 30)
+        self.assertEqual(config.doctor_timeouts({}), {"scout": 60, "imagemagick": 30, "gh": 10})
+        self.assertEqual(config.doctor_timeouts({"doctor": {"timeoutSeconds": {"gh": 5, "scout": 0}}}),
+                         {"scout": 60, "imagemagick": 30, "gh": 5})  # 0 is under the minimum: the default
+        self.assertEqual(config.int_setting(self.tmp, "configGuard", "gitTimeout"), 10)
+        self.write(dict(VALID, configGuard={"gitTimeout": 25}, reviewGitTimeout=0))
+        self.assertEqual(cli(self.tmp, "validate").returncode, 0)
+        self.assertEqual(config.int_setting(self.tmp, "configGuard", "gitTimeout"), 25)
+        self.assertEqual(config.int_setting(self.tmp, "reviewGitTimeout"), 0)
+        for key, bad, where in (("reviewGitTimeout", -1, "$.reviewGitTimeout"), ("reviewGitTimeout", 3601, "$.reviewGitTimeout"),
+                                ("configGuard", {"gitTimeout": 0}, "$.configGuard.gitTimeout"),
+                                ("configGuard", {"gitTimeout": 601}, "$.configGuard.gitTimeout"),
+                                ("doctor", {"timeoutSeconds": {"gh": 0}}, "$.doctor.timeoutSeconds.gh"),
+                                ("doctor", {"timeoutSeconds": {"scout": "60"}}, "$.doctor.timeoutSeconds.scout"),
+                                ("contextGuard", {"gitTimeout": 0}, "$.contextGuard.gitTimeout"),
+                                ("questions", {"gitTimeout": 0}, "$.questions.gitTimeout"),
+                                ("taskRecord", {"gitTimeout": 0}, "$.taskRecord.gitTimeout"),
+                                ("scopeGuard", {"vendoredTimeout": 0}, "$.scopeGuard.vendoredTimeout")):
+            self.write(dict(VALID, **{key: bad}))
+            r = cli(self.tmp, "validate")
+            self.assertEqual(r.returncode, 2, (key, bad))
+            self.assertIn(where, r.stderr)
+            if key == "configGuard":  # a guard that cannot trust the value still runs, with the default
+                self.assertEqual(config.int_setting(self.tmp, "configGuard", "gitTimeout"), 10)
 
     def test_context_guard_bad_values_fail_with_their_reason(self):
         cases = [({"warn": 0}, "$.contextGuard.warn: must be at least 1, got 0"),

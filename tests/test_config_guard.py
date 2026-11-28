@@ -575,6 +575,33 @@ class GitTreeWrites(Base):
                    'git -c x=y merge hooks', 'git -C . merge hooks', 'git -c x=y -C . merge hooks',
                    'echo a && git merge hooks', 'cd src && git merge hooks'], self.HOOK)
 
+    def slow_git(self, seconds):
+        """A `git` ahead on PATH that sleeps before the git calls of the guard (they carry core.fsmonitor=false)."""
+        bin_dir = self.tmp / "slowbin"
+        bin_dir.mkdir()
+        wrapper = bin_dir / "git"
+        wrapper.write_text(f'#!/bin/sh\ncase "$*" in *core.fsmonitor=false*) sleep {seconds};; esac\n'
+                           f'exec "{shutil.which("git")}" "$@"\n')
+        wrapper.chmod(0o755)
+        return {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+
+    def guard_git(self, timeout, env):
+        path = self.p.work / ".claude" / "gw.json"
+        data = json.loads(path.read_text())
+        data["configGuard"] = {"gitTimeout": timeout}
+        path.write_text(json.dumps(data))
+        return self.p.run("python3", str(self.p.scripts / SCRIPT), env=env, stdin=json.dumps(
+            {"hook_event_name": "PreToolUse", "cwd": str(self.p.work), "tool_name": "Bash",
+             "tool_input": {"command": "git merge hooks"}}))
+
+    def test_e30_c1_a_git_call_past_configGuard_gitTimeout_asks_naming_the_limit(self):
+        env = self.slow_git(3)
+        self.assertAsks(self.guard_git(1, env), "took more than 1s", "cannot tell which files it changes")
+
+    def test_e30_c1_a_longer_configGuard_gitTimeout_lets_the_slow_git_answer(self):
+        env = self.slow_git(2)
+        self.assertAsks(self.guard_git(6, env), f"writes to {self.HOOK}:")
+
     def test_a_worktree_copy_of_a_protected_file_counts(self):
         self.asks(['git merge wt', 'git checkout wt', 'git cherry-pick wt'], ".claude/worktrees/agent-x/.claude/gw.json")
 

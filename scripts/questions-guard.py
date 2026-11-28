@@ -189,7 +189,8 @@ def is_code(rel, top, cfg):
             try:
                 r = subprocess.run(["bash", str(candidate), "--list", rel], cwd=str(top), capture_output=True, text=True,
                                    env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
-                                   stdin=subprocess.DEVNULL, timeout=30)
+                                   stdin=subprocess.DEVNULL,
+                                   timeout=config.questions(cfg)["gitTimeout"])
             except (OSError, subprocess.TimeoutExpired):
                 return True
             return r.returncode != 0 or rel in r.stdout.splitlines()

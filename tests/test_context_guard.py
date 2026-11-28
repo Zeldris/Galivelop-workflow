@@ -669,6 +669,24 @@ class ClearAfterTask(Base):  # E66: a task closed in the stretch with a long con
         self.roadmap("done", "done", "close E2")
         self.assertEqual(cg.closed_tasks(self.root, self.cfg(), ""), ["E1", "E2"])
 
+    def test_e30_closed_tasks_gives_git_the_time_limit_of_contextGuard_gitTimeout(self):
+        from unittest import mock
+        self.roadmap("done", "open", "close E1")
+        real = subprocess.run
+        for value, expected in ((None, 10), (77, 77)):
+            self.write_config({"roadmapFiles": [{"path": "docs/roadmap.md", "done": "done", "open": ["open"]}],
+                               "contextGuard": {"cutoff": 100000} if value is None
+                               else {"cutoff": 100000, "gitTimeout": value}})
+            seen = []
+
+            def spy(*a, **kw):
+                if a[0][3] in ("log", "show"):  # the git calls of closed_tasks (the config loader's carry no limit)
+                    seen.append(kw.get("timeout"))
+                return real(*a, **kw)
+            with mock.patch.object(subprocess, "run", spy):
+                self.assertEqual(cg.closed_tasks(self.root, self.cfg(), ""), ["E1"])
+            self.assertTrue(seen and set(seen) == {expected}, (value, seen))
+
     def test_a_row_born_done_or_reopened_does_not_count(self):
         self.roadmap("open", "open", "new row already done", "| E3 | x | done |\n")
         self.roadmap("open", "open", "E3 reopened", "| E3 | x | open |\n")

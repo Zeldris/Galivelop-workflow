@@ -610,6 +610,30 @@ class Quality(Base):
         self.assertEqual(metrics.GIT_TIMEOUT, 30, "restored after the report")
         self.assertEqual(metrics.config.metrics({})["gitTimeout"], 30, "the default is today's 30")
 
+    def test_c8_record_and_stage_ledger_give_git_the_configured_timeout_too(self):
+        # C8: metrics.gitTimeout applies to every git call of metrics.py, not only the quality report's
+        self.write_config({"metrics": {"gitTimeout": 55}})
+        self.write_log([line("m1", "2026-11-09T10:00:00Z")])
+        (self.root / LEDGER).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / LEDGER).write_text("{}\n")
+        (self.root / "code.py").write_text("x = 1\n")
+        self.git("add", "code.py")
+        cfg = metrics.config.load(self.root)
+        seen = []
+        real = subprocess.run
+
+        def spy(*a, **kw):
+            seen.append(kw.get("timeout"))
+            return real(*a, **kw)
+        from unittest import mock
+        with mock.patch.object(metrics.subprocess, "run", spy):
+            metrics.record(self.root, self.transcript, cfg)
+            record_seen, seen[:] = list(seen), []
+            metrics.stage_ledger(self.root, cfg)
+        self.assertTrue(record_seen and set(record_seen) == {55}, record_seen)
+        self.assertTrue(seen and set(seen) == {55}, seen)
+        self.assertEqual(metrics.GIT_TIMEOUT, 30, "restored after each command")
+
     def test_period_is_the_committer_date_utc(self):
         self.commit("feat(Q1): early", "Refs: Q1\nSiguiente: x", date="2020-02-29T23:59:59Z")
         self.commit("fix(Q1): in march", "Refs: Q1\nRetries: 4\nSiguiente: x", date="2020-03-01T00:00:00Z")
