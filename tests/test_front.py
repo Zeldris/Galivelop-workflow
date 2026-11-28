@@ -655,6 +655,21 @@ class Run(Base):
         self.assertNotIn("--grep-invert", pw)
         self.assertNotIn("--project", pw)
 
+    def test_playwrightArgs_replaces_the_default_flags(self):
+        """E30: front.playwrightArgs sets what goes between `test` and the project filters."""
+        self.cache()
+        self.fake(self.bin, "node", "npm")
+        self.write_config({"tokens": "design/tokens.json"})
+        code, out = self.main("run", "fast")
+        self.assertEqual(code, 0, out)
+        self.assertIn("--forbid-only --reporter line", self.calls()[1][0])
+        self.write_config({"tokens": "design/tokens.json", "playwrightArgs": ["--reporter", "dot"]})
+        code, out = self.main("run", "fast")
+        self.assertEqual(code, 0, out)
+        pw = self.calls()[-1][0]
+        self.assertIn("--reporter dot", pw)
+        self.assertNotIn("--forbid-only", pw)
+
     SNAP = "tests/home.spec.ts-snapshots/home-chromium-desktop-linux.png"
 
     def test_update_snapshots_brings_the_baselines_back_and_writes_the_stamp(self):

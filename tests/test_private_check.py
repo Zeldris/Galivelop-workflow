@@ -87,6 +87,20 @@ class Emails(Repo):
         code, out = self.check("--all", "--no-names")
         self.assertEqual(code, 0, out)
 
+    def test_allow_domains_replaces_the_built_in_public_domains(self):
+        """E30: privateCheck.allowDomains is the list of domains (and subdomains) that always pass."""
+        mine, example = "me" + AT + "corp.io", "a" + AT + "example.com"
+        self.write("docs/mail.md", mine + "\n" + example + "\n")
+        code, out = self.check("--all", "--no-names")
+        self.assertEqual(code, 1, out)
+        self.assertIn("e-mail " + mine, out)
+        self.assertNotIn("e-mail " + example, out)
+        self.write(".claude/gw.json", json.dumps(dict(BASE_CONFIG, privateCheck={"allowDomains": ["corp.io"]})))
+        code, out = self.check("--all", "--no-names")
+        self.assertEqual(code, 1, out)
+        self.assertIn("e-mail " + example, out)  # the list replaces the default one
+        self.assertNotIn("e-mail " + mine, out)
+
     def test_allow_lists_public_and_local(self):
         other = "boss" + AT + "corp.io"
         self.write("docs/team.md", PRIVATE_MAIL + "\n" + other + "\n")

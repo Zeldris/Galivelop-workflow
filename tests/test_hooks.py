@@ -1265,6 +1265,46 @@ class PrePushWorktree(Base):
         self.assertEqual(self.leftovers(), ["wt.other1", "wt.other1.d"])
         self.worktrees_before = 2
 
+    def test_a_marker_older_than_pushMarkerOrphanMinutes_is_removed(self):
+        p = self.p
+        self.gwdir.mkdir()
+        proc = subprocess.Popen(["true"]); proc.wait()
+        p.git("worktree", "add", "-q", "--detach", str(self.gwdir / "wt.other2.d"), "HEAD")
+        (self.gwdir / "wt.other2").write_text(f"{proc.pid}\n")
+        self.age(self.gwdir / "wt.other2", hours=2)  # under the default 24 h
+        self.configure(pushMarkerOrphanMinutes=60)
+        p.commit("short orphan time")
+        p.write("dirty", "untracked\n")
+        code, out = p.push("origin", "feature")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.leftovers(), [], "two hours old is an orphan once the limit is 60 minutes")
+
+    def test_a_bad_pushMarkerOrphanMinutes_is_refused_with_the_command(self):
+        p = self.p
+        self.configure(pushMarkerOrphanMinutes=0)
+        p.git("add", "-A"); p.git("commit", "-q", "--no-verify", "-m", "bad limit")
+        p.write("dirty", "untracked\n")
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("pushMarkerOrphanMinutes", out)
+        self.assertIn("validate", out)
+
+    def test_a_failing_check_shows_the_last_checkTailLines_lines(self):
+        p = self.p
+        p.write("check.sh", 'for i in $(seq 1 60); do echo "LINE$i"; done; exit 1\n')
+        p.commit("noisy red check")
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("check failed", out)
+        self.assertIn("LINE21", out)  # the default 40 lines: 21..60
+        self.assertNotIn("LINE20\n", out)
+        self.configure(checkTailLines=5)
+        p.commit("short tail")
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("LINE56", out)
+        self.assertNotIn("LINE55\n", out)
+
     def test_interrupting_the_hook_removes_its_worktree(self):
         p = self.p
         started = self.tmp / "started"
@@ -3924,6 +3964,71 @@ class PreCommit(Base):
         code, out = p.run("bash", hook, "--range", f"{p.base}..HEAD")
         self.assertNotEqual(code, 0, out)
         self.assertIn("rotate the credential", out)
+
+
+class PreCommitConfigurable(Base):
+    """E30: privateCheck.maxHits, keyFormats and secretNames in the pre-commit secret check (they only add)."""
+
+    def private(self, **keys):
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg["privateCheck"] = keys
+        self.p.write(".claude/gw.json", json.dumps(cfg))
+
+    def test_extra_key_format_is_refused_and_the_builtin_ones_stay(self):
+        p = self.p
+        p.write("src/a.txt", "id = ZZ123456\n")
+        self.assertEqual(p.commit("no extra format", ok=False).returncode, 0)
+        self.private(keyFormats=["ZZ[0-9]{6}"])
+        p.write("src/b.txt", "id = ZZ654321\n")
+        r = p.commit("extra format", ok=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("shaped like a key", r.stderr)
+        p.run("git", "reset", "-q")
+        p.write("src/b.txt", f"t = {FAKE_TOKEN}\n")
+        r = p.commit("built-in format", ok=False)
+        self.assertNotEqual(r.returncode, 0, "keyFormats adds to the built-in detectors, never replaces them")
+        self.assertIn("shaped like a key", r.stderr)
+
+    def test_a_key_format_grep_rejects_fails_closed_with_the_command(self):
+        p = self.p
+        self.private(keyFormats=["[[:foo:]]"])  # valid for Python, not for grep -E
+        p.write("src/a.txt", "nothing secret\n")
+        r = p.commit("bad regex", ok=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("privateCheck.keyFormats", r.stderr)
+        self.assertIn("rejects", r.stderr)
+        self.assertIn("config.py", r.stderr)
+
+    def test_an_unreadable_private_check_fails_closed_with_the_command(self):
+        p = self.p
+        self.private(keyFormats=["(unclosed"])  # not a regex for Python either: config.py refuses the file
+        p.write("src/a.txt", "nothing secret\n")
+        r = p.commit("unreadable", ok=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("cannot read the privateCheck settings", r.stderr)
+        self.assertIn("validate", r.stderr)
+
+    def test_extra_secret_name_counts_as_an_assignment_name(self):
+        p = self.p
+        p.write("src/a.py", 'HUNTER = "abcdefghijk"\n')
+        self.assertEqual(p.commit("no extra name", ok=False).returncode, 0)
+        self.private(secretNames=["hunter"])
+        p.write("src/b.py", 'Hunter = "abcdefghijk"\n')
+        r = p.commit("extra name", ok=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("assign a literal secret", r.stderr)
+
+    def test_max_hits_sets_how_many_findings_are_printed(self):
+        p = self.p
+        p.write("src/many.txt", "".join(f"k{i} = {FAKE_TOKEN}\n" for i in range(12)))
+        r = p.commit("twelve tokens", ok=False)
+        shown = [x for x in r.stderr.splitlines() if x.startswith("  ghp_")]
+        self.assertEqual(len(shown), 10, r.stderr)  # the default maxHits
+        p.run("git", "reset", "-q")
+        self.private(maxHits=3)
+        r = p.commit("twelve tokens", ok=False)
+        shown = [x for x in r.stderr.splitlines() if x.startswith("  ghp_")]
+        self.assertEqual(len(shown), 3, r.stderr)
 
 
 class PreCommitInstalledCopy(Base):

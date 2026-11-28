@@ -462,6 +462,16 @@ class WorkerWarning(Base):  # D119 and T1 of the 0.7.0 retro: general-purpose is
                     self.assertIn("without MCP tools and skills", note)
                     self.assertIn("~66-68k", note)
 
+    def test_subagentWorker_and_subagentReviewer_name_the_agents(self):
+        """E30: the agent names in the hint come from the config; the hint needs that agent's definition."""
+        (self.p.work / ".claude" / "gw.json").write_text(json.dumps(
+            dict(BASE_CONFIG, subagentCap=50, subagentWorker="my-worker", subagentReviewer="my-reviewer"), indent=2))
+        self.assertQuiet(self.gp())  # my-worker is not defined here
+        self.p.agent("my-worker", WorkerAgent.DEFINITION)
+        note = self.answer(self.gp()[1])["additionalContext"]
+        self.assertIn("`subagent_type: my-worker`", note)
+        self.assertNotIn("gw-worker", note)
+
     def test_a_sonnet_id_is_warned_too(self):
         code, out = self.gp(model="claude-sonnet-4-5", effort="medium")
         self.assertIn("`subagent_type: gw-worker`", self.answer(out)["additionalContext"])

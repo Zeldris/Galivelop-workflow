@@ -367,6 +367,20 @@ class ClaudeWorktrees(Base):
         self.assertNotIn("2 uncommitted", data["reason"])
         self.assertNotIn("3 uncommitted", data["reason"])
 
+    def test_carefulWorktrees_sets_which_untracked_folders_are_not_work(self):
+        """E30: modes.carefulWorktrees replaces the default prefix."""
+        p = self.p
+        p.write(".agents/wt/a.py", "x = 1\n")
+        code, out = p.stop()
+        self.assertBlocks(out, "1 uncommitted change")
+        cfg = json.loads((p.work / ".claude" / "gw.json").read_text())
+        cfg["modes"] = {"carefulWorktrees": [".agents/wt/"]}
+        p.write(".claude/gw.json", json.dumps(cfg))
+        p.git("add", ".claude/gw.json"); p.commit("config")
+        p.git("push", "-q")
+        code, out = p.stop()
+        self.assertLetsStop(code, out)
+
     def test_a_similar_prefix_still_counts(self):
         p = self.p
         p.write(".claude/worktrees-old/a.py", "x = 1\n")

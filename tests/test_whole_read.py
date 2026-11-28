@@ -182,6 +182,16 @@ class Bash(Base):
         for part in ("docs/log.md is 1001 bytes", "this `cat` takes it whole", "recover.py --state"):
             self.assertIn(part, text)
 
+    def test_wholeReadCommands_sets_which_commands_take_a_file_whole(self):
+        """E30: the list replaces the built-in one; an unreadable config fails open to it."""
+        self.put("docs/log.md", LIMIT + 1)
+        self.assertEqual(self.bash("mypager docs/log.md"), "")
+        self.write_config(dict(self.cfg, wholeReadCommands=["mypager"]))
+        self.assertIn("docs/log.md is 1001 bytes", self.warning(self.bash("mypager docs/log.md")))
+        self.assertEqual(self.bash("cat docs/log.md"), "")
+        self.write_config(dict(self.cfg, wholeReadCommands="mypager"))  # not a list: advice only, so it fails open
+        self.assertEqual(self.bash("cat docs/log.md"), "")
+
     def test_whole_readers_and_redirection(self):
         self.put("docs/records/r.md", LIMIT + 1)
         for command in ("cat -n docs/records/r.md", "nl docs/records/r.md | less", "less docs/records/r.md",
