@@ -568,3 +568,9 @@ comportamiento por defecto.
   alguien quiere otro tope), C12 (`BASE_ENV` de `ci-local.py`, lista de seguridad; ya existe `ciLocalPassEnv`), C13
   (`PACKAGE_VERB`; ya existe `ciSystemCommands`) y A18 (comprobar que cada clave `subagentCap…` sale en `docs/{es,en}/config.md`).
 - Se quedan como están por contrato (A7): los recortes de texto de los mensajes de error de `handoff.py` (60-100 caracteres).
+- `0.11` · **Revisión de E30, hallazgo 3 (`private-check.py`):** `privateCheck.keyFormats` y `secretNames` solo se aplican en el
+  `pre-commit`; el escaneo del `pre-push` usa los detectores fijos. Un commit hecho con `--no-verify`, `cherry-pick` o `rebase`
+  con un token propio se publicaría. Pasar los dos ajustes al `Scanner` del `pre-push`.
+- `0.11` · **Revisión de E30, hallazgo 4 (`pre-commit`):** con un `gw.json` ilegible el commit pasa con aviso y sin los
+  `keyFormats`/`secretNames` del proyecto (los detectores fijos siguen). Decidido así en E30 (como con `authorDeny`); valorar
+  leer el config del `HEAD` en vez de caer a los defectos.
