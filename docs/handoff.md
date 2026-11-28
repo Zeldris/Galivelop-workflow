@@ -30,7 +30,7 @@
 
 ## Para la próxima publicación
 
-**Política de versiones** (usuario, 2026-11-01, plan §7): solo la última menor publicada recibe parches (la última menor publicada, `0.9` al escribir esto);
+**Política de versiones** (usuario, 2026-11-01, plan §7): solo la última menor publicada recibe parches (hoy la `0.9`);
 los evolutivos van a la siguiente menor que no esté en obra (`docs/roadmap.md`). Cada versión se publica en este repo
 (público), a lo sumo una al día. La sesión en la nube no puede subir etiquetas (403 del proxy): la release, a mano o
 desde una sesión local.

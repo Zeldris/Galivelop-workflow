@@ -3,7 +3,8 @@
 **Estado:** cerrado (2026-11-01): H-1..H-14 aprobadas por el usuario; manda el **mapa nuevo** por la `0.x` (abajo),
 que sustituye al primero. Pasado a [`docs/roadmap.md`](../roadmap.md) (2026-11-02), que es lo que manda desde
 entonces. **El reparto por versiones de abajo está superado** por el roadmap (H23, usuario, 2026-11-18: la `0.8` se cierra
-con C y D, el front pasa a la `0.9` «Front» y la «Estable» a la `0.10`, solo correcciones; lo evolutivo, a la `0.11`):
+con C y D, el front pasa a la `0.9` «Front» y la «Estable» a la `0.10`, solo correcciones; lo evolutivo, a la `0.11`
+por H28, usuario, 2026-11-24):
 solo se conserva como historia de la decisión.
 
 Reparte todo lo decidido en los bloques A-G y lo que ya esperaba en
