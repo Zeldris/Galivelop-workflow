@@ -115,18 +115,23 @@ fi
 
 added="$(diff_of -U0 --no-renames --diff-filter=ACMR | grep -E '^\+' | grep -vE '^\+\+\+ ' | grep -v 'gw-allow-secret' || true)"
 # E30: privateCheck.maxHits (hits printed per detector) and privateCheck.keyFormats / secretNames, which only ADD to the
-# built-in detectors below (those cannot be removed). The values come from the config; one that cannot be read, or a regex
-# grep rejects, fails closed (a commit with an unreadable secret detector list is never let through).
+# built-in detectors below (those cannot be removed). The values come from the config; a config that cannot be read warns and falls back to the
+# defaults (the built-in detectors still run, as for authorDeny above); a regex grep rejects fails closed.
 if [ -d "$root/.claude/gw/scripts" ]; then scripts="$root/.claude/gw/scripts"; else scripts="$root/scripts"; fi
 [ -f "$scripts/config.py" ] || { echo "pre-commit: $scripts/config.py is missing; reinstall the workflow scripts: /gw-update" >&2; exit 1; }
-private_hook() {  # private_hook <field>: that privateCheck field, one item per line
-  python3 "$scripts/config.py" --root "$root" private-hook "$1" \
-    || { echo "pre-commit: cannot read the privateCheck settings ($1) from .claude/gw.json, so the secret check cannot run; fix it: python3 $scripts/config.py --root $root validate" >&2; exit 1; }
+private_cfg_ok=1
+private_hook() {  # private_hook <field> <default>: that privateCheck field, one item per line; the default when the config cannot be read
+  python3 "$scripts/config.py" --root "$root" private-hook "$1" 2>/dev/null && return 0
+  if [ "$private_cfg_ok" = 1 ]; then
+    echo "pre-commit: WARNING: cannot read the privateCheck settings from .claude/gw.json; the built-in secret detectors still run, without maxHits/keyFormats/secretNames. Fix it: python3 $scripts/config.py --root $root validate" >&2
+    private_cfg_ok=0
+  fi
+  printf '%s\n' "$2"
 }
-max_hits="$(private_hook maxHits)" || exit 1
+max_hits="$(private_hook maxHits 10)"
 case "$max_hits" in ''|*[!0-9]*|0) echo "pre-commit: privateCheck.maxHits in .claude/gw.json is not a whole number above 0 ('$max_hits'); fix it: python3 $scripts/config.py --root $root validate" >&2; exit 1 ;; esac
-extra_formats="$(private_hook keyFormats)" || exit 1
-extra_names="$(private_hook secretNames)" || exit 1
+extra_formats="$(private_hook keyFormats "")"
+extra_names="$(private_hook secretNames "")"
 # Prefixes that identify a key by themselves match anywhere, even glued to a letter or digit ("\nsk-ant-…", "a%3DAKIA…",
 # "1AKIA…"). Only the generic sk-… and [rs]k_live_… need a left edge, so a word that merely ends in them (musk-tells-…,
 # task-…, disk-…) is not taken for a key. For them a digit, an escaped \n/\r/\t or a %XX before the key counts as an

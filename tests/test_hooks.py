@@ -3999,14 +3999,19 @@ class PreCommitConfigurable(Base):
         self.assertIn("rejects", r.stderr)
         self.assertIn("config.py", r.stderr)
 
-    def test_an_unreadable_private_check_fails_closed_with_the_command(self):
+    def test_an_unreadable_private_check_warns_and_keeps_the_built_in_detectors(self):
         p = self.p
         self.private(keyFormats=["(unclosed"])  # not a regex for Python either: config.py refuses the file
         p.write("src/a.txt", "nothing secret\n")
         r = p.commit("unreadable", ok=False)
-        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("cannot read the privateCheck settings", r.stderr)
         self.assertIn("validate", r.stderr)
+        p.run("git", "reset", "-q")
+        p.write("src/b.txt", f"t = {FAKE_TOKEN}\n")
+        r = p.commit("built-in format", ok=False)
+        self.assertNotEqual(r.returncode, 0, "the built-in detectors run even when the config is unreadable")
+        self.assertIn("shaped like a key", r.stderr)
 
     def test_extra_secret_name_counts_as_an_assignment_name(self):
         p = self.p
