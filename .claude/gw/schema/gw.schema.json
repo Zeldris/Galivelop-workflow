@@ -136,6 +136,20 @@
       "default": false,
       "description": "One row per branch with a size limit (handoff.py)."
     },
+    "runnableCommands": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "default": ["python", "python3", "bash", "sh", "zsh", "npm", "npx", "yarn", "pnpm", "make", "pytest", "node", "git", "cargo", "go", "uv", "pip", "ruby", "php", "mvn", "gradle", "dotnet", "deno", "bun", "tox", "gh"],
+      "description": "E30 (A1): the programs handoff.py close-task accepts as the start of a command in a task record's `## Verification` (besides an existing .sh/.py/.js script of the project). Replaces the default list."
+    },
+    "releaseTagPattern": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x20\\x7f-][^\\x00-\\x20\\x7f]*$",
+      "default": "v[0-9]*",
+      "description": "E30 (A8): the glob handoff.py archive gives `git tag --list` to find the release tags (the version is what follows the first character: `v0.5.0`). It must not start with `-`."
+    },
     "protectedBranch": {
       "type": "string",
       "minLength": 1,
@@ -266,10 +280,12 @@
         "cellLimit": {"type": "integer", "minimum": 100, "default": 800, "description": "Characters of a value cell of the log's state table (a warning; a failure with check --strict)."},
         "cellHardLimit": {"type": "integer", "minimum": 0, "default": 1600, "description": "Characters of a value cell of the log's state table over which handoff.py check fails even without --strict (D96); 0 = off."},
         "doneItems": {"type": "integer", "minimum": 1, "default": 5, "description": "Items the Done section keeps (handoff.py done drops the oldest; check warns over it)."},
-        "lockWait": {"type": "integer", "minimum": 0, "default": 10, "description": "Seconds the handoff.py commands that rewrite the log or pendingFile wait for another one that holds the repository lock before failing; 0 = do not wait."}
+        "lockWait": {"type": "integer", "minimum": 0, "default": 10, "description": "Seconds the handoff.py commands that rewrite the log or pendingFile wait for another one that holds the repository lock before failing; 0 = do not wait."},
+        "freeRows": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "default": ["Actualizado", "Updated", "Tests"], "description": "E30 (A2): labels of the shared rows of the log's state table that any commit may change (handoff.py own-row does not count them as another branch's row). Replaces the default list."},
+        "closedText": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}, "default": {"es": "Al fusionarse, rama terminada: no queda nada pendiente en ella.", "en": "Merged, branch finished: nothing is pending on it."}, "description": "E30 (A3): text handoff.py close-row writes in a closed branch's row, by language code; the one of languages.docs.primary, else the en one. A code you give replaces that language's default."}
       },
-      "default": {"rowLimit": 600, "cellLimit": 800, "cellHardLimit": 1600, "doneItems": 5, "lockWait": 10},
-      "description": "Size rules and lock wait of the log (handoff.py): rowLimit, cellLimit, cellHardLimit, doneItems and lockWait."
+      "default": {"rowLimit": 600, "cellLimit": 800, "cellHardLimit": 1600, "doneItems": 5, "lockWait": 10, "freeRows": ["Actualizado", "Updated", "Tests"], "closedText": {"es": "Al fusionarse, rama terminada: no queda nada pendiente en ella.", "en": "Merged, branch finished: nothing is pending on it."}},
+      "description": "Size rules, lock wait and texts of the log (handoff.py): rowLimit, cellLimit, cellHardLimit, doneItems, lockWait, freeRows (E30) and closedText (E30)."
     },
     "harvest": {
       "type": "object",

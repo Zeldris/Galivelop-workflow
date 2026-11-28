@@ -42,6 +42,14 @@ def log_text(a="doing A", b="doing B", updated="2026-10-21"):
 """
 
 
+def set_config(p, **keys):
+    """Rewrite the project's .claude/gw.json with `keys` added (E30: a value other than the default)."""
+    path = p.work / ".claude" / "gw.json"
+    cfg = json.loads(path.read_text())
+    cfg.update(keys)
+    p.write(".claude/gw.json", json.dumps(cfg))
+
+
 class Utils(Project):
     """The base project plus the utility scripts (committed and pushed) and a log with two branch rows."""
 
@@ -614,6 +622,17 @@ class HandoffOwnRow(Base):
             self.assertEqual(self.p.script("handoff.py", "own-row", sha, "feat-a", env=env)[0], 0, env)
         self.assertEqual(self.p.script("handoff.py", "own-row", sha, "feat-a", "--shared")[0], 0)
 
+    def test_free_rows_come_from_handoff_free_rows(self):  # E30 (A2)
+        set_config(self.p, handoff={"freeRows": ["Branches"]})
+        self.p.branch("feat-a")
+        sha = self.commit_log(updated="2026-10-22")  # "Updated" is no longer a free row here
+        code, out = self.p.script("handoff.py", "own-row", sha, "feat-a")
+        self.assertEqual(code, 1, out)
+        self.assertIn('the commit changes the row "Updated"', out)
+        self.p.write(LOG, log_text(updated="2026-10-22").replace("`feat-a`, `feat-b`", "`feat-a`, `feat-b`, `feat-c`"))
+        self.p.commit("edit a shared row", env=dict(DAY, GW_SHARED_LOG="1"))
+        self.assertEqual(self.p.script("handoff.py", "own-row", self.p.sha(), "feat-a")[0], 0)  # "Branches" is free now
+
     def stage_log(self, **kw):
         self.p.write(LOG, log_text(**kw))
         self.p.git("add", LOG)
@@ -1017,6 +1036,15 @@ class HandoffClash(PlanRepo):
             self.assertEqual(code, 2, f"{args}: {out}")
             self.assertIn("clash takes REV OTHER", out)
 
+    def test_usage_example_names_the_protected_branch(self):  # E30 (A10)
+        code, out = self.clash("HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("handoff.py clash HEAD origin/main", out)
+        set_config(self.p, protectedBranch="release")
+        code, out = self.clash("HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("handoff.py clash HEAD origin/release", out)
+
     def test_off_without_a_plan_or_without_logrows(self):
         a, b = self.two_branches()
         code, out = self.p.script("handoff.py", "clash", a, b)  # no plan in the config
@@ -1164,6 +1192,14 @@ class HandoffCloseRow(Base):
         self.assertIn("  | **Task in progress · `feat-a`** | Merged, branch finished: nothing is pending on it. |\n"
                       "  50/600 characters", out)  # E61: the row as written and n/limit
         self.assertEqual(self.p.script("handoff.py", "check")[0], 0)
+
+    def test_closed_text_comes_from_handoff_closed_text(self):  # E30 (A3)
+        set_config(self.p, handoff={"closedText": {"en": "Shipped and done."}})
+        code, out = self.p.script("handoff.py", "close-row", "feat-a")
+        self.assertEqual(code, 0, out)
+        text = (self.p.work / LOG).read_text()
+        self.assertIn("| **Task in progress · `feat-a`** | Shipped and done. |", text)
+        self.assertNotIn("Merged, branch finished", text)
 
     def test_close_row_takes_branch_option_or_current_branch_like_set_row(self):  # D71
         self.assertEqual(self.p.script("handoff.py", "close-row", "--branch", "feat-b", "--text", "x1")[0], 0)
@@ -3116,6 +3152,18 @@ class HandoffArchive(Base):
         self.assertIn("(≤ 0.10.0)", section)
         self.assertIn("future `0.10.1`", section)
         self.assertNotIn("old `0.9.1`", section)
+
+    def test_release_tag_pattern_picks_the_tags(self):  # E30 (A8)
+        (self.p.work / ".claude-plugin" / "plugin.json").unlink()
+        set_config(self.p, releaseTagPattern="rel-*")
+        for tag in ("rel-0.4.2", "rel-0.10.0", "v9.9.9"):
+            subprocess.run(["git", "-C", str(self.p.work), "tag", tag], check=True, capture_output=True)
+        path = self.log("- old `0.9.1`\n- future `0.10.1`\n")
+        code, out = self.archive(path)
+        self.assertEqual(code, 0, out)
+        section = self.section(path)
+        self.assertIn("(≤ 0.10.0)", section)  # v9.9.9 does not match the pattern
+        self.assertIn("future `0.10.1`", section)
 
     def test_a_version_tag_beats_a_plugin_json_bumped_before_the_release(self):
         # D89: plugin.json already says 0.5.1 (unpublished); the highest tag, v0.5.0, is the published one.

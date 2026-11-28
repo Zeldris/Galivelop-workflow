@@ -437,6 +437,8 @@ def _bounded_section(config, key):
     given = given if isinstance(given, dict) else {}
     out = {}
     for k, prop in props.items():
+        if prop.get("type") != "integer":
+            continue  # a list or object key has its own accessor (handoff())
         v = given.get(k, prop["default"])
         ok = (isinstance(v, int) and not isinstance(v, bool) and v >= prop.get("minimum", v)
               and v <= prop.get("maximum", v))
@@ -452,7 +454,7 @@ def recover(config):
 
 
 def handoff(config):
-    """The `handoff` key (A13) as a dict (rowLimit, cellLimit, cellHardLimit, doneItems, lockWait): the log size rules and the lock wait of
+    """The `handoff` key (A13) as a dict (rowLimit, cellLimit, cellHardLimit, doneItems, lockWait, freeRows, closedText): the log size rules and the lock wait of
     handoff.py (cellHardLimit 0 = off, D96); an invalid value gives the schema default. A cellHardLimit the project
     did not set never sits below its cellLimit: the default hard cap rises to cellLimit, so a project that only raised
     cellLimit keeps a valid config and a hard cap at or above its warning."""
@@ -460,6 +462,15 @@ def handoff(config):
     given = config.get("handoff")
     if not (isinstance(given, dict) and "cellHardLimit" in given) and 0 < sizes["cellHardLimit"] < sizes["cellLimit"]:
         sizes["cellHardLimit"] = sizes["cellLimit"]
+    props = _schema()["properties"]["handoff"]["properties"]
+    free = given.get("freeRows") if isinstance(given, dict) else None
+    sizes["freeRows"] = (list(free) if isinstance(free, list) and free and all(isinstance(x, str) and x for x in free)
+                         else list(props["freeRows"]["default"]))
+    texts = dict(props["closedText"]["default"])  # E30 (A3): a language the project gives replaces that one only
+    given_texts = given.get("closedText") if isinstance(given, dict) else None
+    if isinstance(given_texts, dict):
+        texts.update({k: v for k, v in given_texts.items() if isinstance(k, str) and isinstance(v, str) and v})
+    sizes["closedText"] = texts
     return sizes
 
 
@@ -731,6 +742,22 @@ def apply_diff_lines(config):
 def stale_refs_paths(config):
     """The `staleRefsPaths` key (A13): the globs of the tracked files md-links.py scans for `staleRefs`."""
     return _string_list_key(config, "staleRefsPaths")
+
+
+def runnable_commands(config):
+    """E30 (A1): the `runnableCommands` key, the programs a `## Verification` command may start with (an invalid value
+    gives the schema default)."""
+    return _string_list_key(config, "runnableCommands")
+
+
+def release_tag_pattern(config):
+    """E30 (A8): the `releaseTagPattern` key, the glob of `git tag --list` for the release tags (an invalid value, or
+    one starting with `-` that git would read as an option, gives the schema default)."""
+    prop = _schema()["properties"]["releaseTagPattern"]
+    given = config.get("releaseTagPattern")
+    if isinstance(given, str) and re.fullmatch(prop["pattern"], given):
+        return given
+    return prop["default"]
 
 
 def gitignore_stacks(config):
