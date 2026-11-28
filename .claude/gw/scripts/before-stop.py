@@ -413,6 +413,13 @@ def _marker_branch(marker, head):
         return None
 
 
+def worktree_prefixes():
+    """modes.carefulWorktrees as folders (careful.py reads each entry as one: `.claude/worktrees` is `.claude/worktrees/`);
+    an explicit empty list exempts nothing, only an unset one takes the schema default."""
+    given = config.schema_default("modes")["carefulWorktrees"] if WORKTREES_PREFIXES is None else WORKTREES_PREFIXES
+    return tuple(p.rstrip("/") + "/" for p in given if p.rstrip("/"))
+
+
 def changed_paths(root, ignore=()):
     """The set of paths `git status` lists (untracked files included; both sides of a rename). Raises GitError.
     Untracked paths under `.claude/worktrees/` (Claude Code's isolated worktrees live there) do not count, nor
@@ -426,7 +433,7 @@ def changed_paths(root, ignore=()):
         i += 1
         if len(entry) < 4:
             continue
-        if entry.startswith("?? ") and posixpath.normpath(entry[3:]).startswith(tuple(WORKTREES_PREFIXES or config.schema_default("modes")["carefulWorktrees"])):
+        if entry.startswith("?? ") and posixpath.normpath(entry[3:]).startswith(worktree_prefixes()):
             continue
         if posixpath.normpath(entry[3:]) not in ignore:
             paths.add(posixpath.normpath(entry[3:]))

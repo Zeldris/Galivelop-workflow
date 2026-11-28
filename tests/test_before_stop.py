@@ -381,6 +381,29 @@ class ClaudeWorktrees(Base):
         code, out = p.stop()
         self.assertLetsStop(code, out)
 
+    def test_carefulWorktrees_entry_without_a_slash_is_a_folder(self):
+        p = self.p
+        cfg = json.loads((p.work / ".claude" / "gw.json").read_text())
+        cfg["modes"] = {"carefulWorktrees": [".claude/worktrees"]}
+        p.write(".claude/gw.json", json.dumps(cfg))
+        p.git("add", ".claude/gw.json"); p.commit("config")
+        p.git("push", "-q")
+        p.write(".claude/worktrees/a/x.py", "x = 1\n")
+        p.write(".claude/worktrees-notes.md", "n\n")
+        code, out = p.stop()
+        self.assertBlocks(out, "1 uncommitted change")
+
+    def test_an_empty_carefulWorktrees_exempts_nothing(self):
+        p = self.p
+        cfg = json.loads((p.work / ".claude" / "gw.json").read_text())
+        cfg["modes"] = {"carefulWorktrees": []}
+        p.write(".claude/gw.json", json.dumps(cfg))
+        p.git("add", ".claude/gw.json"); p.commit("config")
+        p.git("push", "-q")
+        p.write(".claude/worktrees/a/x.py", "x = 1\n")
+        code, out = p.stop()
+        self.assertBlocks(out, "1 uncommitted change")
+
     def test_a_similar_prefix_still_counts(self):
         p = self.p
         p.write(".claude/worktrees-old/a.py", "x = 1\n")

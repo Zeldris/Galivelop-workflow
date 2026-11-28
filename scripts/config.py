@@ -1263,6 +1263,7 @@ def decisions_file(config):
 
 # What Python re and grep -E do not share (A13): shorthand classes and word boundaries, extension groups, POSIX classes,
 # backreferences. agentSignaturePatterns reach both engines, so they are limited to the common subset.
+ERE_UNSAFE = re.compile(r"\\[dDsSwWbBAZz<>`'1-9]|\(\?")  # Python-only escapes and groups: grep -E never matches them
 SHARED_REGEX_UNSAFE = re.compile(r"\\[dDsSwWbBAZz<>`'1-9]|\(\?|\[\[:|\[\^?\[:")
 
 
@@ -1353,6 +1354,11 @@ def semantic_errors(config):
             re.compile(rx)
         except re.error as exc:
             errors.append(f"$.privateCheck.{where}: {rx!r} is not a valid regex ({exc})")
+            continue
+        if where.startswith("keyFormats") and (m := ERE_UNSAFE.search(rx)):  # the pre-commit hook runs it with grep -E
+            errors.append(f"$.privateCheck.{where}: {rx!r} uses {m.group(0)!r}, which grep -E (the pre-commit hook) does not "
+                          "read like Python re, so the secret would be committed; write it as POSIX ERE: "
+                          "[0-9] instead of \\d, [A-Za-z0-9_] instead of \\w, [ \\t] instead of \\s, no (?...) groups")
     for i, rx in enumerate(config.get("fullCheckPaths") or []):
         if isinstance(rx, str):
             try:

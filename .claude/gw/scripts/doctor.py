@@ -1524,12 +1524,11 @@ def check_workflow_clone(rep, root, cfg, workflow=None):
              "\"workflowCloneAlso\") in .claude/gw.json to the folder of your clone")
 
 
-AGENT_FILES = (".claude/agents/gw-worker.md", ".claude/agents/gw-reviewer.md")
-
-
 def check_agent_files_ignored(rep, root):
     """D159: WARN when .gitignore leaves out an agent file the workflow installs (a commit then drops it)."""
-    found = git_ignored(root, [rel for rel in AGENT_FILES if (root / rel).is_file()])
+    import config
+    agent_files = [f".claude/agents/{name}.md" for name in config.subagent_agents(root)]  # subagentWorker, subagentReviewer
+    found = git_ignored(root, [rel for rel in agent_files if (root / rel).is_file()])
     if found:
         rep.warn("agents ignored", "git ignores subagent files, so a commit leaves them out and other clones lack "
                  "them: " + "; ".join(f"{rel} by {rule}" for rel, rule in found),

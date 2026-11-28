@@ -596,7 +596,8 @@ def lost_task_rows(ctx, args, text):
         return []  # the log is being created
     before = task_row_keys(ctx.show(rev, ctx.log))
     after = set(task_row_keys(text)) | {m.group("branch") for m in map(ROW.match, text.splitlines()) if m}  # any label
-    closed = tuple(gwconfig.handoff(ctx.config)["closedText"].values())
+    closed = tuple(gwconfig.handoff(ctx.config)["closedText"].values()) + tuple(
+        gwconfig.schema_default("handoff")["closedText"].values())  # a row closed before the text was overridden
     return [(k, line) for k, line in sorted(before.items())
             if k not in after and ROW.match(line) and not any(c in line for c in closed)]  # no branch / closed: nothing to lose
 
@@ -1790,7 +1791,7 @@ def main(argv=None):
                                     or (len(args.revs) >= 2 and not (args.merge or args.tip or args.merging))):
         try:  # E30 (A10): the example names the project's protectedBranch; no readable config gives the schema default
             protected = gwconfig.load(args.root)["protectedBranch"]
-        except gwconfig.ConfigError:
+        except (gwconfig.ConfigError, OSError, KeyError):
             protected = "main"
         print("handoff: clash takes REV OTHER... [--warn], --merge M [--tip T], or --merging alone; run: "
               f"handoff.py clash HEAD origin/{protected}", file=sys.stderr)

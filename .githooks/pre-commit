@@ -120,11 +120,13 @@ added="$(diff_of -U0 --no-renames --diff-filter=ACMR | grep -E '^\+' | grep -vE 
 if [ -d "$root/.claude/gw/scripts" ]; then scripts="$root/.claude/gw/scripts"; else scripts="$root/scripts"; fi
 [ -f "$scripts/config.py" ] || { echo "pre-commit: $scripts/config.py is missing; reinstall the workflow scripts: /gw-update" >&2; exit 1; }
 private_cfg_ok=1
+if ! python3 "$scripts/config.py" --root "$root" private-hook maxHits >/dev/null 2>&1; then  # once, outside the $(...) below
+  private_cfg_ok=0
+  echo "pre-commit: WARNING: cannot read the privateCheck settings from .claude/gw.json; the built-in secret detectors still run, without maxHits/keyFormats/secretNames. Fix it: python3 $scripts/config.py --root $root validate" >&2
+fi
 private_hook() {  # private_hook <field> <default>: that privateCheck field, one item per line; the default when the config cannot be read
-  python3 "$scripts/config.py" --root "$root" private-hook "$1" 2>/dev/null && return 0
   if [ "$private_cfg_ok" = 1 ]; then
-    echo "pre-commit: WARNING: cannot read the privateCheck settings from .claude/gw.json; the built-in secret detectors still run, without maxHits/keyFormats/secretNames. Fix it: python3 $scripts/config.py --root $root validate" >&2
-    private_cfg_ok=0
+    python3 "$scripts/config.py" --root "$root" private-hook "$1" 2>/dev/null && return 0
   fi
   printf '%s\n' "$2"
 }

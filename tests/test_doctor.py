@@ -1836,6 +1836,15 @@ class Doctor(Snapshot):
         line = self.assertLine(self.doctor()[1], "WARN", "agents ignored", "gw-reviewer.md")
         self.assertIn("!.claude/agents/gw-reviewer.md", line)
 
+    def test_renamed_agent_file_that_gitignore_ignores_warns(self):
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg["subagentWorker"] = "my-worker"
+        self.p.write(".claude/gw.json", json.dumps(cfg))
+        self.p.write(".claude/agents/my-worker.md", "# w\n")
+        self.p.write(".gitignore", ".claude/agents/\n")
+        line = self.assertLine(self.doctor()[1], "WARN", "agents ignored", "my-worker.md")
+        self.assertIn("!.claude/agents/my-worker.md", line)
+
     def test_agent_file_reincluded_by_a_negation_rule_is_quiet(self):
         self.p.write(".claude/agents/gw-worker.md", "# w\n")
         self.p.write(".gitignore", ".claude/agents/*\n!.claude/agents/gw-worker.md\n")

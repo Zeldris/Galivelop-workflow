@@ -1036,6 +1036,14 @@ class HandoffClash(PlanRepo):
             self.assertEqual(code, 2, f"{args}: {out}")
             self.assertIn("clash takes REV OTHER", out)
 
+    def test_usage_survives_an_unreadable_config(self):
+        (self.p.work / ".claude" / "gw.json").unlink()
+        (self.p.work / ".claude" / "gw.json").mkdir()  # reading it raises OSError (IsADirectoryError)
+        code, out = self.clash("HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("handoff.py clash HEAD origin/main", out)
+        self.assertNotIn("Traceback", out)
+
     def test_usage_example_names_the_protected_branch(self):  # E30 (A10)
         code, out = self.clash("HEAD")
         self.assertEqual(code, 2, out)
@@ -1200,6 +1208,15 @@ class HandoffCloseRow(Base):
         text = (self.p.work / LOG).read_text()
         self.assertIn("| **Task in progress · `feat-a`** | Shipped and done. |", text)
         self.assertNotIn("Merged, branch finished", text)
+
+    def test_a_row_closed_with_the_default_text_is_not_lost_once_the_text_is_overridden(self):  # E30
+        closed = "| **Task in progress · `feat-b`** | Merged, branch finished: nothing is pending on it. |\n"
+        self.p.write(LOG, log_text().replace("| **Task in progress · `feat-b`** | doing B |\n", closed))
+        self.p.commit("closed b", env={"GW_SHARED_LOG": "1"})
+        set_config(self.p, handoff={"closedText": {"en": "Shipped and done."}})
+        self.p.write(LOG, log_text().replace("| **Task in progress · `feat-b`** | doing B |\n", ""))
+        code, out = self.p.script("handoff.py", "check")
+        self.assertEqual(code, 0, out)
 
     def test_close_row_takes_branch_option_or_current_branch_like_set_row(self):  # D71
         self.assertEqual(self.p.script("handoff.py", "close-row", "--branch", "feat-b", "--text", "x1")[0], 0)

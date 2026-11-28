@@ -3989,6 +3989,15 @@ class PreCommitConfigurable(Base):
         self.assertNotEqual(r.returncode, 0, "keyFormats adds to the built-in detectors, never replaces them")
         self.assertIn("shaped like a key", r.stderr)
 
+    def test_a_python_only_key_format_is_refused_by_validate_naming_the_ere_form(self):
+        self.private(keyFormats=[r"ZZ\d{6}"])  # grep -E reads \d as a literal d: the secret would never match
+        r = subprocess.run(["python3", str(ROOT / "scripts" / "config.py"), "--root", str(self.p.work), "validate"],
+                           capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        out = r.stdout + r.stderr
+        self.assertIn("$.privateCheck.keyFormats[0]", out)
+        self.assertIn("[0-9] instead of", out)
+
     def test_a_key_format_grep_rejects_fails_closed_with_the_command(self):
         p = self.p
         self.private(keyFormats=["[[:foo:]]"])  # valid for Python, not for grep -E
@@ -4006,6 +4015,7 @@ class PreCommitConfigurable(Base):
         r = p.commit("unreadable", ok=False)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("cannot read the privateCheck settings", r.stderr)
+        self.assertEqual(r.stderr.count("cannot read the privateCheck settings"), 1, r.stderr)  # once, not per field
         self.assertIn("validate", r.stderr)
         p.run("git", "reset", "-q")
         p.write("src/b.txt", f"t = {FAKE_TOKEN}\n")

@@ -148,7 +148,7 @@
       "minLength": 1,
       "pattern": "^[^\\x00-\\x20\\x7f-][^\\x00-\\x20\\x7f]*$",
       "default": "v[0-9]*",
-      "description": "E30 (A8): the glob handoff.py archive gives `git tag --list` to find the release tags (the version is what follows the first character: `v0.5.0`). It must not start with `-`."
+      "description": "E30 (A8): the glob handoff.py archive gives `git tag --list` to find the release tags (the version is the tag without its leading non-digit characters: `v0.5.0` is 0.5.0). It must not start with `-`."
     },
     "protectedBranch": {
       "type": "string",
@@ -1435,7 +1435,7 @@
       "type": "integer",
       "minimum": 1,
       "default": 40,
-      "description": "Lines of the failing log check.sh shows when a check fails; the environment variable GW_CHECK_TAIL, when set, wins."
+      "description": "Lines of the failing log that check.sh, merge-branch.sh, red-without-fix.sh, session-start.sh and pre-push show when a command fails (they showed 20, 5, 10 and 30 before E30; every one shows this many now, 40 by default); the environment variable GW_CHECK_TAIL, when set, wins for check.sh."
     },
     "releaseCheckBranches": {
       "type": "array",
