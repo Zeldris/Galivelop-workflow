@@ -784,24 +784,22 @@ GITIGNORE_BEGIN_PREFIX = "# galivelop-workflow:gitignore begin"  # a line starti
 GITIGNORE_BEGIN = GITIGNORE_BEGIN_PREFIX + " (managed block; rerun apply.py --init to refresh it)"
 GITIGNORE_END = "# galivelop-workflow:gitignore end"
 VERSION_MARKER_LINE = re.compile(r"#\s*galivelop-workflow v\d+\.\d+\.\d+\b")  # the fragment's own marker, not copied
-STACK_MARKERS = {  # D127: the stack -> the root files (exact names, checked with is_file) that say the project uses it
-    "python": ("pyproject.toml", "requirements.txt", "setup.py", "setup.cfg", "Pipfile"),
-    "node": ("package.json",),
-    "go": ("go.mod",),
-    "rust": ("Cargo.toml",),
-}
 
 
 def detect_stacks(root, cfg):
     """D127: the stacks whose .gitignore fragment (templates/gitignore/<stack>.gitignore) the block gets: the config's
-    `gitignoreStacks` when not empty, else those with a marker file (STACK_MARKERS) in the project's root."""
+    `gitignoreStacks` when not empty, else those with a marker file (`gitignoreStackMarkers`, E30) in the project's root."""
     try:
         given = config.gitignore_stacks(cfg)
     except config.ConfigError as exc:
         raise ApplyError(f"apply: {exc}")
     if given:
         return given
-    return [s for s, marks in STACK_MARKERS.items() if any((root / m).is_file() for m in marks)]
+    try:
+        markers = config.gitignore_stack_markers(cfg)
+    except config.ConfigError as exc:
+        raise ApplyError(f"apply: {exc}")
+    return [s for s, marks in markers.items() if any((root / m).is_file() for m in marks)]
 
 
 GITIGNORE_COMMON = "common"  # E28 (C4): templates/gitignore/common.gitignore, first in every block (secrets, local settings)
@@ -817,7 +815,7 @@ def gitignore_block(stacks):
             text = src.read_text(encoding="utf-8")
         except OSError:
             raise ApplyError(f"apply: no .gitignore template for the stack {stack!r} ({src}); fix gitignoreStacks in "
-                             f"{config.CONFIG_REL} (stacks: {', '.join(sorted(STACK_MARKERS))})")
+                             f"{config.CONFIG_REL} (stacks: {', '.join(config._schema()['properties']['gitignoreStacks']['items']['enum'])})")
         lines = [x for x in text.rstrip("\n").split("\n") if not VERSION_MARKER_LINE.match(x)]
         out += [f"# {stack}"] + lines
     out.append(GITIGNORE_END)

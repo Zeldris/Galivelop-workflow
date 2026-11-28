@@ -267,7 +267,7 @@ def shot_note(path, root, shots, state):
 
 # --- Bash: which files a command reads whole -------------------------------------------------------------------------
 
-WHOLE = {"cat", "tac", "nl", "less", "more", "bat", "batcat"}
+WHOLE = {"cat", "tac", "nl", "less", "more", "bat", "batcat"}  # wholeReadCommands (E30): main() replaces it with the config's
 PREFIXES = {"sudo", "env", "command", "exec", "time", "nohup", "builtin"}
 HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*\\?(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 # Short options that take the next word as their value, so it is not a file (`nl -b a F`, `less -x 4 F`).
@@ -785,6 +785,7 @@ def unparsed_reason(rel, command):
 
 
 def main():
+    global WHOLE
     event = read_event()
     if not event or event.get("tool_name") not in ("Read", "Bash"):
         return 0
@@ -804,6 +805,10 @@ def main():
         command = tool_input.get("command")
         if not isinstance(command, str) or not command:
             return 0
+        try:  # advice only: a config it cannot read leaves the default commands
+            WHOLE = set(config.whole_read_commands(config.load(config.find_root())))
+        except Exception:  # noqa: BLE001
+            pass
         try:
             reads = [(path, f"this `{name}`", lines) for path, name, lines in bash_reads(command, cwd)]
         except Exception:  # a command it cannot split: only a denied path it names stops it

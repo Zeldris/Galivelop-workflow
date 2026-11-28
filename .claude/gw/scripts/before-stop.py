@@ -91,7 +91,7 @@ GIT_TIMEOUT = None  # main() sets the config values (stopGitTimeout, stopPushMar
 PUSH_MARKER = "gw-push-in-progress"  # written by templates/githooks/pre-push while it runs
 CHECK_LOCK = os.path.join("gw", "check.lock")  # under the git common dir; written by check-green.sh lock-acquire
 PUSH_MARKER_MAX_AGE = None  # seconds: an older marker is a push that died without cleaning up
-WORKTREES_PREFIX = ".claude/worktrees/"
+WORKTREES_PREFIXES = None  # modes.carefulWorktrees (main() sets it); None: the schema default
 
 
 class GitError(Exception):
@@ -426,7 +426,7 @@ def changed_paths(root, ignore=()):
         i += 1
         if len(entry) < 4:
             continue
-        if entry.startswith("?? ") and posixpath.normpath(entry[3:]).startswith(WORKTREES_PREFIX):
+        if entry.startswith("?? ") and posixpath.normpath(entry[3:]).startswith(tuple(WORKTREES_PREFIXES or config.schema_default("modes")["carefulWorktrees"])):
             continue
         if posixpath.normpath(entry[3:]) not in ignore:
             paths.add(posixpath.normpath(entry[3:]))
@@ -556,7 +556,7 @@ def _write_lines(path, lines):
 
 
 def main():
-    global GIT_TIMEOUT, PUSH_MARKER_MAX_AGE
+    global GIT_TIMEOUT, PUSH_MARKER_MAX_AGE, WORKTREES_PREFIXES
     doctor = f"python3 {os.path.join(HERE, 'doctor.py')}"
     warns, blocks, notes = [], [], []
 
@@ -578,6 +578,7 @@ def main():
         log = posixpath.normpath(cfg["log"])
         GIT_TIMEOUT = cfg["stopGitTimeout"]
         PUSH_MARKER_MAX_AGE = cfg["stopPushMarkerMaxAge"]
+        WORKTREES_PREFIXES = config.modes(cfg)["carefulWorktrees"]
         severity = config.stop_severity(cfg)
         # stopSeverity: "block" stops the session, "warn" only says it in the closing message
         unpushed_to = blocks if severity["unpushed"] == "block" else notes

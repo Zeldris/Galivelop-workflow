@@ -1484,6 +1484,39 @@
       "default": 30,
       "description": "Seconds each `git ls-remote` of push.sh (the check that the remote has the pushed commit) may take before it counts as unreadable (D94); 0 = no limit."
     },
+    "pushMarkerOrphanMinutes": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1440,
+      "description": "E30: minutes after which the pre-push hook counts a push marker (gw-push-in-progress of another push whose pid it cannot see, as from another container) as an orphan and removes it with its temporary worktree. Not the Stop hook's stopPushMarkerMaxAge."
+    },
+    "subagentWorker": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "default": "gw-worker",
+      "description": "E30: the agent (templates/claude/agents/<name>.md) subagent-cap.py advises for a general-purpose subagent that has its own model and effort."
+    },
+    "subagentReviewer": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "default": "gw-reviewer",
+      "description": "E30: the agent subagent-cap.py advises for a review (the reviewer counterpart of subagentWorker)."
+    },
+    "wholeReadCommands": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9._-]+$"},
+      "uniqueItems": true,
+      "default": ["cat", "tac", "nl", "less", "more", "bat", "batcat"],
+      "description": "E30: the commands whole-read.py takes for a whole read of the log or a record in a Bash call (cat file); the list replaces the default one. head, tail, sed, grep and the like are not whole reads."
+    },
+    "gitignoreStackMarkers": {
+      "type": "object",
+      "additionalProperties": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+      "default": {"python": ["pyproject.toml", "requirements.txt", "setup.py", "setup.cfg", "Pipfile"], "node": ["package.json"], "go": ["go.mod"], "rust": ["Cargo.toml"]},
+      "description": "E30: for each stack of gitignoreStacks, the root files (exact names) whose presence apply.py --init takes as the project using it when gitignoreStacks is empty. The object replaces the default one (a stack left out is no longer detected)."
+    },
     "decisionsFile": {
       "type": "string",
       "default": "",
@@ -1587,12 +1620,15 @@
             "localEnv": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "default": "GW_LOCAL_JSON"},
             "requireNames": {"enum": ["protected", "always", "never"], "default": "protected"},
             "patterns": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["name", "regex"], "properties": {"name": {"type": "string", "minLength": 1}, "regex": {"type": "string", "minLength": 1}}}, "default": [{"name": "session link", "regex": "claude\\.ai/code/session_[A-Za-z0-9_-]+"}, {"name": "home path", "regex": "(?<![\\w.~-])/(?:home|Users)/[A-Za-z0-9._-]*[A-Za-z0-9_-]"}, {"name": "private IP", "regex": "(?<![\\w.])(?:10(?:\\.\\d{1,3}){3}|172\\.(?:1[6-9]|2\\d|3[01])(?:\\.\\d{1,3}){2}|192\\.168(?:\\.\\d{1,3}){2})(?!\\w|\\.\\d)"}]},
-            "allowPatterns": {"type": "array", "items": {"type": "string", "minLength": 1}, "default": ["^/(?:home|Users)/(?:user|username|you|your-?name|me|x|name|example|runner|Shared|\\.\\.\\.)$"]}
+            "allowPatterns": {"type": "array", "items": {"type": "string", "minLength": 1}, "default": ["^/(?:home|Users)/(?:user|username|you|your-?name|me|x|name|example|runner|Shared|\\.\\.\\.)$"]},
+            "keyFormats": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "default": []},
+            "secretNames": {"type": "array", "items": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_-]+$"}, "uniqueItems": true, "default": []},
+            "allowDomains": {"type": "array", "items": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9.-]+$"}, "uniqueItems": true, "default": ["example.com", "example.org", "example.net"]}
           }
         }
       ],
-      "default": {"emails": true, "allowEmails": [], "maxHits": 10, "localEnv": "GW_LOCAL_JSON", "requireNames": "protected", "patterns": [{"name": "session link", "regex": "claude\\.ai/code/session_[A-Za-z0-9_-]+"}, {"name": "home path", "regex": "(?<![\\w.~-])/(?:home|Users)/[A-Za-z0-9._-]*[A-Za-z0-9_-]"}, {"name": "private IP", "regex": "(?<![\\w.])(?:10(?:\\.\\d{1,3}){3}|172\\.(?:1[6-9]|2\\d|3[01])(?:\\.\\d{1,3}){2}|192\\.168(?:\\.\\d{1,3}){2})(?!\\w|\\.\\d)"}], "allowPatterns": ["^/(?:home|Users)/(?:user|username|you|your-?name|me|x|name|example|runner|Shared|\\.\\.\\.)$"]},
-      "description": "private-check.py (pre-push, on what each push adds): key formats, e-mail addresses (emails, default true) other than the built-in example/noreply ones and allowEmails (public; private ones go in the local .claude/gw.local.json), maxHits (hits printed before \"... and N more\", default 10), and the privateNames of .claude/gw.local.json. localEnv (E29): the environment variable (default GW_LOCAL_JSON) that holds the same JSON object as the local file when the file is absent (cloud containers; set it in the environment settings, never in the repo); the file wins. requireNames: with no local list, private-check.py exits 2 on a push to the protectedBranch (protected, default) or always (always); never only prints a notice (and harvest.py then prints unanonymised text). patterns (E29): extra detectors, each {name, regex}; default Claude session links, personal home paths (/home/<name>, /Users/<name>) and private IPv4 (10/8, 172.16/12, 192.168/16); a hit is printed masked. allowPatterns (E29): regexes searched in each match of patterns; a match one of them finds passes (default: generic placeholders such as /home/user or /Users/you). Each list replaces its default. false turns it all off; true is the defaults."
+      "default": {"emails": true, "allowEmails": [], "maxHits": 10, "localEnv": "GW_LOCAL_JSON", "requireNames": "protected", "patterns": [{"name": "session link", "regex": "claude\\.ai/code/session_[A-Za-z0-9_-]+"}, {"name": "home path", "regex": "(?<![\\w.~-])/(?:home|Users)/[A-Za-z0-9._-]*[A-Za-z0-9_-]"}, {"name": "private IP", "regex": "(?<![\\w.])(?:10(?:\\.\\d{1,3}){3}|172\\.(?:1[6-9]|2\\d|3[01])(?:\\.\\d{1,3}){2}|192\\.168(?:\\.\\d{1,3}){2})(?!\\w|\\.\\d)"}], "allowPatterns": ["^/(?:home|Users)/(?:user|username|you|your-?name|me|x|name|example|runner|Shared|\\.\\.\\.)$"], "keyFormats": [], "secretNames": [], "allowDomains": ["example.com", "example.org", "example.net"]},
+      "description": "private-check.py (pre-push, on what each push adds): key formats, e-mail addresses (emails, default true) other than the built-in example/noreply ones and allowEmails (public; private ones go in the local .claude/gw.local.json), maxHits (hits printed before \"... and N more\", default 10), and the privateNames of .claude/gw.local.json. localEnv (E29): the environment variable (default GW_LOCAL_JSON) that holds the same JSON object as the local file when the file is absent (cloud containers; set it in the environment settings, never in the repo); the file wins. requireNames: with no local list, private-check.py exits 2 on a push to the protectedBranch (protected, default) or always (always); never only prints a notice (and harvest.py then prints unanonymised text). patterns (E29): extra detectors, each {name, regex}; default Claude session links, personal home paths (/home/<name>, /Users/<name>) and private IPv4 (10/8, 172.16/12, 192.168/16); a hit is printed masked. allowPatterns (E29): regexes searched in each match of patterns; a match one of them finds passes (default: generic placeholders such as /home/user or /Users/you). Each list replaces its default. keyFormats and secretNames (E30): regexes (extended, as for grep -E) and words that the pre-commit hook adds to its built-in secret detectors (key and token formats; names such as secret, password, token or api key whose assignment holds a literal value); they only add, the built-in ones cannot be removed; an invalid regex refuses the commit. allowDomains (E30): domains (and their subdomains) whose e-mail addresses private-check.py always lets through (default example.com, example.org, example.net); the list replaces its default. false turns it all off; true is the defaults."
     },
     "modes": {
       "type": "object",
@@ -1659,6 +1695,7 @@
         "lfsThresholdKb": {"type": "integer", "minimum": 1, "default": 200, "description": "E5: doctor.py warns about a baseline larger than this (KiB) that .gitattributes does not put in Git LFS."},
         "nodeCacheDays": {"type": "integer", "minimum": 0, "default": 30, "description": "E5: `front.py` removes the package caches of <git common dir>/gw/front-node/ (one per package-lock) not used for this many days, other than the current one and any being installed; 0 = never."},
         "defaultHeight": {"type": "integer", "minimum": 1, "default": 800, "description": "Viewport height of a breakpoint without `$extensions.gw.height`."},
+        "playwrightArgs": {"type": "array", "items": {"type": "string", "minLength": 1}, "default": ["--trace", "off", "--forbid-only", "--reporter", "line"], "description": "E30: the arguments `front.py run` passes to `playwright test` after `test` (the list replaces the default one; --update-snapshots, the project and the tag filters are added after)."},
         "stylelint": {
           "type": "object",
           "additionalProperties": false,
@@ -1682,7 +1719,7 @@
           "default": {"all": ["chromium"], "main": ["webkit", "firefox"]}
         }
       },
-      "default": {"tokens": null, "out": "front/generated", "breakpointGroup": "breakpoint", "mainBreakpoints": [], "defaultHeight": 800, "stylelint": {"colorProperties": ["color", "background-color", "border-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "outline-color", "fill", "stroke"], "spacingProperties": ["/^margin/", "/^padding/", "/^gap/", "/^row-gap/", "/^column-gap/"], "sizeProperties": ["font-size"], "ignoreValues": ["inherit", "initial", "unset", "revert", "none", "transparent", "currentColor", "currentcolor", "0", "auto"], "expandShorthand": true}, "browsers": {"all": ["chromium"], "main": ["webkit", "firefox"]}, "dir": ".", "stylelintFiles": ["**/*.{css,scss}"], "visualTag": "@visual", "dockerImage": "mcr.microsoft.com/playwright:v{playwright}-noble", "snapshotGlob": "**/*-snapshots/*.png", "snapshotStamp": "front/snapshots.version", "lfsThresholdKb": 200, "nodeCacheDays": 30},
+      "default": {"tokens": null, "out": "front/generated", "breakpointGroup": "breakpoint", "mainBreakpoints": [], "defaultHeight": 800, "playwrightArgs": ["--trace", "off", "--forbid-only", "--reporter", "line"], "stylelint": {"colorProperties": ["color", "background-color", "border-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "outline-color", "fill", "stroke"], "spacingProperties": ["/^margin/", "/^padding/", "/^gap/", "/^row-gap/", "/^column-gap/"], "sizeProperties": ["font-size"], "ignoreValues": ["inherit", "initial", "unset", "revert", "none", "transparent", "currentColor", "currentcolor", "0", "auto"], "expandShorthand": true}, "browsers": {"all": ["chromium"], "main": ["webkit", "firefox"]}, "dir": ".", "stylelintFiles": ["**/*.{css,scss}"], "visualTag": "@visual", "dockerImage": "mcr.microsoft.com/playwright:v{playwright}-noble", "snapshotGlob": "**/*-snapshots/*.png", "snapshotStamp": "front/snapshots.version", "lfsThresholdKb": 200, "nodeCacheDays": 30},
       "description": "E5: front-end tests. `tokens` is the repo-relative path to a design-tokens JSON (a subset of the W3C DTCG format: nested groups, leaves with `$value` and `$type`, aliases `{group.token}`); null = the project has no front and `front.py` does nothing. `python3 scripts/front.py check` validates it and `generate` writes `tokens.css`, `_tokens.scss`, `stylelint.tokens.json` and `playwright.projects.json` into `out` (declare them in `generated` so the check compares them). `breakpointGroup` is the token group whose leaves are the breakpoints (px widths; optional viewport height in `$extensions.gw.height`, default 800). `mainBreakpoints` names the breakpoints that also run in `browsers.main`; empty = the smallest and the largest. `browsers.all` runs at every breakpoint."
     }
   }

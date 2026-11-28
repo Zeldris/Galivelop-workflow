@@ -767,8 +767,14 @@ class Config(unittest.TestCase):
         got = json.loads(r.stdout)
         self.assertEqual([p["name"] for p in got.pop("patterns")], ["session link", "home path", "private IP"])
         self.assertEqual(len(got.pop("allowPatterns")), 1)
-        self.assertEqual(got, {"emails": True, "allowEmails": [], "maxHits": 10,
+        self.assertEqual(got.pop("allowDomains"), ["example.com", "example.org", "example.net"])  # E30
+        self.assertEqual(got, {"emails": True, "allowEmails": [], "maxHits": 10, "keyFormats": [], "secretNames": [],
                                "localEnv": "GW_LOCAL_JSON", "requireNames": "protected"})
+        self.write(dict(VALID, privateCheck={"keyFormats": ["(unclosed"]}))
+        r = cli(self.tmp, "validate")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("$.privateCheck.keyFormats[0]: '(unclosed' is not a valid regex", r.stderr)
+        self.write(VALID)
         self.assertEqual(len(config.private_check({})["patterns"]), 3)
         self.assertEqual(config.private_check({"privateCheck": {"patterns": [], "allowPatterns": ["a"]}})["patterns"], [])
         self.assertEqual(config.private_check({"privateCheck": {"allowPatterns": ["a"]}})["allowPatterns"], ["a"])

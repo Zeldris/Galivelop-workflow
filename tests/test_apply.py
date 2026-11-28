@@ -3043,6 +3043,18 @@ class GitignoreBlock(unittest.TestCase):
             self.assertTrue(ignored(rel), rel)
         self.assertFalse(ignored(".env.example"))
 
+    def test_gitignoreStackMarkers_sets_the_files_that_reveal_a_stack(self):
+        """E30: the table replaces the built-in one; a bad table fails closed with the fix."""
+        p = self.p
+        apply_module = load_apply()
+        p.write("package.json", "{}\n")
+        p.write("flake.nix", "\n")
+        self.assertEqual(apply_module.detect_stacks(p.work, {}), ["node"])
+        self.assertEqual(apply_module.detect_stacks(p.work, {"gitignoreStackMarkers": {"go": ["flake.nix"]}}), ["go"])
+        with self.assertRaises(apply_module.ApplyError) as ctx:
+            apply_module.detect_stacks(p.work, {"gitignoreStackMarkers": {"go": "flake.nix"}})
+        self.assertIn("gitignoreStackMarkers", str(ctx.exception))
+
     def test_stack_flag_overrides_detection(self):
         p = self.p
         p.write("package.json", "{}\n")

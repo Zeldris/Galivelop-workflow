@@ -774,6 +774,25 @@ def gitignore_stacks(config):
     return list(given)
 
 
+def gitignore_stack_markers(config):
+    """The `gitignoreStackMarkers` key (E30): {stack: [root file names]}, what apply.py --init looks for to detect the
+    stacks when `gitignoreStacks` is empty. Fails closed on anything but an object of known stacks with lists of names."""
+    schema = _schema()["properties"]
+    known = schema["gitignoreStacks"]["items"]["enum"]
+    given = config.get("gitignoreStackMarkers", schema["gitignoreStackMarkers"]["default"])
+    if (not isinstance(given, dict) or not all(k in known for k in given)
+            or not all(isinstance(v, list) and all(isinstance(x, str) and x for x in v) for v in given.values())):
+        raise ConfigError(f"gitignoreStackMarkers must be an object of stacks ({', '.join(known)}) with lists of file "
+                          f"names, got {given!r}; fix it in {CONFIG_REL} and validate: python3 scripts/config.py validate")
+    return {k: list(v) for k, v in given.items()}
+
+
+def whole_read_commands(config):
+    """The `wholeReadCommands` key (E30): the commands whole-read.py takes for a whole read; the schema default when
+    absent or not a list of names (the hook only advises, so it never fails on this)."""
+    return _string_list_key(config, "wholeReadCommands")
+
+
 def gitignore_common(config):
     """The `gitignoreCommon` key (E28, C4): whether apply.py --init's .gitignore block starts with the common fragment
     (templates/gitignore/common.gitignore: .env, .env.*, .claude/settings.local.json). Fails closed on a non-boolean."""
@@ -1129,6 +1148,22 @@ def subagent_settings(root=None):
     return out
 
 
+def subagent_agents(root=None):
+    """E30: (worker, reviewer), the agent names subagent-cap.py advises (subagentWorker, subagentReviewer); a hook must
+    keep advising, so a config it cannot read, or a value that does not fit its schema, gives the schema defaults."""
+    out = []
+    try:
+        conf = load(root)
+    except (ConfigError, OSError, ValueError):
+        conf = {}
+    for key in ("subagentWorker", "subagentReviewer"):
+        prop = _schema()["properties"][key]
+        given = conf.get(key)
+        ok = isinstance(given, str) and re.match(prop["pattern"], given)
+        out.append(given if ok else prop["default"])
+    return tuple(out)
+
+
 def stop_severity(config):
     """The `stopSeverity` key (A13) as a dict (unpushed, logRequired, ciPending), each "block" or "warn" (ciPending also "off")."""
     return _section(config, "stopSeverity")
@@ -1270,6 +1305,7 @@ def semantic_errors(config):
     checked = [(f"patterns[{i}].regex", e["regex"]) for i, e in enumerate(private.get("patterns") or [])
                if isinstance(e, dict) and isinstance(e.get("regex"), str)]
     checked += [(f"allowPatterns[{i}]", rx) for i, rx in enumerate(private.get("allowPatterns") or []) if isinstance(rx, str)]
+    checked += [(f"keyFormats[{i}]", rx) for i, rx in enumerate(private.get("keyFormats") or []) if isinstance(rx, str)]
     for where, rx in checked:
         try:
             re.compile(rx)
@@ -1715,7 +1751,8 @@ def load_local(root, env_name=None):
 def private_check(config):
     """The `privateCheck` key as {"emails": bool, "allowEmails": [...], "maxHits": int, "localEnv": str,
     "requireNames": "protected"|"always"|"never",
-    "patterns": [{"name", "regex"}], "allowPatterns": [regex]} with its defaults (each list replaces its default), or None when
+    "patterns": [{"name", "regex"}], "allowPatterns": [regex], "keyFormats": [regex], "secretNames": [word],
+    "allowDomains": [domain]} with its defaults (each list replaces its default), or None when
     it is false (private-check.py off)."""
     value = config.get("privateCheck", True)
     if value is False:
@@ -1727,7 +1764,10 @@ def private_check(config):
             "localEnv": value.get("localEnv", default["localEnv"]),
             "requireNames": value.get("requireNames", default["requireNames"]),
             "patterns": list(value.get("patterns", default["patterns"])),
-            "allowPatterns": list(value.get("allowPatterns", default["allowPatterns"]))}
+            "allowPatterns": list(value.get("allowPatterns", default["allowPatterns"])),
+            "keyFormats": list(value.get("keyFormats", default["keyFormats"])),
+            "secretNames": list(value.get("secretNames", default["secretNames"])),
+            "allowDomains": list(value.get("allowDomains", default["allowDomains"]))}
 
 
 def related_commands(config, kind, files, deleted=(), skipped=None):
@@ -1877,6 +1917,9 @@ def main(argv=None):
     sb.add_argument("--prefix", action="store_true", help="print the prefix as it is applied ('' = off) and exit 0")
     sc = sub.add_parser("spike-check", help="exit 1 when a commit on stdin comes from an exploration branch (C12)")
     sc.add_argument("--commits", required=True, help="'-': the commits on stdin, one sha per line")
+    ph = sub.add_parser("private-hook", help="a privateCheck field the pre-commit hook reads: maxHits, keyFormats or "
+                                              "secretNames (E30; one item per line; the defaults when privateCheck is true or false)")
+    ph.add_argument("field", choices=("maxHits", "keyFormats", "secretNames"))
     get = sub.add_parser("get")
     get.add_argument("key", help="top-level key, or dotted (relatedTests.fast)")
     get.add_argument("--json", action="store_true")
@@ -1922,6 +1965,13 @@ def main(argv=None):
         except ConfigError as exc:
             print(f"gw config: {exc}", file=sys.stderr)
             return 2
+        return 0
+    if args.command == "private-hook":
+        settings = private_check(config) or private_check({})
+        value = settings[args.field]
+        if args.field == "secretNames":  # the hook's NAME pattern is case-sensitive ERE: each letter as [Xx]
+            value = ["".join(f"[{c.upper()}{c.lower()}]" if c.isalpha() else c for c in word) for word in value]
+        _print_value(value, False)
         return 0
     if args.command == "author-check":
         if args.commits:

@@ -70,7 +70,6 @@ ALLOW_MARK = "gw-allow-private"
 SECRET_MARK = "gw-allow-secret"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 EMAIL = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![A-Za-z0-9-])")
-PUBLIC_DOMAINS = ("example.com", "example.org", "example.net")
 
 
 class CheckError(Exception):
@@ -104,7 +103,7 @@ def key_formats(root):
                      f"/gw-update")
 
 
-def email_allowed(address, allowed, ssh=False):
+def email_allowed(address, allowed, ssh=False, domains=()):
     """`ssh`: the address is followed by `:` or comes right after a `://` (ssh://, https://...) in the text, so git@<host> is an SSH remote (git@github.com:owner/repo),
     not a person's address; a plain git@<domain> is checked like any other."""
     address = address.lower()
@@ -115,7 +114,7 @@ def email_allowed(address, allowed, ssh=False):
         return True
     if domain == "example" or domain.endswith(".example"):
         return True
-    return any(domain == d or domain.endswith("." + d) for d in PUBLIC_DOMAINS)
+    return any(domain == d.lower() or domain.endswith("." + d.lower()) for d in domains)  # privateCheck.allowDomains
 
 
 def name_regex(names):
@@ -134,11 +133,13 @@ def mask(value):
 
 
 class Scanner:
-    def __init__(self, keys, emails, allowed, names, max_hits, patterns=(), allow_patterns=(), message_skip=()):
+    def __init__(self, keys, emails, allowed, names, max_hits, patterns=(), allow_patterns=(), message_skip=(),
+                 allow_domains=()):
         self.message_skip = set(message_skip)  # names of patterns not applied to commit-message lines
         self.patterns = [(p["name"], re.compile(p["regex"])) for p in patterns]
         self.allow_patterns = [re.compile(a) for a in allow_patterns]
         self.marks = 0  # file lines skipped by ALLOW_MARK
+        self.allow_domains = tuple(allow_domains)  # privateCheck.allowDomains (E30)
         self.max_hits = max_hits  # privateCheck.maxHits: findings printed before "... and N more"
         self.keys, self.emails, self.allowed, self.names = keys, emails, {a.lower() for a in allowed}, names
         self.hits = []
@@ -160,7 +161,7 @@ class Scanner:
         if self.emails:
             found += [("e-mail", m.group(0)) for m in EMAIL.finditer(text)
                       if not email_allowed(m.group(0), self.allowed, text[m.end():m.end() + 1] == ":"
-                                         or text[:m.start()].endswith("://"))]
+                                         or text[:m.start()].endswith("://"), self.allow_domains)]
         for name, regex in self.patterns:
             if message and name in self.message_skip:
                 continue
@@ -385,7 +386,8 @@ def main(argv=None):
         shas = []
         scanner = Scanner(key_formats(root), settings["emails"], settings["allowEmails"] + local.get("allowEmails", []),
                           names, settings["maxHits"], settings["patterns"],
-                          settings["allowPatterns"] + local.get("allowPatterns", []), skip)
+                          settings["allowPatterns"] + local.get("allowPatterns", []), skip,
+                          settings["allowDomains"])
         if args.all:
             scan_tree(root, scanner)
         elif args.text:
