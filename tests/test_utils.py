@@ -1675,6 +1675,23 @@ class MergeBranch(Base):
         r = subprocess.run(["git", "interpret-trailers", "--parse"], input=body, capture_output=True, text=True)
         return [line for line in r.stdout.splitlines() if line.startswith("Refs:")]
 
+    def test_a_check_that_stops_early_shows_the_last_checkTailLines_lines(self):  # E30
+        self.p.write(".claude/gw/scripts/check.sh", 'for i in $(seq 1 60); do echo "LINE$i"; done; exit 1\n')
+        self.p.commit("noisy red check", env=DAY)
+        self.agent(name="agent/D16-x")
+        code, out = self.p.script("merge-branch.sh", "agent/D16-x", "Merge agent\n\nRefs: D16", "--reviewed")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("the check did not pass", out)
+        self.assertIn("LINE21", out)  # the default 40 lines: 21..60
+        self.assertNotIn("LINE20\n", out)
+        set_config(self.p, checkTailLines=5)
+        self.p.commit("short tail", env=DAY)
+        self.agent(name="agent/D16-y", path="b.txt")
+        code, out = self.p.script("merge-branch.sh", "agent/D16-y", "Merge agent\n\nRefs: D16", "--reviewed")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("LINE56", out)
+        self.assertNotIn("LINE55\n", out)
+
     def test_refs_from_the_branch_name_and_its_commits_join_the_message(self):
         self.agent(name="agent/D16-x", message="work\n\nRefs: D12")
         code, out = self.p.script("merge-branch.sh", "agent/D16-x", "Merge agent", "--reviewed")

@@ -296,13 +296,13 @@ class Restrictive(Guard):
                                stdin=event, env={"PATH": f"{fake}{os.pathsep}{os.environ.get('PATH', '')}"})
         self.assertDenies(out, "git did not answer", "took more than 1s")
 
-    def test_e30_a_slow_is_code_sh_counts_as_code_past_questions_gitTimeout_and_not_before(self):
+    def test_e30_a_slow_is_code_sh_counts_as_code_past_questions_isCodeTimeout_and_not_before(self):
         script = self.p.work / ".claude" / "gw" / "scripts" / "is-code.sh"
         first, _, rest = (ROOT / "scripts" / "is-code.sh").read_text().partition("\n")
         script.write_text(first + "\nsleep 2\n" + rest)
         results = []
         for limit in (1, 30):
-            self.set_guard_config(questions={"path": "docs/questions.md", "gitTimeout": limit})
+            self.set_guard_config(questions={"path": "docs/questions.md", "isCodeTimeout": limit})
             results.append(self.hook("docs/a.md"))
         self.assertDenies(results[0], "task C4", "Q-1")  # timed out: counted as code (the safe side)
         self.assertEqual(results[1], "")  # answered in time: documentation

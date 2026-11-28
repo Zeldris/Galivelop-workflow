@@ -8,7 +8,7 @@ from pathlib import Path
 
 import waits
 from test_hooks import ROOT
-from test_utils import DAY, Utils
+from test_utils import DAY, Utils, set_config
 
 sys.dont_write_bytecode = True
 SCRIPT = "red-without-fix.sh"
@@ -34,6 +34,21 @@ class Base(unittest.TestCase):
 
     def fix_text(self):
         return (self.p.work / "fix.txt").read_text()
+
+
+class TailLines(Base):
+    NOISY = 'for i in $(seq 1 60); do echo "LINE$i"; done; exit 1'
+
+    def test_a_failing_run_shows_the_last_checkTailLines_lines(self):  # E30
+        code, out = self.run_script("--fix-at", self.fix, self.NOISY, "fix.txt")
+        self.assertEqual(code, 1, out)
+        self.assertIn("LINE21", out)  # the default 40 lines: 21..60
+        self.assertNotIn("LINE20\n", out)
+        set_config(self.p, checkTailLines=5)
+        code, out = self.run_script("--fix-at", self.fix, self.NOISY, "fix.txt")
+        self.assertEqual(code, 1, out)
+        self.assertIn("LINE56", out)
+        self.assertNotIn("LINE55\n", out)
 
 
 class FixAt(Base):

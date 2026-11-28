@@ -237,6 +237,20 @@ class SessionStart(Base):
         self.p.session_start(env=cloud)
         self.assertEqual((self.p.work / "ran.log").read_text().split().count("s1"), 2)
 
+    def test_a_failed_command_shows_the_last_checkTailLines_lines(self):  # E30
+        noisy = 'for i in $(seq 1 60); do echo "LINE$i"; done; exit 3'
+        cloud = self.cloud_config(install=[noisy])
+        code, out = self.p.session_start(env=cloud)
+        self.assertEqual(code, 0, out)
+        self.assertIn("LINE60", out)
+        self.assertIn("LINE21", out)  # the default 40 lines: 21..60
+        self.assertNotIn("LINE20\n", out)
+        cloud = self.cloud_config(install=[noisy], checkTailLines=3)
+        code, out = self.p.session_start(env=cloud)
+        self.assertEqual(code, 0, out)
+        self.assertIn("LINE58", out)
+        self.assertNotIn("LINE57\n", out)
+
     def test_logs_go_to_a_private_folder_not_a_planted_link(self):  # B4 (E28)
         tmp = self.tmp / "shared-tmp"
         tmp.mkdir()

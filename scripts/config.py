@@ -826,7 +826,7 @@ def questions_path(config):
 
 
 def questions(config):
-    """The `questions` key as a dict (path, gitTimeout) (C1, E30): the questions file and the seconds the git/is-code.sh
+    """The `questions` key as a dict (path, isCodeTimeout) (C1, E30): the questions file and the seconds the git/is-code.sh
     calls of questions-guard.py may take."""
     return _section(config, "questions")
 

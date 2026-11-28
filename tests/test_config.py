@@ -330,7 +330,7 @@ class Config(unittest.TestCase):
             got = json.loads(cli(self.tmp, "get", key).stdout)
             self.assertEqual(got if key != "metrics" else {"gitTimeout": got["gitTimeout"]}, want, key)
         self.assertEqual(config.context_guard({})["gitTimeout"], 10)
-        self.assertEqual(config.questions({}), {"path": "docs/questions.md", "gitTimeout": 30})
+        self.assertEqual(config.questions({}), {"path": "docs/questions.md", "isCodeTimeout": 30})
         self.assertEqual(config.task_record({})["gitTimeout"], 10)
         self.assertEqual(config.scope_guard({})["vendoredTimeout"], 30)
         self.assertEqual(config.doctor_timeouts({}), {"scout": 60, "imagemagick": 30, "gh": 10})
@@ -347,7 +347,7 @@ class Config(unittest.TestCase):
                                 ("doctor", {"timeoutSeconds": {"gh": 0}}, "$.doctor.timeoutSeconds.gh"),
                                 ("doctor", {"timeoutSeconds": {"scout": "60"}}, "$.doctor.timeoutSeconds.scout"),
                                 ("contextGuard", {"gitTimeout": 0}, "$.contextGuard.gitTimeout"),
-                                ("questions", {"gitTimeout": 0}, "$.questions.gitTimeout"),
+                                ("questions", {"isCodeTimeout": 0}, "$.questions.isCodeTimeout"),
                                 ("taskRecord", {"gitTimeout": 0}, "$.taskRecord.gitTimeout"),
                                 ("scopeGuard", {"vendoredTimeout": 0}, "$.scopeGuard.vendoredTimeout")):
             self.write(dict(VALID, **{key: bad}))

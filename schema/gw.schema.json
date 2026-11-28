@@ -1641,9 +1641,9 @@
           "pattern": "^(?!/)(?!(.*/)?\\.\\.(/|$)).+[^/]$",
           "description": "Repo-relative path of the questions file that questions.py reads and rewrites (C1)."
         },
-        "gitTimeout": {"type": "integer", "minimum": 1, "maximum": 600, "default": 30, "description": "E30: seconds each git call of questions-guard.py may take (the guard fails closed past it)."}
+        "isCodeTimeout": {"type": "integer", "minimum": 1, "maximum": 600, "default": 30, "description": "E30: seconds the is-code.sh call of questions-guard.py may take (the guard fails closed past it)."}
       },
-      "default": {"path": "docs/questions.md", "gitTimeout": 30},
+      "default": {"path": "docs/questions.md", "isCodeTimeout": 30},
       "description": "The questions file (C1-C3, C10): one entry per question for the user, answered by number with questions.py answer."
     },
     "privateCheck": {
