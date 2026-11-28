@@ -574,3 +574,24 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a) checkTailLines, con un defecto de 40 líneas en todos
 - Answer: a
 - Answered: 2026-11-28
+
+## Q-65
+- Refs: E8
+- Status: open
+- Asked: 2026-11-28
+- Question: wayfinder usa docs/mapas/ (nombre en español): ¿se renombra a docs/maps/ o va a EXCEPTIONS de names-check.py?
+- Recommendation: Renombrar a docs/maps/: ningún script ni el esquema usan docs/mapas y names-check.py exige nombres en inglés
+
+## Q-66
+- Refs: E8, E31
+- Status: open
+- Asked: 2026-11-28
+- Question: AGENTS.md repite casi literal relevos, CI, commits y fases de templates/es/AGENTS.md: ¿se deja o se reduce a punteros?
+- Recommendation: Dejarlo: se carga entero con @AGENTS.md, es el repo fuente y reducirlo a punteros obliga a abrir dos archivos; solo se arregla la clave vendored y el reenvuelto
+
+## Q-67
+- Refs: E8, E31
+- Status: open
+- Asked: 2026-11-28
+- Question: config.md pesa unos 150 KB (10 filas de más de 2000 caracteres): ¿se parte por áreas en la 0.10 o pasa a pending.md?
+- Recommendation: A pending.md: partir config.md rompe enlaces y claves citadas, y la 0.10 solo lleva correcciones; ahora solo se acortan las filas de más de 2000 caracteres que sean duplicados (M7)

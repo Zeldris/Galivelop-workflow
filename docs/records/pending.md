@@ -540,6 +540,7 @@ El importante se arregló en D172 (el aviso de D169 solo corre en el repo del fl
   que el cierre de una tarea (commit con `Refs:` de una tarea que pasa a hecha) pida el `/clear` por regla, sin
   depender del umbral, o bajar `clearAfterTask`.
 - `0.10` · **D173 (`whole-read.py`, revisión de la fase 1 de la `0.9`):** la condición de un solo operando se evalúa antes de expandir los globs: `cat docs/*.md | head -n 200` aplica el rango a cada archivo expandido. Arreglo: aplicar el rango solo si el operando no tiene `*?[` o se expande a un único archivo.
+- Leves de la revisión E8 (docs/records/docs-review-E8.md, «Leves»): nombres viejos repetidos en apply/config/troubleshooting (dueño config.md), fase 1 de las plantillas en un bullet de ~14 líneas, Siguiente:/Refs: explicados tres veces, CLAUDE.md 5-10 frente a su plantilla, skills largas, handoff.md 13/28 y Hecho 3-4, agent-map sin revisar script a script y zonas sin leer a fondo (0.10, E31)
 
 
 ## De la revisión de la fase 1 de la `0.9.1` (D179)
