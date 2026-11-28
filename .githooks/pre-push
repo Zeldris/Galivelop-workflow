@@ -150,8 +150,8 @@ fetch_hint() {
 }
 
 gwdir=""  # <worktreeDir or ${TMPDIR:-/tmp}>/gw-pre-push-wt-<uid>-<repo id>: where the temporary worktrees live
-stale_worktrees() {  # remove worktrees an interrupted push (kill -9, power cut) left behind; a live push's stay
-  local m pid err  # each push owns a marker file wt.XXXXXX holding its pid; its worktree is wt.XXXXXX.d
+stale_worktrees() {  # stale_worktrees <orphan minutes>: remove worktrees an interrupted push (kill -9, power cut) left behind; a live push's stay
+  local m pid err orphan_min="$1"  # each push owns a marker file wt.XXXXXX holding its pid; its worktree is wt.XXXXXX.d
   for m in "$gwdir"/wt.*.d; do  # a worktree whose marker is gone is an orphan too
     [ -d "$m" ] && [ ! -e "${m%.d}" ] && { git worktree remove --force "$m" >/dev/null 2>&1; rm -rf "$m"; }
   done
@@ -165,8 +165,8 @@ stale_worktrees() {  # remove worktrees an interrupted push (kill -9, power cut)
       case "$err" in *"No such process"*) ;; *) continue ;; esac  # EPERM (another user's process) is alive too
     fi
     # A push from another pid namespace (a container or sandbox sharing the folder) looks dead from here: only a
-    # marker over 24 h old is an orphan (find -mmin works on GNU and BSD).
-    [ -n "$(find "$m" -prune -mmin +1440 2>/dev/null)" ] || continue
+    # marker over pushMarkerOrphanMinutes (24 h by default) old is an orphan (find -mmin works on GNU and BSD).
+    [ -n "$(find "$m" -prune -mmin "+$orphan_min" 2>/dev/null)" ] || continue
     git worktree remove --force "$m.d" >/dev/null 2>&1; rm -rf "$m.d" "$m"
   done
 }
@@ -238,7 +238,7 @@ checkout_at() {  # checkout_at <sha>: $checkdir = the project (HEAD clean) or a 
   if [ "$sha" = "$(git rev-parse HEAD)" ] && [ -z "$(git status --porcelain)" ]; then
     dir="$root"
   else
-    local base common id
+    local base common id orphan_min
     base="$(cfg_at "$sha" worktreeDir)" || exit 1
     [ -n "$base" ] || base="${TMPDIR:-/tmp}"
     case "$base" in /*) ;; *) base="$root/$base" ;; esac
@@ -249,7 +249,9 @@ checkout_at() {  # checkout_at <sha>: $checkdir = the project (HEAD clean) or a 
     [ ! -L "$gwdir" ] || fail "$gwdir is a symlink, not the hook's own folder; remove it and retry: rm $gwdir && git push"
     { [ -d "$gwdir" ] || { mkdir -p "${base%/}" && mkdir -m 700 "$gwdir"; } || [ -d "$gwdir" ]; } || fail "cannot create $gwdir; make it writable or set worktreeDir in .claude/gw.json: python3 $config --root $root validate"
     [ -O "$gwdir" ] || fail "$gwdir belongs to another user; remove it or set worktreeDir in .claude/gw.json: python3 $config --root $root validate"
-    stale_worktrees
+    orphan_min="$(cfg_at "$sha" pushMarkerOrphanMinutes)" || exit 1
+    case "$orphan_min" in ''|*[!0-9]*|0) fail "pushMarkerOrphanMinutes in .claude/gw.json is not a whole number of minutes above 0 ('$orphan_min'); fix it and push again: python3 $config --root $root validate" ;; esac
+    stale_worktrees "$orphan_min"
     marker="$(mktemp "$gwdir/wt.XXXXXX")" || fail "cannot create a temporary worktree in $gwdir; free space or permissions and retry: git push"
     echo "$$" > "$marker"
     worktree="$marker.d"
@@ -288,7 +290,7 @@ run_checks() {  # run_checks <sha>: every check command on that commit, in $chec
   wrapper="$(cfg_at "$sha" checkWrapper)" || exit 1
   checkout_at "$sha"
   dir="$checkdir"
-  local cmd n=0 lrc kept key="" tree age parent ptree pkey pepoch inputs="" input_paths="" ignore_paths="" usecache="" lock_wait
+  local tail_lines cmd n=0 lrc kept key="" tree age parent ptree pkey pepoch inputs="" input_paths="" ignore_paths="" usecache="" lock_wait
   if [ "$is_protected" != "true" ] && [ "${GW_CHECK_CACHE:-}" != "0" ] && [ -f "$scripts/check-green.sh" ]; then
     # Any failure of the helper just means the check runs, as it always did.
     tree="$(git rev-parse "$sha^{tree}" 2>/dev/null)" || tree=""
@@ -332,7 +334,9 @@ run_checks() {  # run_checks <sha>: every check command on that commit, in $chec
     [ -n "$log" ] || log="$(mktemp "${TMPDIR:-/tmp}/gw-pre-push-check.XXXXXX")" || fail "cannot create a log file in ${TMPDIR:-/tmp}; free space and retry: git push"
     echo "pre-push: check '$cmd' on ${sha:0:7}…"
     if ! (cd "$dir" && GW_PUSH_PROTECTED="$is_protected" bash -c "$cmd") > "$log" 2>&1 < /dev/null; then
-      tail -n 30 "$log" >&2
+      tail_lines="$(cfg_at "$sha" checkTailLines)" || exit 1
+      case "$tail_lines" in ''|*[!0-9]*|0) fail "checkTailLines in .claude/gw.json is not a whole number above 0 ('$tail_lines'); fix it and push again: python3 $config --root $root validate" ;; esac
+      tail -n "$tail_lines" "$log" >&2
       kept="$log"; log=""  # a failed run keeps its log for the user
       fail "check failed on ${sha:0:7}: '$cmd' (full log: $kept)" "fix it, commit and push again; reproduce with: $cmd"
     fi

@@ -735,7 +735,7 @@ def step(cmd, cwd, what, fix):
 
 
 def playwright_args(tokens, front, mode, update=False):
-    args = ["test", "--trace", "off", "--forbid-only", "--reporter", "line"] + (["--update-snapshots"] if update else [])
+    args = ["test"] + list(front["playwrightArgs"]) + (["--update-snapshots"] if update else [])  # front.playwrightArgs (E30)
     if mode == "fast":
         args += ["--grep-invert", front["visualTag"]]
         for name in fast_projects(tokens, front):

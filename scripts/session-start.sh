@@ -262,7 +262,10 @@ if [ -n "$install_here" ] && [ -n "$config_ok" ]; then
         run_limited "$limit" "$cmd" "$log"
         status=$?
         if [ "$status" -ne 0 ]; then
-          tail -n 10 "$log"
+          tail_lines="$(python3 "$config" --root "$root" get checkTailLines 2>/dev/null)"
+          case "$tail_lines" in ''|*[!0-9]*|0) tail_lines="$(python3 "$config" default checkTailLines 2>/dev/null)" ;; esac
+          case "$tail_lines" in ''|*[!0-9]*|0) tail_lines=10 ;; esac  # a hook that only shows output never stops the session
+          tail -n "$tail_lines" "$log"
           why="failed"; [ -n "$timed_out" ] && why="timed out after ${limit}s"
           warn "$kind command $why: '$cmd' (log: $log); fix it, then run it by hand: $cmd"
           failed=1
