@@ -13,6 +13,58 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versions: [S
 entry has `### ES` and `### EN`. The version lives only in `.claude-plugin/plugin.json`; CI checks it has an entry
 here.
 
+## [0.10.0] - Unreleased
+
+Versión «Estable»: solo correcciones y revisiones (filas de la `0.10` en `docs/roadmap.md`). / "Stable" release: fixes
+and reviews only (`0.10` rows in `docs/roadmap.en.md`).
+
+### ES
+
+- **Migración (E31):** la skill `wayfinder` pasa su carpeta de `docs/mapas/` a `docs/maps/` (nombres en inglés). En un
+  proyecto que ya tenga mapas: `git mv docs/mapas docs/maps`.
+- Revisión de la documentación (E8, E31): registro `docs/records/docs-review-E8.md` (49 hallazgos); los 12
+  mecánicos (M1-M12) aplicados; los leves y partir `config.md` quedan en `pending.md`.
+- Revisión de seguridad (E28): `apply.py` no escribe ni borra a través de enlaces y el `.gitignore` ignora secretos;
+  candado y registros temporales sin enlaces; `careful.py` lee abreviaturas, refspecs y sustituciones; la guarda de PR
+  antes de `main` (`review-before-main`) cubre `gh`, `curl`, alias y la API y falla cerrada ante lo ilegible;
+  `ci-local.py` sin tokens en los pasos; acciones de CI fijadas por SHA, permisos de solo lectura y checkout sin
+  token; modelo de confianza y límites de `careful` y de la guarda de PR en `config.md`.
+- Anonimización (E29): `private-check` con detectores de sesiones, rutas e IP privadas; lista local también por
+  `GW_LOCAL_JSON` y `requireNames` con fallo cerrado; el `pre-push` revisa etiquetas y nombres de ref y exige la lista
+  según el destino (`--dest`); `gw-allow-private` solo vale en contenido; `gw-harvest` publica cada retro como
+  `retro-<fecha>-<n>`; registro `docs/records/anonymization-review-E29.md`.
+- Valores configurables (E30): los límites de tiempo de los guardianes y del `doctor`, `runnableCommands`,
+  `handoff.freeRows`, `handoff.closedText`, `releaseTagPattern`, `protectedBranch`, las listas y los avisos pasan a
+  claves de `.claude/gw.json`, explicadas en `docs/es/config.md`; `review-before-main.sh` bloquea si una llamada a
+  `git` se cuelga; el `pre-commit` avisa y usa los defectos si no lee `privateCheck`; registro
+  `docs/records/configurable-review-E30.md`.
+- Barridos de leves: `trace.py` (B43), `whole-read.py` falla cerrado con `wholeReadDenyPaths` (D180) y `config.py
+  validate` rechaza claves de ruta absolutas o con `..` (D181); el aviso de `findingsWords` calla si ya hay un
+  `Findings:` desde el último cierre (B62); el defecto de `checkCacheIgnore` sigue a `metrics.ledger` (B63).
+
+### EN
+
+- **Migration (E31):** the `wayfinder` skill moves its folder from `docs/mapas/` to `docs/maps/` (English names). In
+  a project that already has maps: `git mv docs/mapas docs/maps`.
+- Documentation review (E8, E31): record `docs/records/docs-review-E8.md` (49 findings); the 12 mechanical ones
+  (M1-M12) applied; the minor ones and splitting `config.md` stay in `pending.md`.
+- Security review (E28): `apply.py` neither writes nor deletes through links and `.gitignore` ignores secrets; lock
+  and temporary logs without links; `careful.py` reads abbreviations, refspecs and substitutions; the PR guard before
+  `main` (`review-before-main`) covers `gh`, `curl`, aliases and the API and fails closed on unreadable input;
+  `ci-local.py` without tokens in the steps; CI actions pinned by SHA, read-only permissions and checkout without a
+  token; trust model and limits of `careful` and the PR guard in `config.md`.
+- Anonymization (E29): `private-check` with detectors for sessions, paths and private IPs; local list also through
+  `GW_LOCAL_JSON` and `requireNames` failing closed; `pre-push` checks tags and ref names and requires the list by
+  destination (`--dest`); `gw-allow-private` only counts in content; `gw-harvest` publishes each retro as
+  `retro-<date>-<n>`; record `docs/records/anonymization-review-E29.md`.
+- Configurable values (E30): guard and `doctor` timeouts, `runnableCommands`, `handoff.freeRows`,
+  `handoff.closedText`, `releaseTagPattern`, `protectedBranch`, lists and warnings become `.claude/gw.json` keys,
+  explained in `docs/es/config.md`; `review-before-main.sh` blocks if a `git` call hangs; `pre-commit` warns and uses
+  the defaults if it cannot read `privateCheck`; record `docs/records/configurable-review-E30.md`.
+- Minor sweeps: `trace.py` (B43), `whole-read.py` fails closed with `wholeReadDenyPaths` (D180) and `config.py
+  validate` rejects absolute or `..` path keys (D181); the `findingsWords` warning stays quiet if a `Findings:`
+  already exists since the last close (B62); the `checkCacheIgnore` default follows `metrics.ledger` (B63).
+
 ## [0.9.1] - 2026-11-26
 
 Parche de la recogida H28 (filas de la `0.9.1` en `docs/roadmap.md`). / Patch from the H28 harvest (`0.9.1` rows in
