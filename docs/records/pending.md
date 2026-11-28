@@ -9,6 +9,14 @@ commit, y la entrada va al CHANGELOG de esa versión. Lo marcado `[x]` se hizo e
 Reparto: scripts, checks, config y git a la `0.5`; `orchestrate-dealer` y los encargos de revisión a la `0.7`
 (junto a C10); instalación, plantillas y stacks a la `0.9` (junto a E4); textos de la documentación a la `0.10` (E8).
 
+## Para la próxima recogida (usuario, 2026-11-29)
+
+Entran todos los proyectos de la carpeta de desarrollos que tienen el flujo (`.claude/gw.json`). Faltan en
+`docs/proposals/state.json` y se recogen por primera vez: `galivelop-artifacts`, `galivelop-forge`,
+`galivelop-models`, `galivelop-runtime`, `galivelop-worlds` y `galivelop-voice-generator` (público; si ya es uno de
+los `private-project-N`, sigue con su alias). Los privados que aún no tengan alias se añaden a `anonymize` de
+`gw.local.json` antes de recogerlos. `galivelop-watch` no tiene el flujo: no entra hasta que lo instale.
+
 ## De la recogida del 2026-10-27 (`private-project-2`)
 
 P1-P4 salieron en el parche `0.4.3`.
