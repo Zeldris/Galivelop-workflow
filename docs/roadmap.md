@@ -93,6 +93,7 @@ En este orden, porque cada paso usa el anterior.
 | B15 | Aviso de un subagente lanzado sin `model` (portal P1) | hecho (`0.5.0`, `bdaef9d`) |
 | E19 | El check falla con una `TestCase` después de `unittest.main()` (private-project-1 P2) | hecho (`0.5.0`, `a4ab81c`) |
 | — | Lo de [`pending.md`](records/pending.md) marcado `0.5` | repartido en D18-D31 y E17 |
+| E95 | Barrido de los leves de `scripts/apply.py` en `pending.md` (D83 n.º 5 y 9, D127, D87 n.º 6, D7, D130 y el «P6»), para el parche `0.10.1` (retro de la `0.10`, P2; usuario 2026-11-29) | pendiente |
 
 ## `0.5.1` — parche
 
@@ -484,6 +485,8 @@ Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente men
 | E36 | Pruebas de comportamiento de las skills (un par de casos por skill, a mano antes de cada versión) (H17 P13) | pendiente |
 | E37 | Citas de repos: en `docs/design` y `docs/research` quedan solo repos públicos con enlace y los proyectos privados del usuario pasan a «proyecto piloto A/B»; la regla en una línea de `AGENTS.md` y la clave `privateNames` de `.claude/gw.json` comprobada por `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 y Q12; usuario, 2026-11-08) | pendiente |
 | E32 | `permissions.deny` de lectura para secretos y gancho `PreToolUse` sobre `cat`/`grep` de esos archivos, con test; en `docs/es/`, qué sale hacia el proveedor (H17 P6) | pendiente (pasa de la `0.7`) |
+| E96 | `review-scope.py --since-findings`: resuelve solo el `--base` del último commit con `Findings:` (también para `--trivial`) (retro de la `0.10`, P1; usuario 2026-11-29) | pendiente |
+| E97 | `gw-selector`: la fila de la revisión antes de `main` aclara que el peldaño grande es el del revisor y la sesión que solo reparte conserva el del orquestador (retro de la `0.10`, P3; usuario 2026-11-29) | pendiente |
 
 ## `1.0` — MMC 1, solo lectura
 
