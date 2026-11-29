@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.0` en `main`** (`3baa570d`, 2026-11-29; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.0` sobre ese commit). Release de GitHub `v0.10.0` publicada (2026-11-29 10:44 UTC, por `release.yml`) |
-| Siguiente paso | `0.10.0` publicada. Empieza la `0.10.1` (E98-E105). E98 hecho en la rama (tests de `review-scope` en verde; falta `check` completo y marcarlo en el roadmap). Falta la recogida de la `0.10.1`: la lanza el usuario con `/gw-harvest` (la skill no se invoca desde el agente). Después, E99-E105 en orden. Presupuesto de compactaciones: 2 (3 gastadas) |
+| Siguiente paso | `0.10.0` publicada. Empieza la `0.10.1` (E98-E105). E98 hecho en la rama (tests de `review-scope` en verde; falta `check` completo y marcarlo en el roadmap). Recogida de la `0.10.1` hecha: propuestas P1-P8 en `docs/proposals/2026-11-29-harvest-0.10.1.md`, esperando la decisión del usuario; después `harvest.py --update-state` (aún no hecho) con `state.json`, ids nuevos en el roadmap y subir E98. Después, E99-E105 en orden. Presupuesto de compactaciones: 2 (3 gastadas) |
 
 ### Fases
 
