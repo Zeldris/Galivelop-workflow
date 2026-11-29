@@ -11,7 +11,7 @@
 | Rama | **`ccr-d1e2d496-0vzck8`** (sesión 2026-11-29), con `main` fusionada; `main` = `3baa570` = **`0.10.0`**. La `0.10.0` se subió desde `ccr-96d7a385-yx2p8o` |
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
-| Último punto estable | **`0.10.0` en `main`** (`3baa570`, 2026-11-29; las tres fases hechas: fase 1 con `Findings: 0`, retro aprobada E95-E97, `reviewed.sh`; CI de `3baa570` en verde). Etiqueta `v0.10.0` sobre `3baa570`, release creada por `release.yml`; textos en `docs/records/release-v0.10.0.md` |
+| Último punto estable | **`0.10.0` en `main`** (`3baa570`, 2026-11-29; las tres fases hechas: fase 1 con `Findings: 0`, retro aprobada E95-E97, `reviewed.sh`; CI de `3baa570` en verde). Etiqueta `v0.10.0` sobre `3baa570`, release publicada (2026-11-29, `release.yml` y cuerpo con `gh release edit`); textos en `docs/records/release-v0.10.0.md` |
 | Siguiente paso | La `0.10.1` (E98-E105 y los leves `0.10` de `pending.md`), luego la `0.11` (E87-E92, E106-E112). Pendientes de una sesión local: recogida de los privados y de los proyectos nuevos («Para la próxima recogida» en `pending.md`). `task.py current` sigue en E86 (solo lo cambia el usuario). Presupuesto de compactaciones: 2 |
 
 ### Fases
