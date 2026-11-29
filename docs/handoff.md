@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.9.1` en `main`** (`664c0dd`, 2026-11-26; las tres fases hechas: revisión de B58-B61 con 3 leves arreglados, retro, `reviewed.sh`; CI de `664c0dd` en verde). Release de GitHub `v0.9.1` publicada (2026-11-26, sesión local; etiqueta sobre `664c0dd`) |
-| Siguiente paso | CHANGELOG de la `0.10` escrito; siguiente, repaso de documentación de la versión (README, `docs/es` ↔ `docs/en`, roadmap contra el CHANGELOG) y las tres fases antes de `main`, con `gw-harvest` antes de cerrar. Presupuesto de compactaciones: 2 (3 gastadas) |
+| Siguiente paso | Repaso de la `0.10` a medias (2026-11-29): README, CHANGELOG y roadmap cuadran; el CI de `f07bd1a0` estaba rojo (rutas `docs/mapas/` entre comillas) y se arregló en `9b9f7aa9`. **Bloqueado por Q-68** (alcance de la `0.10`: 5 filas del roadmap y 82 leves de `pending.md`). Con la respuesta: repasar `docs/es` ↔ `docs/en` y las tres fases antes de `main`, con `gw-harvest` antes de cerrar. Presupuesto de compactaciones: 2 (3 gastadas) |
 
 ### Fases
 
