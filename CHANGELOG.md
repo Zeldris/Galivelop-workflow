@@ -20,7 +20,7 @@ and reviews only (`0.10` rows in `docs/roadmap.en.md`).
 
 ### ES
 
-- **Migración (E31):** la skill `wayfinder` pasa su carpeta de `docs/mapas/` a `docs/maps/` (nombres en inglés). En un
+- **Migración (E31):** la skill `wayfinder` pasa su carpeta de docs/mapas/ a docs/maps/ (nombres en inglés). En un
   proyecto que ya tenga mapas: `git mv docs/mapas docs/maps`.
 - Revisión de la documentación (E8, E31): registro `docs/records/docs-review-E8.md` (49 hallazgos); los 12
   mecánicos (M1-M12) aplicados; los leves y partir `config.md` quedan en `pending.md`.
@@ -44,7 +44,7 @@ and reviews only (`0.10` rows in `docs/roadmap.en.md`).
 
 ### EN
 
-- **Migration (E31):** the `wayfinder` skill moves its folder from `docs/mapas/` to `docs/maps/` (English names). In
+- **Migration (E31):** the `wayfinder` skill moves its folder from docs/mapas/ to docs/maps/ (English names). In
   a project that already has maps: `git mv docs/mapas docs/maps`.
 - Documentation review (E8, E31): record `docs/records/docs-review-E8.md` (49 findings); the 12 mechanical ones
   (M1-M12) applied; the minor ones and splitting `config.md` stay in `pending.md`.
