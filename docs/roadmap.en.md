@@ -92,6 +92,7 @@ In this order, because each step uses the previous one.
 | B15 | Warning about a subagent launched without `model` (portal P1) | done (`0.5.0`, `bdaef9d`) |
 | E19 | The check fails on a `TestCase` after `unittest.main()` (private-project-1 P2) | done (`0.5.0`, `a4ab81c`) |
 | — | What [`pending.md`](records/pending.md) marks `0.5` | split into D18-D31 and E17 |
+| E95 | Sweep of the open minors of `scripts/apply.py` in `pending.md` (D83 #5 and #9, D127, D87 #6, D7, D130 and "P6"), for the `0.10.1` patch (retro of `0.10`, P2; user 2026-11-29) | pending |
 
 ## `0.5.1` — patch
 
@@ -483,6 +484,8 @@ New features that do not fit `0.10` (fixes only): the next minor not in progress
 | E36 | Behaviour tests for the skills (a couple of cases per skill, run by hand before each version) (H17 P13) | pending |
 | E37 | Repo citations: `docs/design` and `docs/research` keep only public repos with a link and the user's private projects become "pilot project A/B"; the rule in one line of `AGENTS.md` and the `privateNames` key of `.claude/gw.json` checked by `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 and Q12; user, 2026-11-08) | pending |
 | E32 | Read `permissions.deny` for secrets and a `PreToolUse` hook on `cat`/`grep` of those files, with a test; in `docs/en/`, what goes out to the provider (H17 P6) | pending (moves from `0.7`) |
+| E96 | `review-scope.py --since-findings`: resolves the `--base` of the last commit with `Findings:` by itself (also for `--trivial`) (retro of `0.10`, P1; user 2026-11-29) | pending |
+| E97 | `gw-selector`: the pre-`main` review row says the large rung is the reviewer's and a session that only deals work out keeps the orchestrator's (retro of `0.10`, P3; user 2026-11-29) | pending |
 
 ## `1.0` — MMC 1, read-only
 

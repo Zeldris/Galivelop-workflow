@@ -6,7 +6,7 @@ es el 83 % de la entrada. Sesión demasiado corta para proponer ahorros; el gast
 retros y registros de revisión. Desviaciones del bloque (`task.py deviations`): solo E31, con `CHANGELOG.md`,
 `README*.md` y `docs/es|en/` fuera de `## Files`; la ficha ya los incluye desde `66604de7`, sin propuesta.
 
-**Estado:** pendiente (el usuario aún no decide P1-P3).
+**Estado:** aprobada (usuario, 2026-11-29): P1, P2 y P3 aprobadas y apuntadas en el roadmap como E96, E95 (`0.10.1`) y E97; ninguna se aplica en la `0.10`.
 
 ## Propuestas
 
