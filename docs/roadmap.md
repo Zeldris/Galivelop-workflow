@@ -94,6 +94,14 @@ En este orden, porque cada paso usa el anterior.
 | E19 | El check falla con una `TestCase` después de `unittest.main()` (private-project-1 P2) | hecho (`0.5.0`, `a4ab81c`) |
 | — | Lo de [`pending.md`](records/pending.md) marcado `0.5` | repartido en D18-D31 y E17 |
 | E95 | Barrido de los leves de `scripts/apply.py` en `pending.md` (D83 n.º 5 y 9, D127, D87 n.º 6, D7, D130 y el «P6»), para el parche `0.10.1` (retro de la `0.10`, P2; usuario 2026-11-29) | pendiente |
+| E98 | `review-scope.py --trivial` decide sin copia del flujo (solo `vendored` la necesita) (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E99 | `review-before-main.sh` guarda también `push_files` y `create_or_update_file` sobre la rama protegida (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E100 | `gw-update` toma la etiqueta con `git fetch origin --tags --prune` y `tag --sort=-v:refname` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E101 | El gancho `Stop` no pide CI si el último commit solo toca `paths-ignore` de `check.yml` o el ledger (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E102 | `scope-guard.py` y `task.py deviations` leen `## Files` de la ficha que entra en el mismo commit (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E103 | Avisos de `session-start.sh`/`models.py`: `Session:` buscada hacia atrás, y pies de atribución ignorados con `agentSignatures: false` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E104 | Barrido de mejoras pequeñas de la recogida (P8: bloque de trailers en `commit-message.py`, `roadmap.py done`, «Hecho», `taskId` en `gw-init`, `</dev/null` en `check.yml`, plantilla del log de decisiones, Flatpak en `doctor.py`, `gw-selector`, `retro`, `measure.py`, dealer) (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E105 | `gw-harvest`, `gw-init` y `agent-map.md`: el subagente clona el otro repo en el scratchpad, no `add_repo` en la sesión principal (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
 
 ## `0.5.1` — parche
 
@@ -487,6 +495,13 @@ Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente men
 | E32 | `permissions.deny` de lectura para secretos y gancho `PreToolUse` sobre `cat`/`grep` de esos archivos, con test; en `docs/es/`, qué sale hacia el proveedor (H17 P6) | pendiente (pasa de la `0.7`) |
 | E96 | `review-scope.py --since-findings`: resuelve solo el `--base` del último commit con `Findings:` (también para `--trivial`) (retro de la `0.10`, P1; usuario 2026-11-29) | pendiente |
 | E97 | `gw-selector`: la fila de la revisión antes de `main` aclara que el peldaño grande es el del revisor y la sesión que solo reparte conserva el del orquestador (retro de la `0.10`, P3; usuario 2026-11-29) | pendiente |
+| E106 | `apply.py --check` avisa de una etiqueta más nueva en `origin` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E107 | `recover.py --state` avisa de commits de `origin/main` que faltan a la rama; `session-start.sh` avisa de una bitácora más reciente en otra rama (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E108 | `ci-status.py --wait` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E109 | `gw-opt-tokens` propone partir la sesión pasado un contexto medio y un número de compactaciones (clave nueva) (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E110 | `doctor.py` compara las órdenes citadas en `AGENTS.md` con `check`; plantillas renderizadas de `check`; `ci-local.py` recorre los Python locales de `ciPython` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E111 | `gw-media-content`: paso «Qué no se escribe» y lista ampliable de frases de metatexto en `check.py` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E112 | `pre-push` de una rama corre Stylelint (`front.py`) cuando el diff toca `front.stylelintFiles` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
 
 ## `1.0` — MMC 1, solo lectura
 

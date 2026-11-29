@@ -93,6 +93,14 @@ In this order, because each step uses the previous one.
 | E19 | The check fails on a `TestCase` after `unittest.main()` (private-project-1 P2) | done (`0.5.0`, `a4ab81c`) |
 | — | What [`pending.md`](records/pending.md) marks `0.5` | split into D18-D31 and E17 |
 | E95 | Sweep of the open minors of `scripts/apply.py` in `pending.md` (D83 #5 and #9, D127, D87 #6, D7, D130 and "P6"), for the `0.10.1` patch (retro of `0.10`, P2; user 2026-11-29) | pending |
+| E98 | `review-scope.py --trivial` decides without a workflow copy (only `vendored` needs it) (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E99 | `review-before-main.sh` also guards `push_files` and `create_or_update_file` on the protected branch (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E100 | `gw-update` takes the tag with `git fetch origin --tags --prune` and `tag --sort=-v:refname` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E101 | The `Stop` hook does not ask for CI when the last commit only touches `check.yml` `paths-ignore` or the ledger (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E102 | `scope-guard.py` and `task.py deviations` read `## Files` of a record that enters in the same commit (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E103 | `session-start.sh`/`models.py` warnings: `Session:` searched backwards, and attribution footers ignored with `agentSignatures: false` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E104 | Sweep of the small harvest improvements (P8: trailer block in `commit-message.py`, `roadmap.py done`, "Done", `taskId` in `gw-init`, `</dev/null` in `check.yml`, decision-log template, Flatpak in `doctor.py`, `gw-selector`, `retro`, `measure.py`, dealer) (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E105 | `gw-harvest`, `gw-init` and `agent-map.md`: the subagent clones the other repo in the scratchpad, not `add_repo` in the main session (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 
 ## `0.5.1` — patch
 
@@ -486,6 +494,13 @@ New features that do not fit `0.10` (fixes only): the next minor not in progress
 | E32 | Read `permissions.deny` for secrets and a `PreToolUse` hook on `cat`/`grep` of those files, with a test; in `docs/en/`, what goes out to the provider (H17 P6) | pending (moves from `0.7`) |
 | E96 | `review-scope.py --since-findings`: resolves the `--base` of the last commit with `Findings:` by itself (also for `--trivial`) (retro of `0.10`, P1; user 2026-11-29) | pending |
 | E97 | `gw-selector`: the pre-`main` review row says the large rung is the reviewer's and a session that only deals work out keeps the orchestrator's (retro of `0.10`, P3; user 2026-11-29) | pending |
+| E106 | `apply.py --check` warns of a newer tag on `origin` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E107 | `recover.py --state` warns of `origin/main` commits missing from the branch; `session-start.sh` warns of a newer log on another branch (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E108 | `ci-status.py --wait` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E109 | `gw-opt-tokens` proposes splitting the session past an average context and a number of compactions (new key) (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E110 | `doctor.py` compares the commands quoted in `AGENTS.md` with `check`; templates rendered from `check`; `ci-local.py` runs the local Pythons of `ciPython` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E111 | `gw-media-content`: "What is not written" step and an extensible list of meta-text phrases in `check.py` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E112 | branch `pre-push` runs Stylelint (`front.py`) when the diff touches `front.stylelintFiles` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
 
 ## `1.0` — MMC 1, read-only
 
