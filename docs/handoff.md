@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.0` en `main`** (`3baa570d`, 2026-11-29; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.0` sobre ese commit). Release de GitHub `v0.10.0` publicada (2026-11-29 10:44 UTC, por `release.yml`) |
-| Siguiente paso | `0.10.0` publicada (`main` y release hechos). Queda: escribir `docs/records/release-v0.10.0.md` (como `release-v0.9.1.md`) con el título y el cuerpo de la release; después, la `0.10.1` (E98-E105) y la `0.11` (E106-E112; Q-68). Presupuesto de compactaciones: 2 (3 gastadas) |
+| Siguiente paso | `0.10.0` publicada (`main` y release hechos). Registro `docs/records/release-v0.10.0.md` escrito. Siguiente: la `0.10.1` (E98-E105) y la `0.11` (E106-E112; Q-68). Presupuesto de compactaciones: 2 (3 gastadas) |
 
 ### Fases
 
