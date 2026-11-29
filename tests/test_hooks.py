@@ -30,6 +30,8 @@ BASE_CONFIG = {"version": VERSION, "schemaVersion": 1, "language": "en", "log": 
                "content": ["^docs/", "\\.md$"]}
 # Built by concatenation so this file itself never looks like a secret or a conflict to the hooks.
 FAKE_TOKEN = "gh" + "p_" + "A1b2C3d4" * 5
+# Built by concatenation so this file passes private-check.py (privateCheck.patterns: session links).
+SESSION_URL = "https://claude.ai/code/" + "session_"
 MARK_OPEN, MARK_CLOSE = "<" * 7 + " HEAD", ">" * 7 + " other"
 
 
@@ -44,7 +46,7 @@ class Project:
         gitconfig.write_text("[user]\n\tname = Test\n\temail = test@example.com\n[commit]\n\tgpgsign = false\n"
                              "[tag]\n\tgpgsign = false\n[init]\n\tdefaultBranch = main\n[advice]\n\tdetachedHead = false\n")
         self.env = {k: v for k, v in os.environ.items()
-                    if not k.startswith("GIT_") and k not in ("CLAUDECODE", "CLAUDE_PROJECT_DIR")}
+                    if not k.startswith("GIT_") and k not in ("CLAUDECODE", "CLAUDE_PROJECT_DIR", "GW_LOCAL_JSON")}
         self.env.update(GIT_CONFIG_GLOBAL=str(gitconfig), GIT_CONFIG_NOSYSTEM="1", TMPDIR=str(tmp),
                         GW_CHECK_CACHE="0")  # the cache is off except in the classes that test it
         self.git("init", "-q", "--bare", str(self.bare), cwd=tmp)
@@ -1263,6 +1265,46 @@ class PrePushWorktree(Base):
         self.assertEqual(self.leftovers(), ["wt.other1", "wt.other1.d"])
         self.worktrees_before = 2
 
+    def test_a_marker_older_than_pushMarkerOrphanMinutes_is_removed(self):
+        p = self.p
+        self.gwdir.mkdir()
+        proc = subprocess.Popen(["true"]); proc.wait()
+        p.git("worktree", "add", "-q", "--detach", str(self.gwdir / "wt.other2.d"), "HEAD")
+        (self.gwdir / "wt.other2").write_text(f"{proc.pid}\n")
+        self.age(self.gwdir / "wt.other2", hours=2)  # under the default 24 h
+        self.configure(pushMarkerOrphanMinutes=60)
+        p.commit("short orphan time")
+        p.write("dirty", "untracked\n")
+        code, out = p.push("origin", "feature")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.leftovers(), [], "two hours old is an orphan once the limit is 60 minutes")
+
+    def test_a_bad_pushMarkerOrphanMinutes_is_refused_with_the_command(self):
+        p = self.p
+        self.configure(pushMarkerOrphanMinutes=0)
+        p.git("add", "-A"); p.git("commit", "-q", "--no-verify", "-m", "bad limit")
+        p.write("dirty", "untracked\n")
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("pushMarkerOrphanMinutes", out)
+        self.assertIn("validate", out)
+
+    def test_a_failing_check_shows_the_last_checkTailLines_lines(self):
+        p = self.p
+        p.write("check.sh", 'for i in $(seq 1 60); do echo "LINE$i"; done; exit 1\n')
+        p.commit("noisy red check")
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("check failed", out)
+        self.assertIn("LINE21", out)  # the default 40 lines: 21..60
+        self.assertNotIn("LINE20\n", out)
+        self.configure(checkTailLines=5)
+        p.commit("short tail")
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("LINE56", out)
+        self.assertNotIn("LINE55\n", out)
+
     def test_interrupting_the_hook_removes_its_worktree(self):
         p = self.p
         started = self.tmp / "started"
@@ -1602,6 +1644,100 @@ class PrePushPrivate(Base):
         self.assertEqual(code, 0, out)
         self.assertIn("no .claude/gw.local.json, so private names are not checked", out)
 
+    def test_push_to_main_without_a_list_is_refused_and_the_variable_or_the_file_lets_it_through(self):
+        p = self.p
+        p.git("checkout", "-q", "main")
+        self.assertEqual(p.push("--no-verify", "origin", "main")[0], 0)  # the setUp commits (code) are there already
+        p.write("docs/a.md", "plain notes\n")
+        p.commit("notes")
+        code, out = p.push("origin", "main")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("no local list of private names", out)
+        self.assertIn("create the file or set the environment variable", out)
+        self.assertIn("the push to refs/heads/main needs the list of private names", out)
+        self.assertNotIn("could not run", out)
+        code, out = p.push("origin", "main", env={"GW_LOCAL_JSON": '{"privateNames": ["Secret Client"]}'})
+        self.assertEqual(code, 0, out)
+
+    def names_on_main(self, private_check=None):
+        """main pushed with the setUp commits (and `private_check` as its privateCheck), and `feature` one unpushed
+        commit ahead of it."""
+        p = self.p
+        p.git("checkout", "-q", "main")
+        if private_check is not None:
+            p.write(".claude/gw.json", json.dumps(dict(BASE_CONFIG, privateCheck=private_check), indent=2))
+            p.commit("privateCheck")
+        self.assertEqual(p.push("--no-verify", "origin", "main")[0], 0)
+        p.git("checkout", "-q", "-B", "feature", "main")
+        p.write("docs/a.md", "plain notes\n")
+        p.commit("notes")
+
+    def assert_names_required(self, code, out):
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("no local list of private names", out)
+        self.assertIn('requireNames is "protected"', out)
+        self.assertIn("create the file or set the environment variable", out)
+        self.assertIn("the push to refs/heads/main needs the list of private names", out)
+        self.assertNotIn("could not run", out)
+
+    def test_a_branch_pushed_onto_main_under_another_name_needs_the_list(self):
+        self.names_on_main()
+        for spec in ("feature:main", "HEAD:main", "refs/heads/feature:refs/heads/main"):
+            with self.subTest(spec=spec):
+                self.assert_names_required(*self.p.push("origin", spec))
+        code, out = self.p.push("origin", "feature:main", env={"GW_LOCAL_JSON": '{"privateNames": ["Secret Client"]}'})
+        self.assertEqual(code, 0, out)
+
+    def test_main_moved_to_an_already_pushed_tip_still_needs_the_list(self):
+        self.names_on_main()
+        p = self.p
+        code, out = p.push("origin", "feature")  # not protected: only the notice
+        self.assertEqual(code, 0, out)
+        self.assertIn("no .claude/gw.local.json, so private names are not checked", out)
+        code, out = p.push("origin", "feature:main")  # nothing new: main only fast-forwards to feature's tip
+        self.assert_names_required(code, out)
+        code, out = p.push("origin", "feature:main", env={"GW_LOCAL_JSON": '{"privateNames": ["Secret Client"]}'})
+        self.assertEqual(code, 0, out)
+
+    def test_deleting_main_or_pushing_a_tag_without_a_list_is_not_refused_for_names(self):
+        self.names_on_main()
+        p = self.p
+        p.git("tag", "v9")
+        code, out = p.push("origin", "v9")
+        self.assertNotIn("no local list of private names", out)
+        self.assertEqual(code, 0, out)
+        code, out = p.push("origin", "--delete", "main")
+        self.assertNotIn("no local list of private names", out)
+        self.assertIn("pre-push: all green.", out)  # the hook lets a deletion through: it publishes nothing
+        self.assertNotEqual(code, 0, out)  # the remote refuses to delete its current branch
+        self.assertIn("refusing to delete the current branch", out)
+
+    def test_main_pushed_to_another_branch_is_judged_by_where_it_goes(self):
+        self.names_on_main()
+        p = self.p
+        p.git("checkout", "-q", "main")
+        p.write("docs/b.md", "more notes\n")
+        p.commit("more")  # new commits, so the commit scan runs, with --ref main (the local branch)
+        code, out = p.push("origin", "main:backup")
+        self.assertEqual(code, 0, out)
+        self.assertIn("no .claude/gw.local.json, so private names are not checked", out)
+        self.assertNotIn("no local list of private names", out)
+
+    def test_require_names_never_lets_main_through_without_a_list(self):
+        self.names_on_main({"requireNames": "never"})
+        code, out = self.p.push("origin", "feature:main")
+        self.assertEqual(code, 0, out)
+        self.assertIn("no .claude/gw.local.json, so private names are not checked", out)
+
+    def test_require_names_always_refuses_any_branch_without_a_list(self):
+        self.names_on_main({"requireNames": "always"})
+        p = self.p
+        p.push("--no-verify", "origin", "feature")
+        code, out = p.push("origin", "feature:other")  # nothing new: only the list can refuse it
+        self.assertNotEqual(code, 0, out)
+        self.assertIn('requireNames is "always"', out)
+        self.assertIn("the push to refs/heads/other needs the list of private names", out)
+
     def test_e_mail_refused_unless_allowed(self):
         p = self.p
         p.write("docs/a.md", f"ask {self.mail}\n")
@@ -1620,6 +1756,101 @@ class PrePushPrivate(Base):
         p.commit("contact")
         code, out = p.push("origin", "feature")
         self.assertEqual(code, 0, out)
+
+    def leak(self):
+        """An unpushed commit on `feature` with a private name in it (the list is local, never committed)."""
+        p = self.p
+        p.write(".claude/gw.local.json", json.dumps({"privateNames": ["Secret Client"]}))
+        p.write("docs/a.md", "work for secret-client\n")
+        p.commit("notes")
+        return p.sha()
+
+    def remote_tags(self):
+        return self.p.git("tag", "-l", cwd=self.p.bare).stdout.split()
+
+    def test_e29_a_tag_on_an_unpushed_commit_is_checked_lightweight_or_annotated(self):
+        p = self.p
+        sha = self.leak()
+        for args in ((), ("-a", "-m", "release")):
+            with self.subTest(args=args):
+                p.git("tag", *args, "v1")
+                code, out = p.push("origin", "v1")
+                self.assertNotEqual(code, 0, out)
+                self.assertIn(f"docs/a.md:1 (commit {sha[:7]}): private name secret-client", out)
+                self.assertIn("the push carries private data or a key in the commits of tag refs/tags/v1", out)
+                self.assertEqual(self.remote_tags(), [])
+                p.git("tag", "-d", "v1")
+
+    def test_e29_a_tag_on_an_already_pushed_commit_brings_nothing_to_check(self):
+        p = self.p
+        self.leak()
+        p.git("push", "-q", "--no-verify", "origin", "feature")  # already public: not this push's doing
+        p.git("tag", "-a", "-m", "release", "v1")
+        code, out = p.push("origin", "v1")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.remote_tags(), ["v1"])
+
+    def test_e29_a_clean_tag_passes_and_a_deletion_is_not_checked(self):
+        p = self.p
+        p.write("docs/a.md", "fine\n")
+        p.commit("notes")
+        p.git("tag", "-a", "-m", "release 1", "v1")
+        code, out = p.push("origin", "v1")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.remote_tags(), ["v1"])
+        p.write(".claude/gw.local.json", json.dumps({"privateNames": ["v1"]}))  # even a name that now matches
+        code, out = p.push("origin", ":refs/tags/v1")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.remote_tags(), [])
+
+    def test_e29_the_message_of_an_annotated_tag_is_checked(self):
+        p = self.p
+        p.write("docs/a.md", "fine\n")
+        p.commit("notes")
+        p.git("tag", "-a", "-m", f"first line\n\nwrite to {self.mail}", "v1")
+        code, out = p.push("origin", "v1")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn(f"tag message:3: e-mail {self.mail}", out)
+        self.assertIn("in the message of tag refs/tags/v1", out)
+        self.assertEqual(self.remote_tags(), [])
+        p.git("tag", "-d", "v1")
+        p.git("tag", "-a", "-m", f"write to {self.mail}  gw-allow-private", "v1")  # E29 C4: no allowance in a message
+        code, out = p.push("origin", "v1")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn(f"tag message:1: e-mail {self.mail}", out)
+
+    def test_e29_an_empty_tag_message_passes(self):
+        p = self.p
+        p.write("docs/a.md", "fine\n")
+        p.commit("notes")
+        p.git("tag", "-a", "--cleanup=verbatim", "-F", "/dev/null", "v1")
+        code, out = p.push("origin", "v1")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.remote_tags(), ["v1"])
+
+    def test_e29_a_tag_pushed_with_its_branch_is_refused_for_the_branch_too(self):
+        p = self.p
+        sha = self.leak()
+        p.git("tag", "v1")
+        code, out = p.push("origin", "feature", "v1")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn(f"docs/a.md:1 (commit {sha[:7]}): private name secret-client", out)
+        self.assertEqual(self.remote_tags(), [])
+        self.assertEqual(p.git("rev-parse", "-q", "--verify", "refs/heads/feature", cwd=p.bare, ok=False).stdout.strip(), "")
+
+    def test_e29_the_name_of_a_pushed_branch_or_tag_is_checked(self):
+        p = self.p
+        p.write(".claude/gw.local.json", json.dumps({"privateNames": ["Secret Client"]}))
+        p.write("docs/a.md", "fine\n")
+        p.commit("notes")
+        p.git("tag", "release-secret-client")
+        for ref in ("refs/tags/release-secret-client", "feature:refs/heads/secret-client-fix"):
+            with self.subTest(ref=ref):
+                code, out = p.push("origin", ref)
+                self.assertNotEqual(code, 0, out)
+                self.assertIn("ref name:1: private name secret-client", out)
+                self.assertIn("in the name of refs/", out)
+        self.assertEqual(self.remote_tags(), [])
 
 
 class PortableShell(unittest.TestCase):
@@ -2348,6 +2579,9 @@ class CheckCache(Base):
         self.assertEqual((first.returncode, second.returncode), (0, 0), out1 + out2)
         self.assertEqual(self.count(), 1, out1 + out2)
         self.assertIn(self.SKIP, out2)
+        # D179: a hit after the lock deletes the log and runs nothing, so it must not advertise `tail -f` of it.
+        self.assertNotIn("tail -f", out2)
+        self.assertIn("tail -f", out1)
         self.assertEqual(list(self.tmp.glob("gw-pre-push-check.*")), [])
         self.assertFalse((p.work / ".git" / "gw" / "check.lock").exists(), "the lock must be released")
 
@@ -2738,6 +2972,50 @@ class CheckRunner(Base):
         self.assertIn("not recorded", out)
         self.assertFalse(self.cache.exists())
 
+    # --- B58: files hooks append on their own (checkCacheIgnore) are left out of the key
+    LEDGER = "docs/metrics/ledger.jsonl"
+
+    def ledger_check(self):  # a check during which a hook appends to the ledger, as the token hooks do
+        p = self.p
+        p.write(self.LEDGER, "{}\n")
+        p.write("check.sh", f'echo run >> "{self.runs}"; echo "{{}}" >> {self.LEDGER}\n')
+        p.commit("check appends to the ledger")
+
+    def test_a_ledger_appended_during_the_run_still_records_and_the_push_of_it_skips(self):
+        self.ledger_check()
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("the work tree changed during the run", out)
+        self.assertIn("the next push of this same tree will skip the check", out)
+        self.p.commit("the ledger grew")  # the pushed tree has a newer ledger than the one checked
+        code, out = self.p.push("origin", "feature", env=CheckCache.ON)
+        self.assertEqual((code, self.count()), (0, 1), out)
+        self.assertIn("check already green on this tree", out)
+
+    def test_a_moved_ledger_is_ignored_without_the_key(self):  # B63: the default follows metrics.ledger
+        p = self.p
+        cfg = json.loads((p.work / ".claude" / "gw.json").read_text())
+        cfg.pop("checkCacheIgnore", None)
+        cfg["metrics"] = dict(cfg.get("metrics", {}), ledger="var/tokens.jsonl")
+        p.write(".claude/gw.json", json.dumps(cfg))
+        p.write("var/tokens.jsonl", "{}\n")
+        p.write("check.sh", f'echo run >> "{self.runs}"; echo "{{}}" >> var/tokens.jsonl\n')
+        p.commit("the ledger moved")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("the work tree changed during the run", out)
+        self.assertIn("the next push of this same tree will skip the check", out)
+
+    def test_an_empty_ignore_list_keeps_the_old_behaviour(self):
+        self.ledger_check()
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg["checkCacheIgnore"] = []
+        self.p.write(".claude/gw.json", json.dumps(cfg)); self.p.commit("nothing ignored")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("the work tree changed during the run", out)
+        self.assertFalse(self.cache.exists())
+
 
 class CheckGreen(Base):
     """scripts/check-green.sh on its own: key, worktree-tree, has and add, with their edge cases."""
@@ -2765,6 +3043,39 @@ class CheckGreen(Base):
                 self.key(commands="bash  check.sh\n"), self.key(commands="\n")}
         self.assertEqual(len(keys), 5)
         self.assertNotIn(base, keys)
+
+    def strip(self, tree, paths):
+        code, out = self.helper("strip", tree, stdin=paths)
+        self.assertEqual(code, 0, out)
+        return out.strip()
+
+    def test_strip_ignores_only_the_listed_paths(self):  # B58
+        p = self.p
+        ledger = "docs/metrics/ledger.jsonl\n"
+        p.write("docs/metrics/ledger.jsonl", "1\n"); p.commit("ledger 1")
+        t1 = p.git("rev-parse", "HEAD^{tree}").stdout.strip()
+        p.write("docs/metrics/ledger.jsonl", "1\n2\n"); p.commit("ledger 2")
+        t2 = p.git("rev-parse", "HEAD^{tree}").stdout.strip()
+        p.write("docs/notes.md", "other\n"); p.commit("other change")
+        t3 = p.git("rev-parse", "HEAD^{tree}").stdout.strip()
+        index_before = (p.work / ".git" / "index").read_bytes()
+        self.assertEqual(self.strip(t1, ledger), self.strip(t2, ledger))
+        self.assertNotEqual(self.strip(t2, ledger), self.strip(t3, ledger))
+        self.assertEqual(self.strip(t1, "\n"), t1)  # an empty list: the tree as is
+        self.assertNotEqual(self.strip(t1, "\n"), self.strip(t2, "\n"))
+        self.assertEqual((p.work / ".git" / "index").read_bytes(), index_before)
+        code, out = self.helper("strip", t1, stdin="../x\n")
+        self.assertNotEqual(code, 0)
+        self.assertIn("must be a path inside the repo", out)
+
+    def test_strip_refuses_windows_paths_outside_the_repo(self):  # B63
+        self.p.write("a.txt", "1\n"); self.p.commit("a")
+        tree = self.p.git("rev-parse", "HEAD^{tree}").stdout.strip()
+        for path in ("..\\x", "a\\..\\..\\x", "a\\..", "C:/x", "c:\\x", "\\x"):
+            with self.subTest(path=path):
+                code, out = self.helper("strip", tree, stdin=path + "\n")
+                self.assertNotEqual(code, 0, out)
+                self.assertIn("must be a path inside the repo", out)
 
     def inputs(self, paths, cwd=None):
         code, out = self.helper("inputs", stdin=paths, cwd=cwd)
@@ -3655,6 +3966,86 @@ class PreCommit(Base):
         self.assertIn("rotate the credential", out)
 
 
+class PreCommitConfigurable(Base):
+    """E30: privateCheck.maxHits, keyFormats and secretNames in the pre-commit secret check (they only add)."""
+
+    def private(self, **keys):
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg["privateCheck"] = keys
+        self.p.write(".claude/gw.json", json.dumps(cfg))
+
+    def test_extra_key_format_is_refused_and_the_builtin_ones_stay(self):
+        p = self.p
+        p.write("src/a.txt", "id = ZZ123456\n")
+        self.assertEqual(p.commit("no extra format", ok=False).returncode, 0)
+        self.private(keyFormats=["ZZ[0-9]{6}"])
+        p.write("src/b.txt", "id = ZZ654321\n")
+        r = p.commit("extra format", ok=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("shaped like a key", r.stderr)
+        p.run("git", "reset", "-q")
+        p.write("src/b.txt", f"t = {FAKE_TOKEN}\n")
+        r = p.commit("built-in format", ok=False)
+        self.assertNotEqual(r.returncode, 0, "keyFormats adds to the built-in detectors, never replaces them")
+        self.assertIn("shaped like a key", r.stderr)
+
+    def test_a_python_only_key_format_is_refused_by_validate_naming_the_ere_form(self):
+        self.private(keyFormats=[r"ZZ\d{6}"])  # grep -E reads \d as a literal d: the secret would never match
+        r = subprocess.run(["python3", str(ROOT / "scripts" / "config.py"), "--root", str(self.p.work), "validate"],
+                           capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        out = r.stdout + r.stderr
+        self.assertIn("$.privateCheck.keyFormats[0]", out)
+        self.assertIn("[0-9] instead of", out)
+
+    def test_a_key_format_grep_rejects_fails_closed_with_the_command(self):
+        p = self.p
+        self.private(keyFormats=["[[:foo:]]"])  # valid for Python, not for grep -E
+        p.write("src/a.txt", "nothing secret\n")
+        r = p.commit("bad regex", ok=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("privateCheck.keyFormats", r.stderr)
+        self.assertIn("rejects", r.stderr)
+        self.assertIn("config.py", r.stderr)
+
+    def test_an_unreadable_private_check_warns_and_keeps_the_built_in_detectors(self):
+        p = self.p
+        self.private(keyFormats=["(unclosed"])  # not a regex for Python either: config.py refuses the file
+        p.write("src/a.txt", "nothing secret\n")
+        r = p.commit("unreadable", ok=False)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("cannot read the privateCheck settings", r.stderr)
+        self.assertEqual(r.stderr.count("cannot read the privateCheck settings"), 1, r.stderr)  # once, not per field
+        self.assertIn("validate", r.stderr)
+        p.run("git", "reset", "-q")
+        p.write("src/b.txt", f"t = {FAKE_TOKEN}\n")
+        r = p.commit("built-in format", ok=False)
+        self.assertNotEqual(r.returncode, 0, "the built-in detectors run even when the config is unreadable")
+        self.assertIn("shaped like a key", r.stderr)
+
+    def test_extra_secret_name_counts_as_an_assignment_name(self):
+        p = self.p
+        p.write("src/a.py", 'HUNTER = "abcdefghijk"\n')
+        self.assertEqual(p.commit("no extra name", ok=False).returncode, 0)
+        self.private(secretNames=["hunter"])
+        p.write("src/b.py", 'Hunter = "abcdefghijk"\n')
+        r = p.commit("extra name", ok=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("assign a literal secret", r.stderr)
+
+    def test_max_hits_sets_how_many_findings_are_printed(self):
+        p = self.p
+        p.write("src/many.txt", "".join(f"k{i} = {FAKE_TOKEN}\n" for i in range(12)))
+        r = p.commit("twelve tokens", ok=False)
+        shown = [x for x in r.stderr.splitlines() if x.startswith("  ghp_")]
+        self.assertEqual(len(shown), 10, r.stderr)  # the default maxHits
+        p.run("git", "reset", "-q")
+        self.private(maxHits=3)
+        r = p.commit("twelve tokens", ok=False)
+        shown = [x for x in r.stderr.splitlines() if x.startswith("  ghp_")]
+        self.assertEqual(len(shown), 3, r.stderr)
+
+
 class PreCommitInstalledCopy(Base):
     """D169: a staged scripts/ file that differs from its copy in .claude/gw/scripts/ is warned about, never refused."""
     WARNING = "these staged scripts/ files differ from their installed copy in .claude/gw/scripts/"
@@ -4053,6 +4444,7 @@ class PreCommitLedger(Base):
         self.assertFalse(self.in_head(self.LEDGER))
 
     def test_ledger_outside_the_repo_is_skipped(self):  # B36 review: git ls-files would exit 128 on every commit
+        # Since E28 (B2) such a ledger fails validate: the hook warns with the fix and never stages it.
         for ledger in ("../outside/ledger.jsonl", str(self.tmp / "outside" / "abs.jsonl"),
                        str(self.p.work / "docs" / "abs.jsonl")):
             with self.subTest(ledger=ledger):
@@ -4062,7 +4454,9 @@ class PreCommitLedger(Base):
                 target.write_text(self.ROW)
                 self.work_change(f"a = {len(ledger)}\n")
                 r = self.commit()
-                self.assertNotIn("token ledger", r.stderr)
+                self.assertIn("token ledger is not added to this commit", r.stderr)
+                self.assertIn("must be a repo-relative path", r.stderr)
+                self.assertNotIn("added the token ledger", r.stderr)
                 self.assertFalse(self.in_head("docs/abs.jsonl"))
 
     def test_record_false_or_commit_ledger_false_leave_it(self):
@@ -4358,7 +4752,7 @@ class CommitMsgUnreadableConfig(Base):
     """commit-msg and pre-commit: a WIP commit is never blocked by a missing or non-JSON gw.json; elsewhere they fail closed."""
     config = {"agentSignatures": False}
     hooks = ("pre-push", "pre-commit", "commit-msg")
-    SIGNATURE = "Claude-Session: https://claude.ai/code/session_x"
+    SIGNATURE = "Claude-Session: " + SESSION_URL + "x"
 
     def break_config(self, how):
         cfg = self.p.work / ".claude" / "gw.json"
@@ -4494,7 +4888,7 @@ class CommitMsgOutsideWorkTree(Base):
     def test_a_bare_repository_with_a_separate_work_tree_is_checked_like_a_normal_one(self):
         (self.p.work / ".claude" / "gw.json").write_text(json.dumps(dict(BASE_CONFIG, agentSignatures=False)))
         msg = self.tmp / "sig.txt"
-        msg.write_text("feat(D1): algo\n\nClaude-Session: https://claude.ai/code/session_x\n")
+        msg.write_text("feat(D1): algo\n\nClaude-Session: " + SESSION_URL + "x\n")
         hooks = self.p.bare / "hooks"
         hooks.mkdir(exist_ok=True)
         shutil.copy2(ROOT / "templates" / "githooks" / "commit-msg", hooks / "commit-msg")
@@ -4575,7 +4969,7 @@ class CommitMsgSignatures(Base):
         self.refused(f"work\n\n{line}", "Generated with [Claude Code]")
 
     def test_a_session_link_is_refused(self):
-        self.refused("work\n\nhttps://claude.ai/code/session_01ABC", "https://claude.ai/code/session_01ABC")
+        self.refused("work\n\n" + SESSION_URL + "01ABC", SESSION_URL + "01ABC")
 
     def test_a_human_co_author_passes(self):
         p = self.p
@@ -4630,7 +5024,7 @@ class CommitMsgSignatures(Base):
     def test_a_body_that_quotes_the_signatures_passes(self):
         p = self.p
         p.write("docs/notes.md", "quote\n")
-        r = p.commit("work\n\nThe hook refuses Generated with Claude Code and https://claude.ai/code/session_x lines.",
+        r = p.commit("work\n\nThe hook refuses Generated with Claude Code and " + SESSION_URL + "x lines.",
                      ok=False)
         self.assertEqual(r.returncode, 0, r.stderr)
 

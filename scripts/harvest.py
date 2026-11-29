@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# galivelop-workflow v0.9.0
+# galivelop-workflow v0.10.0
 """Deterministic part of the gw-harvest skill: what changed in projects that use the workflow.
 
 For each project repository it reports, without judging anything:
@@ -30,6 +30,9 @@ everything printed, and the project id recorded in the state file, carries the a
 `-`, `_` and space alike: the matching of private-check.py). A name of privateNames still in a project's report (no
 alias for it) -> that project is not printed and the exit code is 1, saying to add the alias. The state is looked up
 under the alias and, during 0.x, under the old real id, which --update-state replaces with the alias.
+The local list is the file or, when it is absent (cloud containers), the environment variable privateCheck.localEnv
+(GW_LOCAL_JSON). With neither it fails closed (E29: exit 2, nothing printed, since the text would carry the real names)
+unless privateCheck.requireNames is "never".
 """
 import argparse
 import difflib
@@ -58,6 +61,19 @@ def retro_name(repo):
         return re.compile(pattern)
     except (config.ConfigError, re.error, OSError):
         return re.compile(config.retro({})["filePattern"])
+
+
+def retro_aliases(repo, paths):
+    """{real path: `retro-<date>-<n>`} (E29, A4): a retro's file name tells its topic, so the report never prints it. <date>
+    is the YYYY-MM-DD in the name, else the file's last commit date in the project; <n> counts the retros of one date in
+    the sorted order of the real paths."""
+    seen, out = {}, {}
+    for rel in sorted(paths):
+        m = re.search(r"\d{4}-\d{2}-\d{2}", Path(rel).name)
+        date = m.group(0) if m else (git(repo, "log", "-1", "--format=%cs", "--", rel) or "undated")
+        seen[date] = seen.get(date, 0) + 1
+        out[rel] = f"retro-{date}-{seen[date]}"
+    return out
 
 
 def load_private_check():
@@ -205,7 +221,7 @@ TRUNCATED = "\u2026 (truncated)"
 
 
 def sizes():
-    """The `harvest` key (ideaChars, commitsShown) of the workflow's own config; the defaults when it cannot be read."""
+    """The `harvest` key (ideaChars, commitsShown, retroAlias) of the workflow's own config; the defaults when it cannot be read."""
     try:
         return config.harvest(config.load(ROOT))
     except (config.ConfigError, OSError):
@@ -369,6 +385,7 @@ def harvest(repo, state, anonymize=lambda text: text):
         changed_files = set()
 
     retro_re = retro_name(repo)
+    retro_paths = []  # the real paths: internal, report["retros"] ends with their aliases (harvest.retroAlias)
     ours, theirs = skill_files(ROOT / "skills"), skill_files(repo / ".claude" / "skills")
     for name, path in theirs.items():
         rel = str(path.relative_to(repo))
@@ -415,6 +432,7 @@ def harvest(repo, state, anonymize=lambda text: text):
                     report["scripts_changed"].append({"script": name, "path": rel})
         if rel.endswith(".md") and (changed_files is None or rel in changed_files):
             if retro_re.search(rel):
+                retro_paths.append(rel)
                 report["retros"].append(rel)
             if not (repo / rel).is_file():
                 continue
@@ -428,6 +446,11 @@ def harvest(repo, state, anonymize=lambda text: text):
                                               "to another file may be repeated (check them by hand)")
                 found = not_old(found, before, {renames.get(rel)} - {None})
             report["ideas"] += found
+    if retro_paths and sizes()["retroAlias"]:
+        alias = retro_aliases(repo, retro_paths)
+        report["retros"] = [alias[r] for r in retro_paths]
+        for idea in report["ideas"]:
+            idea["path"] = alias.get(idea["path"], idea["path"])
     return report
 
 
@@ -495,7 +518,19 @@ def main():
     source = legacy or args.state
     state = json.loads(source.read_text(encoding="utf-8")) if source.is_file() else {}
     try:
-        anonymize = Anonymizer(config.load_local(ROOT))
+        try:
+            settings = config.private_check(config.load(str(ROOT))) or {}
+        except config.ConfigError:  # an unreadable config of this repo: the defaults (fail closed)
+            settings = {}
+        local = config.load_local(ROOT, settings.get("localEnv"))
+        if local is None and settings.get("requireNames", "protected") != "never":
+            print(f"harvest: no local list, so the real names of private projects would be printed; create "
+                  f"{config.LOCAL_REL.as_posix()} in {ROOT} or set the environment variable "
+                  f"{settings.get('localEnv', 'GW_LOCAL_JSON')} to the same JSON object "
+                  f"({{\"anonymize\": {{\"<name>\": \"private-project-N\"}}}}); or set privateCheck.requireNames "
+                  f"to \"never\" in .claude/gw.json", file=sys.stderr)
+            return 2
+        anonymize = Anonymizer(local)
     except config.ConfigError as exc:
         print(f"harvest: {exc}", file=sys.stderr)
         return 2

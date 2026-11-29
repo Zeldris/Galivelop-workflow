@@ -47,6 +47,26 @@ class Config(unittest.TestCase):
                 r = cli(self.tmp, "get", "languages.docs.primary")
                 self.assertEqual((r.returncode, r.stdout.strip()), (0, "en"), r.stderr)
 
+    def test_check_cache_ignore_follows_metrics_ledger_unless_given(self):  # B63
+        cases = ((VALID, ["docs/metrics/ledger.jsonl"]),
+                 (dict(VALID, metrics={"ledger": "var/tokens.jsonl"}), ["var/tokens.jsonl"]),
+                 (dict(VALID, metrics={"ledger": "./var//tokens.jsonl"}), ["var/tokens.jsonl"]),
+                 # an absolute ledger or one with a .. segment fails validate since E28 (B2): cache_ignore_e28 below
+                 (dict(VALID, metrics={"ledger": "   "}), []),  # blank: no path
+                 (dict(VALID, metrics={"ledger": "var\\tokens.jsonl"}), ["var/tokens.jsonl"]),  # git's separator
+                 (dict(VALID, metrics={"ledger": "var/tokens.jsonl"}, checkCacheIgnore=["a.txt"]), ["a.txt"]),
+                 (dict(VALID, metrics={"ledger": "var/tokens.jsonl"}, checkCacheIgnore=[]), []))
+        for data, want in cases:
+            with self.subTest(data=data):
+                self.write(data)
+                r = cli(self.tmp, "get", "checkCacheIgnore", "--json")
+                self.assertEqual((r.returncode, json.loads(r.stdout or "null")), (0, want), r.stderr)
+
+    def test_cache_ignore_e28_outside_ledger_gives_none(self):  # B63, called directly: validate refuses these now
+        for ledger in ("/abs/tokens.jsonl", "../tokens.jsonl", "var/../../tokens.jsonl", "..", "..\\tokens.jsonl",
+                       "var\\..\\..\\tokens.jsonl", "\\abs\\tokens.jsonl", "C:/abs/tokens.jsonl", "c:\\abs\\tokens.jsonl"):
+            self.assertEqual(config.cache_ignore_default(dict(VALID, metrics={"ledger": ledger})), [], ledger)
+
     def test_ci_install_is_unset_until_given_and_an_empty_list_is_a_value(self):
         self.write(VALID)
         r = cli(self.tmp, "get", "ciInstall")
@@ -187,6 +207,29 @@ class Config(unittest.TestCase):
         tpl = json.loads((Path(__file__).resolve().parent.parent / "templates" / "gw.json").read_text())
         self.assertEqual(tpl["review"], {"splitLines": 600})
 
+    def test_ci_local_pass_env_default_own_value_invalid_schema_and_template(self):  # E28 D4
+        self.write(VALID)
+        r = cli(self.tmp, "get", "ciLocalPassEnv")  # a list prints one item per line: none
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+        self.assertEqual(config.ci_local_pass_env({}), [])
+        self.assertEqual(config.ci_local_pass_env({"ciLocalPassEnv": ["GIT_CONFIG_GLOBAL", "_X1"]}),
+                         ["GIT_CONFIG_GLOBAL", "_X1"])
+        for bad in ("PATH", None, True, 3, {}, ["A B"], ["1A"], [""], ["A=1"], [3]):  # never the whole environment
+            self.assertEqual(config.ci_local_pass_env({"ciLocalPassEnv": bad}), [], bad)
+        self.write(dict(VALID, ciLocalPassEnv=["A B"]))
+        r = cli(self.tmp, "validate")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("ciLocalPassEnv", r.stderr)
+        self.write(dict(VALID, ciLocalPassEnv=["TOOL_HOME\n"]))  # anchored like fullmatch: no trailing newline
+        r = cli(self.tmp, "validate")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("ciLocalPassEnv", r.stderr)
+        self.write(dict(VALID, ciLocalPassEnv=["TOOL_HOME"]))
+        self.assertEqual(cli(self.tmp, "validate").returncode, 0)
+        self.assertEqual(config.ci_local_pass_env(config.load(self.tmp)), ["TOOL_HOME"])
+        tpl = json.loads((Path(__file__).resolve().parent.parent / "templates" / "gw.json").read_text())
+        self.assertEqual(tpl["ciLocalPassEnv"], [])
+
     def test_log_size_and_log_archive_defaults_and_own_values(self):
         self.write(VALID)
         self.assertEqual(json.loads(cli(self.tmp, "get", "logSize").stdout), 20000)
@@ -271,12 +314,48 @@ class Config(unittest.TestCase):
         self.write(VALID)
         default = {"cutoff": 0, "window": 200000, "autocompactShare": 0.8, "warn": 25, "alarm": 50,
                    "charsPerToken": 3.5, "bigWindow": 1000000, "systemAdvice": True, "nearRatio": 0.8,
-                   "warnedMax": 32, "clearAfterTask": 0.25}
+                   "warnedMax": 32, "clearAfterTask": 0.25, "gitTimeout": 10}
         self.assertEqual(json.loads(cli(self.tmp, "get", "contextGuard").stdout), default)
         self.assertEqual(config.context_guard({}), default)
         self.assertEqual(config.context_guard({"contextGuard": {"cutoff": 140000}}), dict(default, cutoff=140000))
         self.write(dict(VALID, contextGuard={"cutoff": 140000, "autocompactShare": 1, "warn": 10}))
         self.assertEqual(cli(self.tmp, "validate").returncode, 0)
+
+    def test_e30_time_limit_keys_keep_their_defaults_and_fail_closed_on_bad_values(self):
+        self.write(VALID)
+        defaults = {"reviewGitTimeout": 120, "configGuard": {"gitTimeout": 10},
+                    "doctor": {"timeoutSeconds": {"scout": 60, "imagemagick": 30, "gh": 10}},
+                    "metrics": {"gitTimeout": 30}}
+        for key, want in defaults.items():
+            got = json.loads(cli(self.tmp, "get", key).stdout)
+            self.assertEqual(got if key != "metrics" else {"gitTimeout": got["gitTimeout"]}, want, key)
+        self.assertEqual(config.context_guard({})["gitTimeout"], 10)
+        self.assertEqual(config.questions({}), {"path": "docs/questions.md", "isCodeTimeout": 30})
+        self.assertEqual(config.task_record({})["gitTimeout"], 10)
+        self.assertEqual(config.scope_guard({})["vendoredTimeout"], 30)
+        self.assertEqual(config.doctor_timeouts({}), {"scout": 60, "imagemagick": 30, "gh": 10})
+        self.assertEqual(config.doctor_timeouts({"doctor": {"timeoutSeconds": {"gh": 5, "scout": 0}}}),
+                         {"scout": 60, "imagemagick": 30, "gh": 5})  # 0 is under the minimum: the default
+        self.assertEqual(config.int_setting(self.tmp, "configGuard", "gitTimeout"), 10)
+        self.write(dict(VALID, configGuard={"gitTimeout": 25}, reviewGitTimeout=0))
+        self.assertEqual(cli(self.tmp, "validate").returncode, 0)
+        self.assertEqual(config.int_setting(self.tmp, "configGuard", "gitTimeout"), 25)
+        self.assertEqual(config.int_setting(self.tmp, "reviewGitTimeout"), 0)
+        for key, bad, where in (("reviewGitTimeout", -1, "$.reviewGitTimeout"), ("reviewGitTimeout", 3601, "$.reviewGitTimeout"),
+                                ("configGuard", {"gitTimeout": 0}, "$.configGuard.gitTimeout"),
+                                ("configGuard", {"gitTimeout": 601}, "$.configGuard.gitTimeout"),
+                                ("doctor", {"timeoutSeconds": {"gh": 0}}, "$.doctor.timeoutSeconds.gh"),
+                                ("doctor", {"timeoutSeconds": {"scout": "60"}}, "$.doctor.timeoutSeconds.scout"),
+                                ("contextGuard", {"gitTimeout": 0}, "$.contextGuard.gitTimeout"),
+                                ("questions", {"isCodeTimeout": 0}, "$.questions.isCodeTimeout"),
+                                ("taskRecord", {"gitTimeout": 0}, "$.taskRecord.gitTimeout"),
+                                ("scopeGuard", {"vendoredTimeout": 0}, "$.scopeGuard.vendoredTimeout")):
+            self.write(dict(VALID, **{key: bad}))
+            r = cli(self.tmp, "validate")
+            self.assertEqual(r.returncode, 2, (key, bad))
+            self.assertIn(where, r.stderr)
+            if key == "configGuard":  # a guard that cannot trust the value still runs, with the default
+                self.assertEqual(config.int_setting(self.tmp, "configGuard", "gitTimeout"), 10)
 
     def test_context_guard_bad_values_fail_with_their_reason(self):
         cases = [({"warn": 0}, "$.contextGuard.warn: must be at least 1, got 0"),
@@ -402,6 +481,48 @@ class Config(unittest.TestCase):
             r = cli(self.tmp, "validate")
             self.assertEqual(r.returncode, 2, bad)
             self.assertIn(message, r.stderr)
+
+    def test_path_keys_must_stay_inside_the_repo(self):  # D181: "/" or "../" would match files outside the repo
+        for key in ("wholeReadDenyPaths", "readPointers"):
+            for bad in ("/", "../", "/etc/passwd", "~/notes.md", "docs/../../x", ".."):
+                self.write(dict(VALID, **{key: {bad: "tool"}}))
+                r = cli(self.tmp, "validate")
+                self.assertEqual(r.returncode, 2, (key, bad))
+                self.assertIn(f"$.{key} key: {bad!r} must be a repo-relative path", r.stderr)
+                self.assertIn("e.g. docs/plan.md", r.stderr)
+            for good in ("docs/plan.md", "docs/", "./docs/x.md", "a..b/c.md", "docs/..notes.md"):
+                self.write(dict(VALID, **{key: {good: "tool"}}))
+                r = cli(self.tmp, "validate")
+                self.assertEqual(r.returncode, 0, (key, good, r.stderr))
+        self.write(dict(VALID, wholeReadDenyPaths={"": "tool"}))
+        r = cli(self.tmp, "validate")
+        self.assertIn("$.wholeReadDenyPaths key: must not be empty", r.stderr)
+
+    def test_e28_protected_branch_must_be_a_branch_name(self):  # A1: git would read "--upload-pack=..." as an option
+        for bad in ("--upload-pack=touch x;", "-x", "a b", "a..b", "a~1", "a^", "a:b", "a?", "a*", "a[b", "a\\b",
+                    "/main", "main/", "a@{1}", "main\n", "a\tb", "main.lock", "a.lock/b", ".x", "a/.b",
+                    "a//b", "x.", "@"):
+            self.write(dict(VALID, protectedBranch=bad))
+            r = cli(self.tmp, "validate")
+            self.assertEqual(r.returncode, 2, bad)
+            self.assertIn(f"$.protectedBranch: {bad!r} must be a git branch name", r.stderr)
+        for good in ("main", "master", "release/1.0", "feat-x", "feature-x", "v1.2", "a.b_c", "a@b", "x.locked"):
+            self.write(dict(VALID, protectedBranch=good))
+            r = cli(self.tmp, "validate")
+            self.assertEqual(r.returncode, 0, (good, r.stderr))
+
+    def test_e28_metrics_ledger_must_stay_inside_the_repo(self):  # B2: "../../.bashrc" got JSON rows appended
+        for bad in ("../../.bashrc", "/etc/passwd", "~/.bashrc", "docs/../../x", "..", "..\\..\\.bashrc",
+                    "var\\..\\..\\x", "\\abs\\x", "C:/x", "c:\\x", "x.jsonl\n"):
+            self.write(dict(VALID, metrics={"ledger": bad}))
+            r = cli(self.tmp, "validate")
+            self.assertEqual(r.returncode, 2, bad)
+            self.assertIn(f"$.metrics.ledger: {bad!r} must be a repo-relative path", r.stderr)
+            self.assertIn("move the file into the repo and set metrics.ledger", r.stderr)
+        for good in ("docs/metrics/ledger.jsonl", "ledger.jsonl", "./data/t.jsonl", "a..b/t.jsonl"):
+            self.write(dict(VALID, metrics={"ledger": good}))
+            r = cli(self.tmp, "validate")
+            self.assertEqual(r.returncode, 0, (good, r.stderr))
 
     def test_c4_keys_are_in_the_template_and_the_skip_list(self):
         schema = json.loads((ROOT / "schema" / "gw.schema.json").read_text())["properties"]
@@ -679,13 +800,35 @@ class Config(unittest.TestCase):
     def test_private_check_default_and_bad_values(self):
         self.write(VALID)
         r = cli(self.tmp, "get", "privateCheck")
-        self.assertEqual(json.loads(r.stdout), {"emails": True, "allowEmails": [], "maxHits": 10})
-        for good in (False, True, {"emails": False}, {"allowEmails": ["me@example.com"]}):
+        got = json.loads(r.stdout)
+        self.assertEqual([p["name"] for p in got.pop("patterns")], ["session link", "home path", "private IP"])
+        self.assertEqual(len(got.pop("allowPatterns")), 1)
+        self.assertEqual(got.pop("allowDomains"), ["example.com", "example.org", "example.net"])  # E30
+        self.assertEqual(got, {"emails": True, "allowEmails": [], "maxHits": 10, "keyFormats": [], "secretNames": [],
+                               "localEnv": "GW_LOCAL_JSON", "requireNames": "protected"})
+        self.write(dict(VALID, privateCheck={"keyFormats": ["(unclosed"]}))
+        r = cli(self.tmp, "validate")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("$.privateCheck.keyFormats[0]: '(unclosed' is not a valid regex", r.stderr)
+        self.write(VALID)
+        self.assertEqual(len(config.private_check({})["patterns"]), 3)
+        self.assertEqual(config.private_check({"privateCheck": {"patterns": [], "allowPatterns": ["a"]}})["patterns"], [])
+        self.assertEqual(config.private_check({"privateCheck": {"allowPatterns": ["a"]}})["allowPatterns"], ["a"])
+        self.assertEqual(config.private_check({})["requireNames"], "protected")
+        self.assertEqual(config.private_check({"privateCheck": {"localEnv": "X_Y"}})["localEnv"], "X_Y")
+        for good in (False, True, {"emails": False}, {"allowEmails": ["me@example.com"]}, {"requireNames": "never"},
+                     {"requireNames": "always", "localEnv": "MY_NAMES"}):
             self.write(dict(VALID, privateCheck=good))
             self.assertEqual(cli(self.tmp, "validate").returncode, 0, good)
         cases = {"x": "expected", json.dumps({"mails": True}): "mails",
+                 json.dumps({"requireNames": "sometimes"}): "requireNames",
+                 json.dumps({"localEnv": "not a name"}): "localEnv",
+                 json.dumps({"localEnv": ""}): "localEnv",
                  json.dumps({"allowEmails": ["not-an-address"]}): "does not match",
-                 json.dumps({"allowEmails": "me@example.com"}): "expected", json.dumps({"emails": "yes"}): "expected"}
+                 json.dumps({"allowEmails": "me@example.com"}): "expected", json.dumps({"emails": "yes"}): "expected",
+                 json.dumps({"patterns": [{"name": "x"}]}): "regex",
+                 json.dumps({"patterns": [{"name": "x", "regex": "["}]}): "$.privateCheck.patterns[0].regex: '[' is not a valid regex",
+                 json.dumps({"allowPatterns": ["("]}): "$.privateCheck.allowPatterns[0]: '(' is not a valid regex"}
         for bad, why in cases.items():
             value = json.loads(bad) if bad.startswith("{") else bad
             self.write(dict(VALID, privateCheck=value))
@@ -1684,6 +1827,30 @@ class Profiles(unittest.TestCase):
         r = subprocess.run(["python3", str(SCRIPT), "--root", str(self.tmp), "get", "logSize"], capture_output=True,
                            text=True, env=env)
         self.assertEqual((r.returncode, r.stdout.strip()), (0, "20000"), r.stderr)
+
+
+class WorkflowClone(unittest.TestCase):  # B48
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def test_an_ssh_url_gives_owner_and_repo(self):
+        for url in ("git@github.com:Zeldris/Galivelop-workflow.git", "https://github.com/Zeldris/Galivelop-workflow.git",
+                    "ssh://git@github.com/Zeldris/Galivelop-workflow"):
+            cfg = {"workflowRepository": url, "workflowClone": "x", "workflowCloneAlso": ["{owner}/{repo}"]}
+            cands = config.workflow_clone_candidates(self.tmp, cfg)
+            self.assertEqual(cands[-1], self.tmp / "Zeldris" / "Galivelop-workflow", url)
+
+    def test_a_folder_of_another_account_is_skipped(self):
+        (self.tmp / "o" / "r").mkdir(parents=True)
+        cfg = {"workflowRepository": "https://h/o/r", "workflowClone": "x", "workflowCloneAlso": ["{owner}/{repo}"]}
+        self.assertIn(self.tmp / "o" / "r", config.workflow_clone_candidates(self.tmp, cfg))
+        real = os.getuid
+        os.getuid = lambda: real() + 1
+        try:
+            self.assertNotIn(self.tmp / "o" / "r", config.workflow_clone_candidates(self.tmp, cfg))
+        finally:
+            os.getuid = real
 
 
 if __name__ == "__main__":

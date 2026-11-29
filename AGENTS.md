@@ -72,11 +72,12 @@ Los comprueba el `commit-msg` (`commitFormat`, `commitRefs`, `commitNext` y `age
 - Se trabaja en la rama que indique la bitácora.
 - **A `main` solo con confirmación del usuario**, y antes las tres fases del flujo:
   1. **Código:** tras `/clear` o en un subagente limpio, `/code-review` del diff contra `origin/main` (con `git fetch`
-     antes) sin lo copiado tal cual del flujo (`vendored`: `python3 scripts/review-scope.py` lista lo que se revisa,
-     D82; uno editado aquí sí entra); un diff trivial (`review-scope.py --trivial` sale en 0: sin
-     código o de `reviewTrivialLines` líneas o menos) se revisa en la sesión, sin subagente (B27); el revisor recibe `pendingFile` («no informes de lo que ya está
+     antes) sin lo copiado tal cual del flujo (`python3 scripts/review-scope.py` lista lo que se revisa, D82; uno editado
+     aquí sí entra); un diff trivial (`review-scope.py --trivial` sale en 0: sin código o de `reviewTrivialLines` líneas o
+     menos) se revisa en la sesión, sin subagente (B27); el revisor recibe `pendingFile` («no informes de lo que ya está
      aquí», D113); arreglos subidos con sus tests. En una rama larga se adelanta a cada bloque cerrado (aviso del
-     `commit-msg` desde `changeSize.block`), solo del diff desde el último `Findings:`; antes de `main`, lo que quede y lo leve de `pendingFile`.
+     `commit-msg` desde `changeSize.block`), solo del diff desde el último `Findings:`; antes de `main`, lo que quede y lo
+     leve de `pendingFile`.
   2. **Entorno:** `/gw-opt-tokens` y `/retro`; sus propuestas se presentan al usuario y lo que confirme se aplica en la
      rama (lo general para el flujo se aplica aquí mismo: este repo es el flujo). Si el usuario pidió ir a `main` y no
      está para decidir la retro: todo listo (retro con `**Estado:** pendiente`, check en verde sobre la fusión con
@@ -116,8 +117,9 @@ Los comprueba el `commit-msg` (`commitFormat`, `commitRefs`, `commitNext` y `age
   MMC de la `1.0` (G4) la edite sin tocar código.
 - **Ganchos y scripts** (plan §4.3 y §12): raíz desde la ruta del script o `git rev-parse --show-toplevel`, nunca
   desde `$CLAUDE_PROJECT_DIR` ni el directorio actual; un gancho de subida comprueba el commit que se sube; fallan
-  cerrados si les falta un dato; cada cambio lleva su caso en los tests, y un caso que espera un fallo comprueba el
-  motivo, no solo el código de salida.
+  cerrados si les falta un dato (salvo los que solo aconsejan, `whole-read.py` y `other-repo-read.py`, que fallan
+  abiertos salvo para las rutas de `wholeReadDenyPaths`); cada cambio lleva su caso en los tests, y un caso que
+  espera un fallo comprueba el motivo, no solo el código de salida.
 - **Mapa para agentes:** [`docs/agent-map.md`](docs/agent-map.md) dice dónde está cada contrato, qué lo implementa
   y qué no leer; los encargos a subagentes apuntan a él en vez de a varios documentos.
 - **Reparto a subagentes autorizado:** el trabajo de más de un paso se reparte con la skill `gw-orchestrate-dealer`

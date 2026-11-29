@@ -1322,6 +1322,25 @@ class Doctor(Snapshot):
         self.p.write("a.txt", "changed\n")
         self.assertLine(self.doctor()[1], "WARN", "scout", "files changed", "a.txt")
 
+    def slow_compare(self, seconds, limit):
+        """E30 (B1): the scout compare.py answers after `seconds`; doctor.timeoutSeconds.scout is `limit`."""
+        self.write_scout(datetime.date.today().isoformat())
+        self.install_scout()
+        stub = self.p.work / ".claude" / "skills" / "gw-scout-updates" / "scripts" / "compare.py"
+        stub.write_text("import json, time\ntime.sleep(%d)\nprint(json.dumps({'same': [{'section': 'x', 'date': '%s'}]}))\n"
+                        % (seconds, datetime.date.today().isoformat()))
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg["doctor"] = {"timeoutSeconds": {"scout": limit}}
+        self.p.write(".claude/gw.json", json.dumps(cfg, indent=2))
+
+    def test_e30_scout_compare_past_doctor_timeout_scout_warns_with_the_limit(self):
+        self.slow_compare(3, 1)
+        self.assertLine(self.doctor()[1], "WARN", "scout", "compare.py could not check", "timed out after 1")
+
+    def test_e30_a_longer_doctor_timeout_scout_lets_a_slow_compare_answer(self):
+        self.slow_compare(2, 30)
+        self.assertLine(self.doctor()[1], "OK", "scout", "seals are current")
+
     def test_scout_unsealed_section_warns(self):
         self.write_scout("", body="## Runtimes\n\n| Component |\n")
         self.install_scout()
@@ -1419,6 +1438,25 @@ class Doctor(Snapshot):
         code, out = self.doctor_env(self.ci_env(gh=1))
         self.assertEqual(code, 0, out)
         self.assertLine(out, "WARN", "ci access", "`gh auth status` fails", "run `gh auth login`")
+
+    def slow_gh(self, seconds, limit):
+        """E30 (B3): a `gh auth status` that succeeds after `seconds`; doctor.timeoutSeconds.gh is `limit`."""
+        env = self.ci_env(gh=0)
+        (Path(env["PATH"]) / "gh").write_text(f"#!/bin/sh\nsleep {seconds}\nexit 0\n")
+        (Path(env["PATH"]) / "sleep").symlink_to(shutil.which("sleep"))
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg["doctor"] = {"timeoutSeconds": {"gh": limit}}
+        self.p.write(".claude/gw.json", json.dumps(cfg, indent=2))
+        self.github()
+        return env
+
+    def test_e30_gh_auth_status_past_doctor_timeout_gh_counts_as_not_logged_in(self):
+        code, out = self.doctor_env(self.slow_gh(3, 1))
+        self.assertLine(out, "WARN", "ci access", "`gh auth status` fails", "run `gh auth login`")
+
+    def test_e30_a_longer_doctor_timeout_gh_lets_a_slow_gh_answer(self):
+        code, out = self.doctor_env(self.slow_gh(2, 30))
+        self.assertLine(out, "OK", "ci access", "`gh` is logged in")
 
     def test_gh_that_cannot_run_warns_instead_of_crashing(self):
         self.github()
@@ -1660,6 +1698,21 @@ class Doctor(Snapshot):
         code, out = self.doctor_env(self.tools(magick="  PNG* rw- PNG", convert="  WEBP* rw+ WebP"))
         self.assertLine(out, "OK", "media tools", "ImageMagick with WebP (convert)")
 
+    def test_e30_imagemagick_probe_past_doctor_timeout_imagemagick_is_not_found(self):
+        self.use_media()
+        self.install_playwright(self.tmp)
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg["doctor"] = {"timeoutSeconds": {"imagemagick": 1}}
+        self.p.write(".claude/gw.json", json.dumps(cfg, indent=2))
+        env = self.tools(magick="WEBP")
+        magick = Path(env["PATH"]) / "magick"
+        magick.write_text("#!/bin/sh\nsleep 3\necho WEBP\n")
+        (Path(env["PATH"]) / "sleep").symlink_to(shutil.which("sleep"))
+        self.assertLine(self.doctor_env(env)[1], "WARN", "media tools", "ImageMagick with WebP support, not found")
+        cfg["doctor"] = {"timeoutSeconds": {"imagemagick": 30}}
+        self.p.write(".claude/gw.json", json.dumps(cfg, indent=2))
+        self.assertLine(self.doctor_env(env)[1], "OK", "media tools", "ImageMagick with WebP (magick)")
+
     def test_playwright_resolved_from_gw_playwright_dir_or_a_parent_of_the_current_folder(self):
         self.use_media()
         elsewhere = self.tmp / "elsewhere"
@@ -1719,6 +1772,12 @@ class Doctor(Snapshot):
         self.set_cfg(branchCheck="full", workflowClone="../no-such-clone", workflowCloneAlso=["../none/{repo}"])
         self.assertLine(self.doctor()[1], "WARN", "workflow clone", "../no-such-clone")
 
+    def test_workflow_clone_warning_lists_the_folders_tried(self):  # B48
+        self.set_cfg(branchCheck="full", workflowClone="../no-such-clone", workflowCloneAlso=["../none/{repo}"])
+        line = self.assertLine(self.doctor()[1], "WARN", "workflow clone", "../no-such-clone")
+        self.assertIn("workflowCloneAlso", line)
+        self.assertIn(str(self.p.work.parent / "none" / "Galivelop-workflow"), line)
+
     def test_workflow_clone_that_is_not_the_workflow_warns(self):  # D158: is_dir() is not enough
         (self.p.work.parent / "other").mkdir(exist_ok=True)
         self.set_cfg(branchCheck="full", workflowClone="../other")
@@ -1777,6 +1836,15 @@ class Doctor(Snapshot):
         line = self.assertLine(self.doctor()[1], "WARN", "agents ignored", "gw-reviewer.md")
         self.assertIn("!.claude/agents/gw-reviewer.md", line)
 
+    def test_renamed_agent_file_that_gitignore_ignores_warns(self):
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg["subagentWorker"] = "my-worker"
+        self.p.write(".claude/gw.json", json.dumps(cfg))
+        self.p.write(".claude/agents/my-worker.md", "# w\n")
+        self.p.write(".gitignore", ".claude/agents/\n")
+        line = self.assertLine(self.doctor()[1], "WARN", "agents ignored", "my-worker.md")
+        self.assertIn("!.claude/agents/my-worker.md", line)
+
     def test_agent_file_reincluded_by_a_negation_rule_is_quiet(self):
         self.p.write(".claude/agents/gw-worker.md", "# w\n")
         self.p.write(".gitignore", ".claude/agents/*\n!.claude/agents/gw-worker.md\n")
@@ -1817,6 +1885,14 @@ class Doctor(Snapshot):
             self.p.write("docs/roadmap.md", "# Roadmap\n\n" + plan)
             self.assertNotIn("plan ids", self.doctor()[1])
         self.set_cfg(plan=["docs/missing.md"])
+        self.assertNotIn("plan ids", self.doctor()[1])
+
+    def test_plan_ids_reads_gw_task_id_and_only_md_files(self):  # D179
+        self.set_cfg(plan=["docs/roadmap.md"])
+        self.p.write("docs/roadmap.md", "# Roadmap\n\n| INS-1 | open |\n")
+        self.assertNotIn("plan ids", self.doctor_env(dict(self.p.env, GW_TASK_ID=r"INS-\d+"))[1])
+        self.set_cfg(plan=["docs/roadmap.txt"], taskId=r"[A-H]\d+")
+        self.p.write("docs/roadmap.txt", "| 1. export | open |\n")
         self.assertNotIn("plan ids", self.doctor()[1])
 
 

@@ -78,7 +78,7 @@ La versión sigue [SemVer](https://semver.org/lang/es/) y vive **solo** en `.cla
 | Skill o gancho nuevos, o una mejora compatible | **menor** |
 | Arreglos | **parche** |
 
-Solo la última menor publicada recibe parches (plan §7): una recogida manda las correcciones a su siguiente parche (hoy `0.5.x`) y los evolutivos a la siguiente menor que no esté en obra (hoy la `0.7`, con la `0.6` en obra), según el [roadmap](../roadmap.md).
+Solo la última menor publicada recibe parches (plan §7): una recogida manda las correcciones a su siguiente parche y los evolutivos a la siguiente menor que no esté en obra, según el [roadmap](../roadmap.md).
 
 Para separar un parche de la rama de la menor, desde la rama del parche: `bash scripts/backport.sh [--from <rama>] <sha>...` aplica los commits con `cherry-pick -x` (más antiguo primero; `-m 1` en las fusiones), resuelve con la versión del parche los conflictos que solo estén en la bitácora o el roadmap, salta los que queden vacíos y comprueba al final que cada sha está en el parche; ante un conflicto de código se para y dice qué hacer y qué shas quedan. Con `--from` trae también, en un commit aparte, los archivos de recogida que la rama tiene y el parche no (`version.py --release` los exige); sin shas, `--from` trae solo eso, y `--refs <id>` fija el id del `Refs:` de ese commit cuando ninguno de los de los commits traídos lo acepta el `commit-msg` de la rama del parche.
 
@@ -129,8 +129,9 @@ etiqueta, `plugin.json` y los marcadores coinciden y que la versión subió, pas
 ## Commit, bitácora y `main`
 
 - **Commit y push en cada punto estable**, nunca más de 30-45 minutos sin subir; **la bitácora en el mismo commit**.
-- Mensaje en español; primera línea con la fase (`Fase 4: …`); cuerpo con qué se hizo, qué queda y estado de los
-  tests; **última línea `Siguiente: <próximo paso concreto>`**, en el mismo bloque final que la atribución.
+- Mensaje en español; primera línea en Conventional Commits con el id del roadmap como ámbito (`feat(D12): …`); cuerpo con
+  qué se hizo, qué queda y estado de los tests; **último párrafo, solo trailers**: `Refs: <id>` y, al final,
+  `Siguiente: <próximo paso concreto>`. Sin firmas del agente ni atribución.
 - Si hay que parar con algo en rojo: commit con `WIP:` al principio y, en la bitácora, qué falla y por qué.
 - **A `main` solo con confirmación de la persona**, y antes `/code-review` del diff contra `origin/main`. `main` es la
   última versión publicada, la que instalan otros proyectos.

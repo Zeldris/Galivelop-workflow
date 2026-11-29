@@ -17,6 +17,41 @@ Entran todos los proyectos de la carpeta de desarrollos que tienen el flujo (`.c
 los `private-project-N`, sigue con su alias). Los privados que aún no tengan alias se añaden a `anonymize` de
 `gw.local.json` antes de recogerlos. `galivelop-watch` no tiene el flujo: no entra hasta que lo instale.
 
+## De la revisión de seguridad E28
+
+Hallazgos menores que el usuario aprobó dejar para la `0.10` (detalle en
+[`security-review-E28.md`](security-review-E28.md)).
+
+- [ ] `0.10` · **F1** (see E28): `ci-status.py` codifica `--branch`, `--sha` y `--repo` en la ruta de la API.
+- [ ] `0.10` · **F2** (see E28): un archivo llamado `--rootdir=/x` no llega como opción al comando de tests (`related-tests.sh`).
+- [ ] `0.10` · **F3** (see E28): `harvest.py` no sigue enlaces de `.md` que salen del proyecto recogido.
+- [ ] `0.10` · **F4** (see E28): el revisor (`gw-reviewer`) sin `Write` ni `Bash` libre, o con lista cerrada.
+- [ ] `0.10` · **firmas** (see E28): `agent-signatures.py` mira también `--body "$(cat f)"` y pone tope a los patrones del config.
+- [ ] `0.10` · **ledger** (see E28): los lectores del registro de tokens (`period_rows`, `alert`) y `metrics.reports` con la
+  misma contención de ruta que `ledger_target`.
+- [ ] `0.10` · **push_command** (see E28): revisar que `config.py` (`push_command`) no compone órdenes con valores sin validar.
+- [ ] `0.10` · **hooksPath** (see E28): `core.hooksPath` absoluto hace que un worktree corra los ganchos del checkout principal.
+
+## De la revisión de anonimización E29
+
+Lo leve que el usuario aprobó dejar para la `0.10` y lo que la nube no puede hacer (detalle en
+[`anonymization-review-E29.md`](anonymization-review-E29.md)).
+
+- [ ] `0.10` · **leves de private-check** (see E29, hallazgo C6 del registro): `private-check` normaliza (NFKC, sin caracteres de formato ni de anchura cero) antes de buscar nombres; avisa de los binarios añadidos; test de merge con conflicto que mete un nombre; `doctor.py` avisa de `privateCheck: false`.
+- [ ] `0.10` · Related: A10, E29 · **ramas viejas** (see E29, Q-50): borrar en GitHub `version/1.0.0` (`a61cdc57ae62`), `ccr-05edcf12-0gntze` (`1b894ffc14a4`), `ccr-6dfbc880-ddr41g` (`5feaceecbc3e`), `ccr-76251061-b1yiwq` (`57a888488e60`), `claude/galivelop-workflow-inicio` (`0f364125d1c1`) y `agent/A10-mkt-sheet` (`58f340a11431`); el proxy de la nube lo rechaza (403): en una sesión local, `git push origin --delete <rama>`, o a mano en GitHub.
+- [ ] `0.10` · **rutas de Windows en private-check** (see E29, W4): el patrón `home path` por defecto cubre `/home` y `/Users`, no `C:\Users\<nombre>`.
+- [ ] `0.10` · **ganchos en worktrees** (see E29, W4): `core.hooksPath` es la ruta absoluta del checkout principal, y los commits de un worktree corren los ganchos de otro checkout (`apply.py` lo avisa); usar una ruta relativa o por worktree.
+- [ ] `0.10` · **alias de retro estable** (see E29, revisión del bloque): `retro-<fecha>-<n>` cuenta solo las retros de la recogida en curso, y el mismo alias puede nombrar archivos distintos en recogidas distintas; usar fecha + hash corto de la ruta o dar el commit de cada retro.
+- [ ] `0.10` · **asuntos de commit en la recogida** (see E29, revisión del bloque): `harvest.py` (`report["commits"]`) imprime los asuntos tal cual y pueden nombrar la retro; taparlos con `retroAlias` o decirlo en la skill.
+- [ ] `0.10` · **retros con nombre real** (see E29): `docs/proposals/2026-10-22-portal-galivelop.md` cita los nombres de archivo de retro de una recogida anterior a `harvest.retroAlias`; cambiarlos por `retro-<fecha>-<n>`.
+- [ ] `0.10` · **regla relajable** (see E29): `requireNames` y `protectedBranch` se leen del config del commit subido, así que ese commit puede relajar la regla que lo juzga (la marca de revisión ya toma el de la punta remota); y con «protected», una etiqueta que trae commits sin subir se publica sin lista.
+- [ ] `0.10` · **observaciones de W2** (see E29): `config.py` (`unknown key '<clave>'`) puede sacar un nombre privado por stderr; `harvest.py` con `privateCheck: false` y sin lista falla cerrado sin documentarlo; los commits de una etiqueta no pasan `author-check` (`authorDeny`).
+- [ ] `0.10` · **proyectos nuevos para la próxima recogida** (2026-11-27): siete repos con `.claude/gw.json` sin entrada en `docs/proposals/state.json`: `Zeldris/galivelop-worlds`, `Zeldris/galivelop-artifacts`, `Zeldris/galivelop-runtime`, `Zeldris/galivelop-forge` y `Zeldris/galivelop-models` (`0.9.1`); `private-project-6` (privado, Q-58) y `Zeldris/galivelop-voice-generator` (`0.9.0`). `Zeldris/galivelop-watch` no lo lleva en su rama por defecto. Además, cuatro repos privados con el flujo (búsqueda de código de GitHub) que desde la nube no se pueden cotejar con los alias de `gw.local.json`: comprobarlos en local y dar alias a los que falten antes de recogerlos.
+- [ ] `0.10` · **recogida antes de cerrar la `0.10`** (usuario, 2026-11-28): lanzar `gw-harvest` sobre los proyectos que usan el flujo antes de dar por acabada la `0.10`; ver también «proyectos nuevos para la próxima recogida», justo encima. Sus propuestas, al usuario.
+- [ ] `0.10` · **leves de la revisión E8** (see E8, see B58, `docs-review-E8.md`): nombres viejos repetidos en `apply.md`, `config.md` y `troubleshooting.md` (dueño: `config.md`); fase 1 de las plantillas en un solo bullet de ~14 líneas; `Siguiente:`/`Refs:` explicados tres veces en las plantillas; `CLAUDE.md` 5-10 frente a su plantilla; tamaño de las skills largas (`gw-orchestrate-dealer`, 200 líneas); `handoff.md` 13 y 28 mezclan fases y versiones; «Hecho» 3 y 4 se repiten (las filas de B58-B61); `agent-map.md` sin revisar script a script; zonas sin leer a fondo (cuerpos de las 31 `SKILL.md`, `design/A-G`, frase a frase de `config.md`, `patterns`, `troubleshooting`, `mkt-*`).
+- [ ] `0.11` · **partir `config.md` por áreas** (see E8, see E31, Q-67): pesa ~150 KB (10 filas de más de 2000 caracteres); partirlo rompe enlaces, así que va aparte de las correcciones; la revisión E31 solo acortó duplicados (M7).
+- [ ] `0.10` · **lista local** (see E29, Q-50, Q-51): en la máquina del usuario, `gw.local.json` con los alias de N5 (`private-project-6`) y N6 (`private-project-7`) en `anonymize`, y la misma lista en la variable del entorno de la nube.
+
 ## De la recogida del 2026-10-27 (`private-project-2`)
 
 P1-P4 salieron en el parche `0.4.3`.
@@ -209,7 +244,7 @@ Menores de la revisión del diff entero contra `main`; no se revisan otra vez en
 - [x] `0.9` · **D143 (`pre-commit`, copias instaladas):** avisar si un archivo preparado de `scripts/` difiere de su
   copia en `.claude/gw/scripts/` (falta `apply.py .`); hoy solo lo ve el check completo tras subir. Con su test.
   `retro-2026-11-19-patch-0.8.1.md`.
-- [ ] `0.10` · **(B47) barrido de `trace.py`:** cierra sus leves de abajo (D14 n.º 2 y C11-trace n.º 3 a 7).
+- [x] `0.10` · **(B43) barrido de `trace.py`:** (2026-11-26) cierra sus leves de abajo (D14 n.º 2 y C11-trace n.º 3 a 7).
   `retro-2026-11-19-patch-0.8.1.md`.
 
 ## De la retro del parche `0.4.3`
@@ -252,7 +287,7 @@ Menores de la revisión del diff entero contra `main`; no se revisan otra vez en
 
 - [x] `0.5` · **Labs P3:** las skills `to-spec` y `wayfinder`, con un destino Markdown local por defecto. ✅ 2026-10-26:
   `docs/specs/<fecha>-<tema>.md` y `docs/mapas/<tema>.md` (cada ticket, una casilla); cambiable desde
-  `.claude/gw/<skill>.md`; filas nuevas en el `selector`. [`2026-10-25-labs-log-detective.md`](../proposals/2026-10-25-labs-log-detective.md)
+  `.claude/gw/<skill>.md`; filas nuevas en el `selector`. [`2026-10-25-private-project-7.md`](../proposals/2026-10-25-private-project-7.md)
 
 ## Pendiente (de la bitácora)
 
@@ -413,6 +448,7 @@ Menores de la revisión del diff entero contra `main`; no se revisan otra vez en
 - [x] `0.8` · (D14, 2026-11-17: una fila con la traducción como `also`; `declared`/`deduced`) **Revisión D14 n.º 5**: `trace.py` saca dos veces la fila de `roadmap.md` y `roadmap.en.md`, y no separa lo declarado (filas, `Refs:`) de lo deducido (menciones en documentos).
 - [x] `0.8` · (D94, 2026-11-17: el consejo crea la rama y sube con `push.sh`; `push.sh` sin cambios) `scripts/reviewed.sh:77` sube con `git push -u origin HEAD:<rama>`: `push.sh` no admite refspec; darle uno o dejar la excepción explicada.
 - [x] `0.8` · (D87, 2026-11-17) `skills/gw-init/SKILL.md:88` (y su copia en `.claude/skills`) sigue mandando `git push -u origin <rama>` en vez de `push.sh`.
+- [x] `0.10` · **(B58) defecto de `checkCacheIgnore`:** (B63, 2026-11-26) copia la ruta de `metrics.ledger` en vez de seguirla; si se cambia `metrics.ledger`, la caché deja de ignorar el registro (revisión de B58-B61, leve 2; usuario 2026-11-26).
 - [ ] `0.10` · `push.sh` mata el grupo de `ls-remote` con `set -m`: probado solo en Linux; vigilar el CI de macOS.
 - [x] `0.8` · (B42, 2026-11-17: marca `GW_TEST_PROC_MARK` en vez de `pgrep -f`) Herramienta: `pgrep -f tests-for` (y similares) en los tests casa con procesos de otros agentes del mismo contenedor.
 - [x] `0.8` · (D95, 2026-11-17: `split_lines` respeta el fin de cada línea) **Revisión D95 n.º 5**: `split_lines` elige CRLF si alguna línea lo tiene y reescribe todas así (y quita las líneas en blanco del final); `done` conserva el de cada línea (candidato: respetar el fin de cada línea).
@@ -430,7 +466,7 @@ Menores de la revisión del diff entero contra `main`; no se revisan otra vez en
 - [x] `0.8` · (B42, 2026-11-17: una sesión por unidad, salida a archivo, `testUnitTimeout`) Herramienta: `tests-for.py --run` se quedó colgado en `test_hooks` (`PrePush`, `CheckCache`) con varios subagentes a la vez (oleada 2; ver el ítem de `pgrep`).
 - [ ] `0.10` · **Revisión D87 n.º 6** (leve): `tests/test_apply.py` cubre `<!-- if !clave -->` con false, true y ausente, pero no `! clave` con espacio ni `if !` sin clave.
 - [ ] `0.10` · **Revisión D94 n.º 1** (leve): `test_reviewed.py` no ejecuta la orden que imprime el consejo de `reviewed.sh` (escribe la ruta de `push.sh` a mano, raíz sin espacios): una cita `%q` rota seguiría en verde.
-- [ ] `0.10` · **Revisión D14 n.º 2** (leve): `trace.py` pliega las filas con `first[key]` (la última fila con ese id); una traducción cuyo texto de celda difiere no se pliega.
+- [x] `0.10` · **Revisión D14 n.º 2** (B43, 2026-11-26) (leve): `trace.py` pliega las filas con `first[key]` (la última fila con ese id); una traducción cuyo texto de celda difiere no se pliega.
 - [ ] `0.10` · **Revisión B42 n.º 7** (leve): `tests-for.py` duplica `run_unit` de `test-run.py`.
 - [ ] `0.10` · **Revisión B42 n.º 8** (leve): `tests-for.py` usa manejadores de señal globales y un `LIVE` global.
 - [ ] `0.10` · Herramienta (B42): `scripts/test-run.py` `run_unit` tiene el mismo problema de tubería que `tests-for.py` y ningún tope de tiempo (`testUnitTimeout`).
@@ -447,11 +483,11 @@ Menores de la revisión del diff entero contra `main`; no se revisan otra vez en
 - [ ] `0.10` · **Revisión C11 n.º 6** (leve): `task.py resolve` lanza un `git log` por entrada; uno solo con `--diff-filter=A --name-only` basta.
 - [ ] `0.10` · **Revisión C11** (limitación): con `git commit --amend` la entrada nueva de la ficha no se distingue de la del commit corregido; documentado en `I-lifecycle.md`.
 - [ ] `0.10` · Herramienta (D62): `test_hooks.PrePushCiWarn.test_an_interrupted_push_kills_ci_status_and_its_children` («SIGTERM to the group») falló una vez en el `pre-push` con 4 tareas a la vez (2026-11-18: `ci-status.py` y su `gh` vivos tras la señal); aislado pasa 6 de 6. Hipótesis no probada: un segundo TERM del `cleanup` del gancho llega mientras el python del aviso sale y corta el `finally` antes del `killpg` (un caso con dos TERM no lo reprodujo).
-- [ ] `0.10` · **Revisión C11-trace n.º 3** (leve): en `trace.py`, las entradas del mismo día se ordenan por agente y hex, no por hora.
-- [ ] `0.10` · **Revisión C11-trace n.º 4** (leve): `trace.py` fija el nombre `Acceptance` en vez de leer `taskRecord.sections`.
-- [ ] `0.10` · **Revisión C11-trace n.º 5** (leve): `trace.py` cuenta las casillas `- [x]` también dentro de bloques de código.
-- [ ] `0.10` · **Revisión C11-trace n.º 6** (leve): un `taskRecord.path` con `.` o `..` necesita `normpath` en `trace.py`.
-- [ ] `0.10` · **Revisión C11-trace n.º 7** (leve): `trace.py` y `task.py` leen la cabecera de la entrada por separado; compartir `parse_entry`.
+- [x] `0.10` · **Revisión C11-trace n.º 3** (B43, 2026-11-26) (leve): en `trace.py`, las entradas del mismo día se ordenan por agente y hex, no por hora.
+- [x] `0.10` · **Revisión C11-trace n.º 4** (B43, 2026-11-26) (leve): `trace.py` fija el nombre `Acceptance` en vez de leer `taskRecord.sections`.
+- [x] `0.10` · **Revisión C11-trace n.º 5** (B43, 2026-11-26) (leve): `trace.py` cuenta las casillas `- [x]` también dentro de bloques de código.
+- [x] `0.10` · **Revisión C11-trace n.º 6** (B43, 2026-11-26) (leve): un `taskRecord.path` con `.` o `..` necesita `normpath` en `trace.py`.
+- [x] `0.10` · **Revisión C11-trace n.º 7** (B43, 2026-11-26) (leve): `trace.py` y `task.py` leen la cabecera de la entrada por separado; compartir `parse_entry`.
 - [ ] `0.10` · **Revisión C11-close-row n.º 4** (leve): `close-row` no ve un criterio de `Acceptance` escrito sin casilla.
 - [ ] `0.10` · **Revisión C11-close-row n.º 5** (leve): `close-row` imprime «closed» antes de que `cmd_done` escriba; un fallo al escribir queda tras el mensaje.
 - [ ] `0.10` · **Revisión C11-close-row n.º 6** (leve): una ficha que no es UTF-8 da una traza en `close-row` en vez de un motivo.
@@ -485,9 +521,9 @@ Menores de la revisión del diff entero contra `main`; no se revisan otra vez en
 - [ ] `0.10` · (D141, revisión, leve) Un merge con `Findings:` y sin `Refs:` cierra el bloque (`change-size.py`) pero `metrics.py quality` no lo cuenta ni lo lista; que `commit-msg` pida `Refs:` en ese merge o que `quality` lo liste entre los ignorados.
 - [ ] `0.10` · (D141, revisión, leve) `change-size.py` `block()` corta en el primer commit con `Findings:` por orden de `git log`, no por ascendencia: una rama con commits anteriores a ese merge, fusionada después, queda fuera del bloque sin aviso; contar `git log --no-merges HEAD ^<ese> ^origin/<protegida>`.
 - [ ] `0.10` · (E66, revisión, leve) `clear_after_task` de `context_guard.py`, pasado el umbral, relee el transcript entero (`Measure`) y lanza `git log`/`git show` en cada Stop aunque ya avisó (la marca se mira al final); con `stopTranscriptBytes` 0, `current_context` lee el archivo entero en vez de apagarse. Mirar la marca antes de `Measure` y acotar `git log`.
-- [ ] `0.10` · (E70, revisión, leve) `whole-read.py` falla abierto con `wholeReadDenyPaths`: un comando que `bash_reads` no sabe partir sale por el `except` con 0, y un Read con un `limit` enorme cuenta como parcial; una clave como `/` o `../` casa con rutas fuera del repo. Decidir si, con rutas denegadas, lo que no se entiende se rechaza.
+- [x] `0.10` · (E70, revisión, leve; D180 el 2026-11-26: falla cerrado; D181 el 2026-11-26: `config.py validate` rechaza las claves `/` y `../`) `whole-read.py` falla abierto con `wholeReadDenyPaths`: un comando que `bash_reads` no sabe partir sale por el `except` con 0, y un Read con un `limit` enorme cuenta como parcial; una clave como `/` o `../` casa con rutas fuera del repo. Decidir si, con rutas denegadas, lo que no se entiende se rechaza.
 - [ ] `0.10` · (E74, revisión) En modo plugin, `config.find_root()` devuelve primero el repo del propio script: con `claude --plugin-dir <clon del flujo>`, la raíz es el plugin y `other-repo-read.py` avisa de cada lectura del proyecto (afecta a todos los ganchos que usan `find_root`). Tomar la raíz del proyecto, no la del plugin, cuando el script no está en `<raíz>/.claude/gw/scripts`.
-- [ ] `0.10` · (E74, revisión, leve) Los ganchos que solo aconsejan (`whole-read.py`, `other-repo-read.py`) fallan abiertos, contra «fallan cerrados si les falta un dato» de `AGENTS.md`: apuntar allí la excepción.
+- [x] `0.10` · (E74, revisión, leve; D180, 2026-11-26) Los ganchos que solo aconsejan (`whole-read.py`, `other-repo-read.py`) fallan abiertos, contra «fallan cerrados si les falta un dato» de `AGENTS.md`: apuntar allí la excepción.
 - [ ] `0.10` · (E4, revisión, leve) `doctor.py` busca correos en claro en el texto crudo de los perfiles: uno escrito con escapes JSON (`@`) no se detecta. Buscar en los valores ya parseados (claves incluidas).
 - [ ] `0.10` · (E42, revisión, leve) `check_seo.py`: con `Disallow: /` junto a `Allow: /` en `User-agent: *` da `robots-blocks-all` (la precedencia Allow/Disallow no se evalúa); un `<svg><title>` tapa un `<title>` que falta; las rutas no ASCII del build no se comparan con su forma percent-encoded en el sitemap; las páginas excluidas con `--ignore` salen como destino hreflang que falta. Decidir cuáles merecen su caso.
 - [ ] `0.10` · (E75-E77, revisión, leve) Los tests de `gw-opt-tokens` copian `../../../scripts` y fallan en la copia instalada (`.claude/skills/…`); el `timeout` de 5400000 ms está escrito en cinco textos (`AGENTS.md`, sus plantillas, `gw-opt-tokens.md`, `gw-orchestrate-dealer`) y no sale de una clave de `.claude/gw.json`; (E75) cada ronda de `grilling` espera a una subida que, (E77) puede pasar por un `pre-push` largo antes de enseñar las preguntas. Decidir cuáles se arreglan.
@@ -516,3 +552,36 @@ El importante se arregló en D172 (el aviso de D169 solo corre en el repo del fl
   depender del umbral, o bajar `clearAfterTask`.
 - `0.10` · **D173 (`whole-read.py`, revisión de la fase 1 de la `0.9`):** la condición de un solo operando se evalúa antes de expandir los globs: `cat docs/*.md | head -n 200` aplica el rango a cada archivo expandido. Arreglo: aplicar el rango solo si el operando no tiene `*?[` o se expande a un único archivo.
 
+
+## De la revisión de la fase 1 de la `0.9.1` (D179)
+
+- `0.11` · **D179 n.º 15 (`gw-update`):** la skill busca el clon a mano (`workflowClone`, `workflowCloneAlso`, `{owner}`/`{repo}`, sin distinguir mayúsculas) aunque `config.find_workflow_clone` ya lo hace. Arreglo: orden `config.py workflow-clone` y la skill la usa (usuario, 2026-11-26).
+- `0.10` · **D179 n.º 19 (`fullCheckSkipKeys`):** el valor por defecto difiere entre `schema/gw.schema.json`, `templates/gw.json` (`review`, `wholeReadShortLines`) y las filas de `docs/{es,en}/config.md` (les faltan `testUnitTimeout`, `pushRetryDelays`, `pushLsRemoteTimeout`, `decisionsFile`, `taskRecord`, `scopeGuard`); ya en `main` (usuario, 2026-11-26).
+
+
+## De la revisión de valores configurables (E30, ola 2)
+
+Informe: `docs/records/configurable-review-E30.md`. Todos leves y sin riesgo para la `0.10`; ninguno cambia el
+comportamiento por defecto.
+
+- `0.11` · **Claves nuevas por valor repetido** (cada una con su defecto actual): `fetchDeepen` 200 (`git fetch --deepen` que
+  sugieren 7 sitios, D29, C3 `reviewFetchDeepen`) y `harvest.fetchDepth` 500; `stopPsTimeout` 10 (D6) y `stopCiMarkKeep` 32 (D7)
+  en `before-stop.py`; `wipAncestorDepth` 20 (D9), `prepushListCommits` 20 (D10) y `prepushShownLines` 10 (D12) en el
+  `pre-push`; `privateCheck.binarySniffBytes` 8000 (D16); `subagentAgentFileBytes` 20000 (D17); `ciStatusMaxPages` 10 (D19,
+  hoy el tope de 1000 check-runs es silencioso); `trace.snippetChars` 160 (D23); `roadmap.descriptionChars` 80 (D24);
+  `modes.shownChars` 160/120 (D25, o dejarlo).
+- `0.11` · **Tiempo límite de `front.py` (C20):** `npm ci`, `docker info`, `git ls-files` y Stylelint/Playwright no tienen
+  `timeout`; una instalación colgada bloquea sin límite. Una clave `front.timeout` con su defecto.
+- `0.11` · **Unificar las tres listas de rutas protegidas (C4/C5):** `GUARD_PATHS` de `review-before-main.sh`,
+  `EXACT`/`TREES`/`ANCESTORS` de `config-guard.py` y `protectedPaths` del esquema dicen casi lo mismo; leer las tres de
+  `protectedPaths` (con cuidado: es una lista de seguridad y `config-guard.py` falla cerrado).
+- `0.11` · **A confirmar o decidir:** B10 (`doctor.py` aplica `instructionLines` también a `SKILL.md`; clave aparte solo si
+  alguien quiere otro tope), C12 (`BASE_ENV` de `ci-local.py`, lista de seguridad; ya existe `ciLocalPassEnv`), C13
+  (`PACKAGE_VERB`; ya existe `ciSystemCommands`) y A18 (comprobar que cada clave `subagentCap…` sale en `docs/{es,en}/config.md`).
+- Se quedan como están por contrato (A7): los recortes de texto de los mensajes de error de `handoff.py` (60-100 caracteres).
+- `0.11` · **Revisión de E30, hallazgo 3 (`private-check.py`):** `privateCheck.keyFormats` y `secretNames` solo se aplican en el
+  `pre-commit`; el escaneo del `pre-push` usa los detectores fijos. Un commit hecho con `--no-verify`, `cherry-pick` o `rebase`
+  con un token propio se publicaría. Pasar los dos ajustes al `Scanner` del `pre-push`.
+- `0.11` · **Revisión de E30, hallazgo 4 (`pre-commit`):** con un `gw.json` ilegible el commit pasa con aviso y sin los
+  `keyFormats`/`secretNames` del proyecto (los detectores fijos siguen). Decidido así en E30 (como con `authorDeny`); valorar
+  leer el config del `HEAD` en vez de caer a los defectos.

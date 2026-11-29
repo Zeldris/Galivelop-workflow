@@ -32,7 +32,7 @@ Sus skills incluidas aquí llevan su mención y su licencia ([créditos](../../C
 
 1. **Lo que no está subido no existe:** commit + push en cada punto estable.
 2. **La bitácora va en el mismo commit** que el trabajo que describe.
-3. **Último renglón del commit:** `Siguiente: <paso concreto>`.
+3. **Último renglón del commit:** `Next: <paso concreto>` (`Siguiente:` en los proyectos en español).
 4. **A la rama protegida, solo con confirmación** y con revisión del diff: se arregla lo grave o medio; lo leve se
    apunta como pendiente y no se vuelve a revisar en ese PR. Cada hallazgo cita su ancla (una regla, un criterio de
    la ficha, una línea del plan o un fallo demostrado) con el formato `ruta:línea | severidad | ancla | problema.

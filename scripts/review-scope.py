@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# galivelop-workflow v0.9.0
+# galivelop-workflow v0.10.0
 """The files the phase 1 `/code-review` reads before the protected branch: the branch's diff without `vendored` files (D82).
 
   python3 review-scope.py [--base REV] [--workflow DIR] [--all] [--worktree]
@@ -83,7 +83,7 @@ def changed(root, base, worktree=False):
 
 def dirty(root):
     """B54: the paths with changes not committed yet (tracked or untracked)."""
-    out = git(root, "status", "--porcelain", "-z", "--no-renames")
+    out = git(root, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all")
     return [e[3:] for e in out.split("\0") if e]
 
 

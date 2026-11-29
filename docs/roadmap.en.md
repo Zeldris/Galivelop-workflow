@@ -92,6 +92,15 @@ In this order, because each step uses the previous one.
 | B15 | Warning about a subagent launched without `model` (portal P1) | done (`0.5.0`, `bdaef9d`) |
 | E19 | The check fails on a `TestCase` after `unittest.main()` (private-project-1 P2) | done (`0.5.0`, `a4ab81c`) |
 | — | What [`pending.md`](records/pending.md) marks `0.5` | split into D18-D31 and E17 |
+| E95 | Sweep of the open minors of `scripts/apply.py` in `pending.md` (D83 #5 and #9, D127, D87 #6, D7, D130 and "P6"), for the `0.10.1` patch (retro of `0.10`, P2; user 2026-11-29) | pending |
+| E98 | `review-scope.py --trivial` decides without a workflow copy (only `vendored` needs it) (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E99 | `review-before-main.sh` also guards `push_files` and `create_or_update_file` on the protected branch (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E100 | `gw-update` takes the tag with `git fetch origin --tags --prune` and `tag --sort=-v:refname` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E101 | The `Stop` hook does not ask for CI when the last commit only touches `check.yml` `paths-ignore` or the ledger (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E102 | `scope-guard.py` and `task.py deviations` read `## Files` of a record that enters in the same commit (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E103 | `session-start.sh`/`models.py` warnings: `Session:` searched backwards, and attribution footers ignored with `agentSignatures: false` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E104 | Sweep of the small harvest improvements (P8: trailer block in `commit-message.py`, `roadmap.py done`, "Done", `taskId` in `gw-init`, `</dev/null` in `check.yml`, decision-log template, Flatpak in `doctor.py`, `gw-selector`, `retro`, `measure.py`, dealer) (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E105 | `gw-harvest`, `gw-init` and `agent-map.md`: the subagent clones the other repo in the scratchpad, not `add_repo` in the main session (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 
 ## `0.5.1` — patch
 
@@ -276,14 +285,14 @@ What was not done in `0.7` moved to `0.8` (user, 2026-11-15).
 
 | Id | Task | State |
 |---|---|---|
-| C1 | `docs/questions.md`, one entry per question | pending (moves from `0.7`) |
-| C2 | Numbered list with a recommendation; answers by number, which a script copies into the file | pending (moves from `0.7`) |
-| C3 | No repeating questions already answered | pending (moves from `0.7`) |
+| C1 | `docs/questions.md`, one entry per question | done (2026-11-17; `questions.py` add/answer/list/count, `questions.path`, notice at session start) |
+| C2 | Numbered list with a recommendation; answers by number, which a script copies into the file | done (2026-11-17; `questions.py answer "5. a, 6. ok"`) |
+| C3 | No repeating questions already answered | done (2026-11-17; session start shows only the open ones not yet seen) |
 | C4 | Restrictive mode on, with its hook | done (2026-11-18) |
 | C5 | Restrictive mode off: a warning and "accepted risk" | done (2026-11-18; questions-guard.py and task.py current (current task from branch or mark), with C4) |
 | C6 | Default: off in projects, on in this repo | done (2026-11-18; default value, with C7) |
 | C7 | One switch: the `gw-mode` skill | done (2026-11-18) |
-| C8 | `modes.careful` (before a destructive command), on by default | pending (moves from `0.7`) |
+| C8 | `modes.careful` (before a destructive command), on by default | done (2026-11-17; `careful.py` in PreToolUse, `modes.careful`, `modes.carefulWorktrees`) |
 | C10 | A subagent does not ask the user: it returns the question | done (2026-11-17; rule in `AGENTS.md` and templates, `questions.py add --refs`) |
 | D14 | `trace.py <id>` | done (2026-11-17; id ranges and lists, `--json`, `--limit`, `--no-docs`, declared and deduced) |
 | D61 | `handoff.py preflight`: what the `pre-push` checks in the log (the "Updated" date, ids clashing with `main`), without pushing; in the template's `check` (`0.6` harvest, private-project-1 P1) | done (2026-11-17; with no `origin/<protectedBranch>` the clash is skipped with a note, as in the `pre-push`) |
@@ -404,7 +413,7 @@ New features moved out of `0.8` to close it sooner (user, 2026-11-18): languages
 | E42 | `gw-seo` skill (SEO and link previews for static sites) brought from the portal: no portal paths, English names, tests in the check, es/en docs and its source's MIT LICENSE (`0.6` closing harvest, portal P1) | done (2026-11-21) |
 | E50 | `PreToolUse` hook on `Read` that warns, without blocking, when reading loose screenshots and suggests a contact sheet (the project's command in a key) (`0.6.0` harvest, image-generator P6) | done (2026-11-21; in `whole-read.py`, key `screenshotSheet`) |
 | H24 | `0.9` opening harvest (`gw-harvest`) at its start, after updating the projects to `0.8.0` (AGENTS.md) | done (2026-11-18; all 25 proposals approved: D128-D140 to the `0.8.1` patch, E65-E76 to `0.9`) |
-| H25 | `0.8.1` patch close: CHANGELOG, README, seal (`version.py`, `apply.py .`) and the phases before `main` | in progress (2026-11-19; stamped) |
+| H25 | `0.8.1` patch close: CHANGELOG, README, seal (`version.py`, `apply.py .`) and the phases before `main` | done (2026-11-19; `main` = `4ca45d0`, release `v0.8.1` published) |
 | E65 | `merge-main.py`: commits the metrics ledger (or refuses with more changes) before `git merge origin/<protectedBranch>`; the `AGENTS.md` templates point to it (`0.9` harvest, world-maker-fantasy P2) | done (2026-11-19) |
 | E66 | `/clear` warning when a task closes with the context over a threshold (new key) in `recover.py --state` and `before-stop.py`; a "Next" after a close is answered asking for `/clear` (`0.9` harvest, private-project-3 P1) | done (2026-11-19; contextGuard.clearAfterTask; before-stop.py and recover.py --state) |
 | E67 | `gw-update` presents as a decision, before `--update`, the new keys that create files outside `.claude/`, with the key that turns it off (`0.9` harvest, private-project-2 P5) | done (2026-11-19) |
@@ -430,16 +439,21 @@ Only fixes from the opening harvest of `0.10` (only the latest published minor g
 | Id | Task | State |
 |---|---|---|
 | H28 | Opening harvest of `0.10` (`gw-harvest`, 6 projects with proposals, `docs/proposals/2026-11-24-*.md`), to the user | done (2026-11-24; fixes to `0.9.1`, new features to `0.11`) |
-| B48 | `workflowClone` is also looked up in the cloud layout (`../<owner>/<repo>`, `/home/user/<owner>/<repo>`, case-insensitive): a shared helper in `config.py` for `doctor.py`, `apply.py`, `review-scope.py` and `gw-update`; extends D158 (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-24) |
+| B48 | `workflowClone` is also looked up in the cloud layout (`../<owner>/<repo>`, `/home/user/<owner>/<repo>`, case-insensitive): a shared helper in `config.py` for `doctor.py`, `review-scope.py` and `gw-update`; extends D158 (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-24) |
 | B49 | `other-repo-read.py` does not warn when running the clone's `apply.py` (only on reads) (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-25) |
 | B50 | `check.yml` and its template put only the actionlint binary on `PATH`, not its venv (it loses PyYAML) (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-24) |
 | B51 | `gw-update`: stop if the branch is behind the protected one, warn about the clash with the ledger and check that a key exists before recommending it (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-25) |
 | B52 | `handoff.py next-id` reads ids in table cells (`**B3**`) and `doctor.py` warns if none matches `taskId` (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-25) |
-| B53 | `red-without-fix.sh` decides by path or `testMap`, not by file content (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-25) |
+| B53 | `red-without-fix.sh` decides by path (`redWithoutFix.testPathRegex`) and anchored markers, not by file content (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-25) |
 | B54 | `review-scope.py` warns about an uncommitted tree and accepts `--worktree` (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-25) |
-| B55 | `push.sh` says the log path and that the `pre-push` check holds a lock when it starts (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-25) |
+| B55 | The `pre-push` hook says the log path and that its check holds a lock when it starts (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-25) |
 | B56 | `REVIEW.md` rules (no temporary guards in tests; a command with a timeout kills its process group) and the dealing rule of checking the expected value against the code (harvest `2026-11-24`, user 2026-11-24) | done (2026-11-26) |
 | B57 | The `Stop` hook (`before-stop.py`) warns when the last pushed commit has an unresolved CI (neither green nor red) and no check of it is scheduled: once per commit, with a key in `stopSeverity` (retro of `0.9.1`, user 2026-11-24) | done (2026-11-24) |
+| D179 | Fixes from the phase 1 review of `0.9.1` (B48-B57): 6 important and 11 minor findings approved (user, 2026-11-26) | done (2026-11-26) |
+| B58 | The check cache ignores the paths in `checkCacheIgnore` (by default, the metrics ledger): a ledger written during the check no longer forces the `pre-push` to repeat it (retro of `0.9.1`, P1; user 2026-11-26) | done (2026-11-26) |
+| B59 | A shallow clone stops the check in seconds with `git fetch --unshallow`, not after the whole check (retro of `0.9.1`, P2; user 2026-11-26) | done (2026-11-26) |
+| B60 | The `gw-orchestrate-dealer` brief says how to create the decision-log entry (`task.py log`) when `taskRecord` is on (retro of `0.9.1`, P3; user 2026-11-26) | done (2026-11-26) |
+| B61 | `review-scope.py --worktree` in the `config.md` files (retro of `0.9.1`, P6; user 2026-11-26) | done (2026-11-26) |
 
 ## `0.10` "Stable"
 
@@ -447,19 +461,18 @@ Fixes and reviews only, no new features: new features from the harvests go to `0
 
 | Id | Task | State |
 |---|---|---|
-| E8 | Full documentation review, by subagents | pending |
-| E28 | Security review: hooks and scripts (inputs, paths, `eval`), `settings.json` permissions, CI and secrets; ideas from [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill), read by a subagent, its licence checked before copying anything (user, 2026-11-05) | pending |
-| E29 | Anonymisation review: private data in the history and the docs, and whether `private-check` and its `EXCEPTIONS` are still enough (user, 2026-11-05) | pending |
-| E30 | Configurable-values review: thresholds, paths and behaviours still fixed in code move to `.claude/gw.json` and `docs/en/config.md` ("Everything configurable" rule, G4; user, 2026-11-05) | pending |
-| E31 | Refactoring and upkeep of the `.md` files: duplicates, one fact in one place, sizes and stale text, with `writing-for-agents` (user, 2026-11-05) | pending |
-| G2 | Versioned JSON output in the scripts the MMC uses | pending |
-| E34 | `scripts/audit.py`: overlaps and duplicates across `AGENTS.md`, skills and `docs/`, with each datum's owner and the tokens it saves; used by `gw-opt-tokens`, E31 and the MMC (H17 P9) | pending |
-| E36 | Behaviour tests for the skills (a couple of cases per skill, run by hand before each version) (H17 P13) | pending |
-| E37 | Repo citations: `docs/design` and `docs/research` keep only public repos with a link and the user's private projects become "pilot project A/B"; the rule in one line of `AGENTS.md` and the `privateNames` key of `.claude/gw.json` checked by `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 and Q12; user, 2026-11-08) | pending |
-| E32 | Read `permissions.deny` for secrets and a `PreToolUse` hook on `cat`/`grep` of those files, with a test; in `docs/en/`, what goes out to the provider (H17 P6) | pending (moves from `0.7`) |
+| E8 | Full documentation review, by subagents | done (2026-11-28) |
+| E28 | Security review: hooks and scripts (inputs, paths, `eval`), `settings.json` permissions, CI and secrets; ideas from [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill), read by a subagent, its licence checked before copying anything (user, 2026-11-05) | done (2026-11-27) |
+| E29 | Anonymisation review: private data in the history and the docs, and whether `private-check` and its `EXCEPTIONS` are still enough (user, 2026-11-05) | done (2026-11-28) |
+| E30 | Configurable-values review: thresholds, paths and behaviours still fixed in code move to `.claude/gw.json` and `docs/en/config.md` ("Everything configurable" rule, G4; user, 2026-11-05) | done (2026-11-28; 656bd489) |
+| E31 | Refactoring and upkeep of the `.md` files: duplicates, one fact in one place, sizes and stale text, with `writing-for-agents` (user, 2026-11-05) | done (2026-11-28; the 12 mechanical fixes of E8, `docs/mapas` → `docs/maps` in `wayfinder`; the minor ones and splitting `config.md` go to `pending.md`) |
 | B38 | Sweep of the `scripts/handoff.py` minors in `pending.md` (D104): the pending-pointer count, duplicated and unchecked in a commit that only touches `pending.md`; `archive` requires "## Pendiente" while `check`/`recover` do not, and the missing-file message names the log; the `pre-push` reads `pendingFile` from the working copy; the count only looks at "Pendiente (de la bitácora)"; `move-pending` drops lines that look like pointers (`0.7.0` retro, R2; user, 2026-11-15) | done |
-| B43 | Sweep of the `scripts/trace.py` minors in `pending.md`: fold rows whose translated text differs (D14 review #2); sort a day's entries by time (C11-trace #3); read `taskRecord.sections` instead of a fixed `Acceptance` (#4); do not count `- [x]` inside code blocks (#5); `normpath` on `taskRecord.path` (#6); share `parse_entry` with `task.py` (#7) (0.8.0 retro, P5; user, 2026-11-18) | pending |
-| — | What [`pending.md`](records/pending.md) marks `0.10` | pending |
+| B43 | Sweep of the `scripts/trace.py` minors in `pending.md`: fold rows whose translated text differs (D14 review #2); sort a day's entries by time (C11-trace #3); read `taskRecord.sections` instead of a fixed `Acceptance` (#4); do not count `- [x]` inside code blocks (#5); `normpath` on `taskRecord.path` (#6); share `parse_entry` with `task.py` (#7) (0.8.0 retro, P5; user, 2026-11-18) | done (2026-11-26) |
+| D180 | Sweep of the `scripts/whole-read.py` minors in `pending.md`: fails open with `wholeReadDenyPaths` on a command it cannot split or a huge `limit` (E70); the exception for hooks that only advise, in `AGENTS.md` (E74) (retro of `0.9.1`, P5; user 2026-11-26) | done (2026-11-26) |
+| D181 | `config.py validate` rejects `wholeReadDenyPaths` and `readPointers` keys that are absolute or have `..`, which matched files outside the repo (`validate` applies `propertyNames`; rest of E70, D180) | done (2026-11-26) |
+| B62 | The `commit-msg` `findingsWords` warning does not fire if a commit since the last review close already carries `Findings:` (it would count twice in `metrics.py quality`) (retro of `0.9.1`, P4; user 2026-11-26) | done (2026-11-26) |
+| B63 | The `checkCacheIgnore` default follows `metrics.ledger` instead of copying its path: if `metrics.ledger` changes, the check cache still ignores the ledger (review of B58-B61, minor 2; user 2026-11-26) | done (2026-11-26) |
+| — | What [`pending.md`](records/pending.md) marks `0.10` | moves to the `0.10.x` patches: they are review fixes (user, 2026-11-29) |
 
 ## `0.11` — features from the harvests
 
@@ -473,6 +486,21 @@ New features that do not fit `0.10` (fixes only): the next minor not in progress
 | E90 | `skillsExclude` key to skip installing unused skills (harvest `2026-11-24`, user 2026-11-24) | pending |
 | E91 | `/clear` warning per sub-step (`Findings:`), decided together with D176 and Q-64 (harvest `2026-11-24`, user 2026-11-24) | pending |
 | E92 | Local front-end CI: study how `ci-local.py` and `check.sh` can cover lint, types, tests, build and browser tests (Playwright) of a front-end project, and what is missing (`uses:` steps, Node and Chromium on the machine); to be developed when `0.11` starts (user, 2026-11-25) | pending |
+| E93 | Guard decision log: each hook that warns or blocks (`careful`, `scope-guard`, `questions-guard`…) appends a line to an append-only JSONL (time, hook, tool, decision, reason), and `/retro` reads it; also, each proposal of `/retro` and `gw-opt-tokens` carries its evidence and is not approved by whoever proposed it (ideas from ARTEX, user 2026-11-26) | pending |
+| G2 | Versioned JSON output in the scripts the MMC uses | pending |
+| E34 | `scripts/audit.py`: overlaps and duplicates across `AGENTS.md`, skills and `docs/`, with each datum's owner and the tokens it saves; used by `gw-opt-tokens`, E31 and the MMC (H17 P9) | pending |
+| E36 | Behaviour tests for the skills (a couple of cases per skill, run by hand before each version) (H17 P13) | pending |
+| E37 | Repo citations: `docs/design` and `docs/research` keep only public repos with a link and the user's private projects become "pilot project A/B"; the rule in one line of `AGENTS.md` and the `privateNames` key of `.claude/gw.json` checked by `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 and Q12; user, 2026-11-08) | pending |
+| E32 | Read `permissions.deny` for secrets and a `PreToolUse` hook on `cat`/`grep` of those files, with a test; in `docs/en/`, what goes out to the provider (H17 P6) | pending (moves from `0.7`) |
+| E96 | `review-scope.py --since-findings`: resolves the `--base` of the last commit with `Findings:` by itself (also for `--trivial`) (retro of `0.10`, P1; user 2026-11-29) | pending |
+| E97 | `gw-selector`: the pre-`main` review row says the large rung is the reviewer's and a session that only deals work out keeps the orchestrator's (retro of `0.10`, P3; user 2026-11-29) | pending |
+| E106 | `apply.py --check` warns of a newer tag on `origin` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E107 | `recover.py --state` warns of `origin/main` commits missing from the branch; `session-start.sh` warns of a newer log on another branch (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E108 | `ci-status.py --wait` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E109 | `gw-opt-tokens` proposes splitting the session past an average context and a number of compactions (new key) (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E110 | `doctor.py` compares the commands quoted in `AGENTS.md` with `check`; templates rendered from `check`; `ci-local.py` runs the local Pythons of `ciPython` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E111 | `gw-media-content`: "What is not written" step and an extensible list of meta-text phrases in `check.py` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E112 | branch `pre-push` runs Stylelint (`front.py`) when the diff touches `front.stylelintFiles` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
 
 ## `1.0` — MMC 1, read-only
 
@@ -518,6 +546,7 @@ It gets a version when the minor it fits in opens and what it needs exists.
 | B13 | Published trend and an A/B test with and without the workflow | Ledger |
 | B12 | "Scouts" pattern in `gw-orchestrate-dealer`, measured before and after | Ledger |
 | C9 | `modes.freeze <folder>` | C7 |
+| E94 | Closed-question judge for `careful`: the model answers fixed questions (read-only, data loss, credentials) and code decides (idea from ARTEX, `intercept/closed_judge.go`; user 2026-11-26) | E93 data showing `careful` failures |
 | G10 | Multi-project MMC | `1.0` |
 | — | OpenTelemetry as an option for B1 | B1 |
 | — | Harvest of the private repos (R3) | Read access |

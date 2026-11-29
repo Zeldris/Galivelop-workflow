@@ -336,12 +336,12 @@ Ejemplos que los pilotos tienen que cubrir: el portal (Node, subida directa, tre
   actualizaciones automáticas. Lo normal: seguir `main` y `/plugin update`.
 - **Solo la última menor publicada recibe parches** (usuario, 2026-11-01; sustituye a «la `0.4` es la última menor
   `0.x`» del 2026-10-25). Cada recogida reparte lo que trae: las correcciones de lo que ya hay van al siguiente parche
-  de esa menor (hoy `0.4.x`); un evolutivo o algo nuevo (skill, gancho, mejora) va a la siguiente menor (hoy la
-  `0.5`, rama `version/0.5.0`), y los parches se fusionan también en ella. Se avanza por la `0.x` (`0.5` «Base»,
+  de esa menor (`0.9.x` mientras la última publicada sea la `0.9`); un evolutivo o algo nuevo (skill, gancho, mejora) va a
+  la siguiente menor que no esté en obra (la `0.11`; la `0.10` solo corrige), y los parches se fusionan también en ella. Se avanza por la `0.x` (`0.5` «Base»,
   `0.6` «Measure»…): en `0.y.z` una menor puede romper. La `1.0` es el Management Center y sale cuando está hecho lo
   que el roadmap le asigna (A-5); los criterios de la §10 miden la madurez de la línea `1.x` y no bloquean la
   etiqueta. La última menor antes de la `1.0`, la `0.10` «Estable», solo admite correcciones y revisiones: lo evolutivo
-  que traigan las recogidas mientras tanto va a la `1.x` (usuario, 2026-11-18). El reparto por versiones está en [`roadmap.md`](roadmap.md) (diseño en `docs/design/H-roadmap.md`).
+  que traigan las recogidas mientras tanto va a la `0.11` (usuario, 2026-11-24; antes, a la `1.x`, 2026-11-18). El reparto por versiones está en [`roadmap.md`](roadmap.md) (diseño en `docs/design/H-roadmap.md`).
 - **Cada versión se publica en este repo** (público, A1): subida a `main`, etiqueta y release. **A lo sumo una
   publicación al día** (A-6): lo que llegue después espera en la rama y sale junto en la siguiente; solo un arreglo
   grave (un gancho que bloquea subidas buenas, pérdida de datos) se la salta, con confirmación del usuario.

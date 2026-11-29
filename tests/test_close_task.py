@@ -123,6 +123,15 @@ class CloseTask(UtilsBase):
         self.put(verification=f"Commit {self.sha}, `check.sh`")  # an existing script is a command
         self.assertEqual(self.close()[0], 0)
 
+    def test_runnable_commands_come_from_the_config(self):  # E30 (A1)
+        self.put(verification=f"Commit {self.sha}, `mytool run all`.")
+        self.assertEqual(self.close()[0], 1)  # not a known program by default
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg["runnableCommands"] = ["mytool"]
+        self.p.write(".claude/gw.json", json.dumps(cfg))
+        self.assertEqual(self.close()[0], 0)
+        self.refused("names no command", verification=f"Commit {self.sha}, `python3 -m unittest`.")  # python3 was replaced
+
     def test_a_section_prefix_is_not_a_section(self):
         self.refused("`== unit`, which no `check` command prints", acceptance="- [x] a (`== unit`)")
         self.refused("`== s`, which no `check` command prints", acceptance="- [x] a (`== s`)")

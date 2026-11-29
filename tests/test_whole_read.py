@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import waits
 from test_hooks import BASE_CONFIG, ROOT, Project
 
 SCRIPT = "whole-read.py"
@@ -180,6 +181,16 @@ class Bash(Base):
         text = self.warning(self.bash("cat docs/log.md"))
         for part in ("docs/log.md is 1001 bytes", "this `cat` takes it whole", "recover.py --state"):
             self.assertIn(part, text)
+
+    def test_wholeReadCommands_sets_which_commands_take_a_file_whole(self):
+        """E30: the list replaces the built-in one; an unreadable config fails open to it."""
+        self.put("docs/log.md", LIMIT + 1)
+        self.assertEqual(self.bash("mypager docs/log.md"), "")
+        self.write_config(dict(self.cfg, wholeReadCommands=["mypager"]))
+        self.assertIn("docs/log.md is 1001 bytes", self.warning(self.bash("mypager docs/log.md")))
+        self.assertEqual(self.bash("cat docs/log.md"), "")
+        self.write_config(dict(self.cfg, wholeReadCommands="mypager"))  # not a list: advice only, so it fails open
+        self.assertEqual(self.bash("cat docs/log.md"), "")
 
     def test_whole_readers_and_redirection(self):
         self.put("docs/records/r.md", LIMIT + 1)
@@ -378,8 +389,9 @@ class Ranges(Base):  # E85: a long range of the log or a roadmap file read by Ba
         self.assertEqual([f.name for f in self.state.iterdir() if f.suffix == ".json"], [])  # nothing remembered
         self.assertEqual(self.read(self.log, session="s1"), "", "the first whole Read is still free")
 
-    def test_a_range_is_never_denied(self):
+    def test_a_range_short_of_the_end_is_not_denied(self):  # D180: one that reaches the end is (Deny)
         self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/log.md": "tool"}))
+        self.log.write_text(("x" * 10 + "\n") * 200)  # over LIMIT bytes and over 80 lines
         text = self.warning(self.bash("head -n 80 docs/log.md"))
         self.assertIn("recover.py --state", text)
         self.assertIn("deny", json.dumps(json.loads(self.bash("cat docs/log.md"))))  # a whole read still is
@@ -506,6 +518,37 @@ class RepeatOnly(Base):
             self.assertEqual(self.read(path, session="s1"), "")
         self.assertEqual(target.read_text(), "{}")
 
+    def test_a_lock_that_is_a_link_is_not_followed(self):  # B4 (E28): a planted link never creates its target
+        target = self.tmp / "elsewhere.lock"
+        (self.state / "gw-reads-s1.lock").symlink_to(target)
+        path = self.put("docs/log.md", LIMIT + 1)
+        self.read(path, session="s1")
+        self.assertIn("already read it whole", self.warning(self.read(path, session="s1")), "still fails open")
+        self.assertFalse(os.path.lexists(target), "the link's target was created")
+        self.assertTrue((self.state / "gw-reads-s1.lock").is_symlink())
+
+    def test_a_lock_that_is_a_fifo_or_a_folder_is_skipped(self):  # B4 (E28): no lock, no hang, the advice still
+        import subprocess
+        path = self.put("docs/log.md", LIMIT + 1)
+        lock = self.state / "gw-reads-s1.lock"
+        for make in (os.mkfifo, os.mkdir):
+            make(str(lock))
+            event = json.dumps({"hook_event_name": "PreToolUse", "cwd": str(self.p.work), "tool_name": "Read",
+                                "tool_input": {"file_path": str(path)}, "session_id": "s1"})
+            outs = []
+            for _ in range(2):
+                try:
+                    r = subprocess.run(["python3", str(self.scripts / SCRIPT)], input=event, capture_output=True,
+                                       text=True, cwd=self.p.work, env=dict(self.p.env, TMPDIR=str(self.state)),
+                                       timeout=waits.timeout(20))
+                except subprocess.TimeoutExpired:
+                    self.fail(f"the hook hung on a {make.__name__} lock")
+                self.assertEqual(r.returncode, 0, r.stderr)
+                outs.append(r.stdout)
+            self.assertIn("already read it whole", self.warning(outs[1]), make.__name__)
+            (os.rmdir if make is os.mkdir else os.unlink)(str(lock))
+            (self.state / "gw-reads-s1.json").unlink()
+
 
 class Deny(Base):  # E70: wholeReadDenyPaths rejects the whole read instead of warning
     def denial(self, out):
@@ -527,9 +570,99 @@ class Deny(Base):  # E70: wholeReadDenyPaths rejects the whole read instead of w
 
     def test_a_partial_read_or_a_filter_passes(self):
         self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool"}))
-        path = self.put("docs/plan.md", LIMIT + 1)
+        path = self.put_lines("docs/plan.md", 40)
         self.assertEqual(self.read(path, offset=1, limit=10), "")
         self.assertEqual(self.bash("grep -n x docs/plan.md; cat docs/plan.md | head"), "")
+
+    def put_lines(self, rel, count, end="\n"):
+        path = self.p.work / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("line\n" * (count - 1) + "line" + end)
+        return path
+
+    def test_a_limit_that_reaches_the_end_is_a_whole_read(self):  # D180
+        self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool"}))
+        path = self.put_lines("docs/plan.md", 40, end="")  # a last line without a newline counts
+        for given in ({"limit": 5000}, {"limit": 40}, {"offset": 1, "limit": 40}, {"offset": 0, "limit": 99},
+                      {"limit": "5000"}):
+            text = self.denial(self.read(path, **given))
+            self.assertIn("docs/plan.md may not be read whole", text, given)
+            self.assertIn("`tool`", text, given)
+        self.assertIn("limit 5000; the file has 40 lines", self.denial(self.read(path, limit=5000)))
+
+    def test_offset_one_without_a_limit_is_a_whole_read(self):  # D180
+        self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool"}))
+        path = self.put_lines("docs/plan.md", 40)
+        text = self.denial(self.read(path, offset=1))
+        self.assertIn("docs/plan.md may not be read whole", text)
+        self.assertIn("offset 1 and no limit", text)
+        self.assertEqual(self.read(path, offset=2), "", "a later offset is a partial read")
+
+    def test_a_bash_range_that_reaches_the_end_is_a_whole_read(self):  # D180
+        self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool"}))
+        self.put_lines("docs/plan.md", 40)
+        for command in ("sed -n p docs/plan.md", "sed -n '1,$p' docs/plan.md", "head -n 100000 docs/plan.md",
+                        "head -n 40 docs/plan.md", "cat docs/plan.md | head -n 100000"):
+            text = self.denial(self.bash(command))
+            self.assertIn("docs/plan.md may not be read whole", text, command)
+            self.assertIn("`tool`", text, command)
+        self.assertIn("it runs to the end", self.denial(self.bash("sed -n p docs/plan.md")))
+        self.assertIn("the file has 40 lines", self.denial(self.bash("head -n 100000 docs/plan.md")))
+        for command in ("head -n 39 docs/plan.md", "sed -n 2,40p docs/plan.md", "cat docs/plan.md | head"):
+            self.assertEqual(self.bash(command), "", command)
+
+    def test_an_offset_that_is_not_an_integer_is_the_start(self):  # D180
+        self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool"}))
+        path = self.put_lines("docs/plan.md", 40)
+        for given in ({"offset": "1"}, {"offset": 1.0}, {"offset": "1", "limit": 5000}, {"offset": 1.0, "limit": 40}):
+            self.assertIn("docs/plan.md may not be read whole", self.denial(self.read(path, **given)), given)
+        self.assertEqual(self.read(path, offset=2, limit=5000), "")
+
+    def test_pages_only_excuses_a_pdf(self):  # D180: Read ignores pages on any other file
+        self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool", "docs/plan.PDF": "tool"}))
+        path = self.put_lines("docs/plan.md", 40)
+        for given in ({"pages": "1"}, {"pages": "1-3", "limit": 5000}):
+            self.assertIn("docs/plan.md may not be read whole", self.denial(self.read(path, **given)), given)
+        self.assertEqual(self.read(self.put_lines("docs/plan.PDF", 40), pages="1-3", limit=5000), "")
+
+    def test_a_partial_limit_or_a_later_offset_passes(self):  # D180
+        self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool"}))
+        path = self.put_lines("docs/plan.md", 40)
+        for given in ({"limit": 39}, {"offset": 2, "limit": 5000}, {"offset": 30}):
+            self.assertEqual(self.read(path, **given), "", given)
+        self.denial(self.read(path, limit=40))  # the contrast: the limit that reaches the end is denied
+        other = self.put_lines("docs/other.md", 40)
+        self.assertEqual(self.read(other, limit=5000), "", "only the denied paths fail closed")
+
+    def test_an_unsplittable_command_that_names_a_denied_path_is_denied(self):  # D180
+        self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool", "docs/big/": "tool big"}))
+        self.put("docs/plan.md", 10)
+        self.put("docs/big/a.md", 10)
+        for command in ("cat docs/plan.md 'oops", "grep -n x \"docs/plan.md", "cat ./docs/../docs/plan.md 'x",
+                        "sed --file=docs/plan.md 'x"):
+            text = self.denial(self.bash(command))
+            self.assertIn("docs/plan.md may not be read whole", text, command)
+            self.assertIn("cannot be split", text, command)
+            self.assertIn("`tool`", text, command)
+        self.assertIn("`tool big`", self.denial(self.bash("cat docs/big/a.md 'x")))
+
+    def test_an_unsplittable_command_with_a_glob_of_a_denied_path_is_denied(self):  # D180
+        self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool"}))
+        self.put("docs/plan.md", 10)
+        self.put("docs/other.md", 10)
+        for command in ("cat docs/pla*.md 'x", "cat docs/pl?n.md 'x", "cat d*/plan.[m]d 'x"):
+            self.assertIn("docs/plan.md may not be read whole", self.denial(self.bash(command)), command)
+        self.assertEqual(self.bash("cat docs/oth*.md 'x"), "")
+
+    def test_an_unsplittable_command_that_names_no_denied_path_passes(self):  # D180
+        self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool"}))
+        self.put("docs/plan.md", 10)
+        self.put("docs/handoff.md", LIMIT + 1)
+        for command in ("cat docs/handoff.md 'oops", "echo 'plan", "cat docs/plan.mdx 'x"):
+            self.assertEqual(self.bash(command), "", command)
+        self.denial(self.bash("cat docs/plan.md 'oops"))  # the contrast: naming the denied path is denied
+        self.write_config(self.cfg)  # without wholeReadDenyPaths nothing changes
+        self.assertEqual(self.bash("cat docs/plan.md 'oops"), "")
 
     def test_folders_end_in_slash_and_other_paths_pass(self):
         self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/big/": "tool big"}))

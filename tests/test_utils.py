@@ -42,6 +42,14 @@ def log_text(a="doing A", b="doing B", updated="2026-10-21"):
 """
 
 
+def set_config(p, **keys):
+    """Rewrite the project's .claude/gw.json with `keys` added (E30: a value other than the default)."""
+    path = p.work / ".claude" / "gw.json"
+    cfg = json.loads(path.read_text())
+    cfg.update(keys)
+    p.write(".claude/gw.json", json.dumps(cfg))
+
+
 class Utils(Project):
     """The base project plus the utility scripts (committed and pushed) and a log with two branch rows."""
 
@@ -614,6 +622,17 @@ class HandoffOwnRow(Base):
             self.assertEqual(self.p.script("handoff.py", "own-row", sha, "feat-a", env=env)[0], 0, env)
         self.assertEqual(self.p.script("handoff.py", "own-row", sha, "feat-a", "--shared")[0], 0)
 
+    def test_free_rows_come_from_handoff_free_rows(self):  # E30 (A2)
+        set_config(self.p, handoff={"freeRows": ["Branches"]})
+        self.p.branch("feat-a")
+        sha = self.commit_log(updated="2026-10-22")  # "Updated" is no longer a free row here
+        code, out = self.p.script("handoff.py", "own-row", sha, "feat-a")
+        self.assertEqual(code, 1, out)
+        self.assertIn('the commit changes the row "Updated"', out)
+        self.p.write(LOG, log_text(updated="2026-10-22").replace("`feat-a`, `feat-b`", "`feat-a`, `feat-b`, `feat-c`"))
+        self.p.commit("edit a shared row", env=dict(DAY, GW_SHARED_LOG="1"))
+        self.assertEqual(self.p.script("handoff.py", "own-row", self.p.sha(), "feat-a")[0], 0)  # "Branches" is free now
+
     def stage_log(self, **kw):
         self.p.write(LOG, log_text(**kw))
         self.p.git("add", LOG)
@@ -1017,6 +1036,23 @@ class HandoffClash(PlanRepo):
             self.assertEqual(code, 2, f"{args}: {out}")
             self.assertIn("clash takes REV OTHER", out)
 
+    def test_usage_survives_an_unreadable_config(self):
+        (self.p.work / ".claude" / "gw.json").unlink()
+        (self.p.work / ".claude" / "gw.json").mkdir()  # reading it raises OSError (IsADirectoryError)
+        code, out = self.clash("HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("handoff.py clash HEAD origin/main", out)
+        self.assertNotIn("Traceback", out)
+
+    def test_usage_example_names_the_protected_branch(self):  # E30 (A10)
+        code, out = self.clash("HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("handoff.py clash HEAD origin/main", out)
+        set_config(self.p, protectedBranch="release")
+        code, out = self.clash("HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("handoff.py clash HEAD origin/release", out)
+
     def test_off_without_a_plan_or_without_logrows(self):
         a, b = self.two_branches()
         code, out = self.p.script("handoff.py", "clash", a, b)  # no plan in the config
@@ -1059,6 +1095,18 @@ class HandoffNextId(PlanRepo):
     def test_id_in_a_later_table_cell_counts(self):  # B52
         self.p.write(self.PLAN, self.START + "| Phase | **INS-7** | the export |\n| 2 | Depends | see INS-9 later |\n")
         self.assertEqual(self.next_id("INS"), (0, "INS-8"))  # INS-7 is seen; INS-9 sits mid-text in a cell, not at its start
+
+    def test_a_hyphen_inside_a_later_cell_opens_no_id(self):  # D179
+        self.p.write(self.PLAN, self.START + "| 2 | see INS-3-INS-31 and more |\n| Next | patch INS-4-INS-56 x |\n")
+        self.assertEqual(self.next_id("INS"), (0, "INS-3"))
+
+    def test_clash_reads_only_the_first_cell(self):  # D179: a later cell's id is no entry for clash
+        self.p.branch("feat-b", self.base)
+        b = self.plan(self.START + "| - | the export | INS-3 |\n")
+        self.p.branch("feat-a", self.base)
+        a = self.plan(self.START + "- [ ] **INS-3** the form\n")
+        code, out = self.p.script("handoff.py", "--plan", self.PLAN, "clash", a, b)
+        self.assertEqual((code, out.strip()), (0, ""))
 
     def test_ids_used_in_the_pending_file_are_skipped(self):  # D157
         self.p.write(".claude/gw.json", json.dumps(dict(BASE_CONFIG, plan=[self.PLAN], pendingFile="docs/pending.md")))
@@ -1152,6 +1200,23 @@ class HandoffCloseRow(Base):
         self.assertIn("  | **Task in progress · `feat-a`** | Merged, branch finished: nothing is pending on it. |\n"
                       "  50/600 characters", out)  # E61: the row as written and n/limit
         self.assertEqual(self.p.script("handoff.py", "check")[0], 0)
+
+    def test_closed_text_comes_from_handoff_closed_text(self):  # E30 (A3)
+        set_config(self.p, handoff={"closedText": {"en": "Shipped and done."}})
+        code, out = self.p.script("handoff.py", "close-row", "feat-a")
+        self.assertEqual(code, 0, out)
+        text = (self.p.work / LOG).read_text()
+        self.assertIn("| **Task in progress · `feat-a`** | Shipped and done. |", text)
+        self.assertNotIn("Merged, branch finished", text)
+
+    def test_a_row_closed_with_the_default_text_is_not_lost_once_the_text_is_overridden(self):  # E30
+        closed = "| **Task in progress · `feat-b`** | Merged, branch finished: nothing is pending on it. |\n"
+        self.p.write(LOG, log_text().replace("| **Task in progress · `feat-b`** | doing B |\n", closed))
+        self.p.commit("closed b", env={"GW_SHARED_LOG": "1"})
+        set_config(self.p, handoff={"closedText": {"en": "Shipped and done."}})
+        self.p.write(LOG, log_text().replace("| **Task in progress · `feat-b`** | doing B |\n", ""))
+        code, out = self.p.script("handoff.py", "check")
+        self.assertEqual(code, 0, out)
 
     def test_close_row_takes_branch_option_or_current_branch_like_set_row(self):  # D71
         self.assertEqual(self.p.script("handoff.py", "close-row", "--branch", "feat-b", "--text", "x1")[0], 0)
@@ -1626,6 +1691,23 @@ class MergeBranch(Base):
         body = self.p.git("log", "-1", "--format=%B").stdout
         r = subprocess.run(["git", "interpret-trailers", "--parse"], input=body, capture_output=True, text=True)
         return [line for line in r.stdout.splitlines() if line.startswith("Refs:")]
+
+    def test_a_check_that_stops_early_shows_the_last_checkTailLines_lines(self):  # E30
+        self.p.write(".claude/gw/scripts/check.sh", 'for i in $(seq 1 60); do echo "LINE$i"; done; exit 1\n')
+        self.p.commit("noisy red check", env=DAY)
+        self.agent(name="agent/D16-x")
+        code, out = self.p.script("merge-branch.sh", "agent/D16-x", "Merge agent\n\nRefs: D16", "--reviewed")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("the check did not pass", out)
+        self.assertIn("LINE21", out)  # the default 40 lines: 21..60
+        self.assertNotIn("LINE20\n", out)
+        set_config(self.p, checkTailLines=5)
+        self.p.commit("short tail", env=DAY)
+        self.agent(name="agent/D16-y", path="b.txt")
+        code, out = self.p.script("merge-branch.sh", "agent/D16-y", "Merge agent\n\nRefs: D16", "--reviewed")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("LINE56", out)
+        self.assertNotIn("LINE55\n", out)
 
     def test_refs_from_the_branch_name_and_its_commits_join_the_message(self):
         self.agent(name="agent/D16-x", message="work\n\nRefs: D12")
@@ -3104,6 +3186,18 @@ class HandoffArchive(Base):
         self.assertIn("(≤ 0.10.0)", section)
         self.assertIn("future `0.10.1`", section)
         self.assertNotIn("old `0.9.1`", section)
+
+    def test_release_tag_pattern_picks_the_tags(self):  # E30 (A8)
+        (self.p.work / ".claude-plugin" / "plugin.json").unlink()
+        set_config(self.p, releaseTagPattern="rel-*")
+        for tag in ("rel-0.4.2", "rel-0.10.0", "v9.9.9"):
+            subprocess.run(["git", "-C", str(self.p.work), "tag", tag], check=True, capture_output=True)
+        path = self.log("- old `0.9.1`\n- future `0.10.1`\n")
+        code, out = self.archive(path)
+        self.assertEqual(code, 0, out)
+        section = self.section(path)
+        self.assertIn("(≤ 0.10.0)", section)  # v9.9.9 does not match the pattern
+        self.assertIn("future `0.10.1`", section)
 
     def test_a_version_tag_beats_a_plugin_json_bumped_before_the_release(self):
         # D89: plugin.json already says 0.5.1 (unpublished); the highest tag, v0.5.0, is the published one.

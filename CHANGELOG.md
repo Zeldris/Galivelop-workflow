@@ -13,6 +13,124 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versions: [S
 entry has `### ES` and `### EN`. The version lives only in `.claude-plugin/plugin.json`; CI checks it has an entry
 here.
 
+## [0.10.0] - 2026-11-29
+
+Versión «Estable»: solo correcciones y revisiones (filas de la `0.10` en `docs/roadmap.md`). / "Stable" release: fixes
+and reviews only (`0.10` rows in `docs/roadmap.en.md`).
+
+### ES
+
+- **Migración (E31):** la skill `wayfinder` pasa su carpeta de docs/mapas/ a docs/maps/ (nombres en inglés). En un
+  proyecto que ya tenga mapas: `git mv docs/mapas docs/maps`.
+- Revisión de la documentación (E8, E31): registro `docs/records/docs-review-E8.md` (49 hallazgos); los 12
+  mecánicos (M1-M12) aplicados; los leves y partir `config.md` quedan en `pending.md`.
+- Revisión de seguridad (E28): `apply.py` no escribe ni borra a través de enlaces y el `.gitignore` ignora secretos;
+  candado y registros temporales sin enlaces; `careful.py` lee abreviaturas, refspecs y sustituciones; la guarda de PR
+  antes de `main` (`review-before-main`) cubre `gh`, `curl`, alias y la API y falla cerrada ante lo ilegible;
+  `ci-local.py` sin tokens en los pasos; acciones de CI fijadas por SHA, permisos de solo lectura y checkout sin
+  token; modelo de confianza y límites de `careful` y de la guarda de PR en `config.md`.
+- Anonimización (E29): `private-check` con detectores de sesiones, rutas e IP privadas; lista local también por
+  `GW_LOCAL_JSON` y `requireNames` con fallo cerrado; el `pre-push` revisa etiquetas y nombres de ref y exige la lista
+  según el destino (`--dest`); `gw-allow-private` solo vale en contenido; `gw-harvest` publica cada retro como
+  `retro-<fecha>-<n>`; registro `docs/records/anonymization-review-E29.md`.
+- Valores configurables (E30): los límites de tiempo de los guardianes y del `doctor`, `runnableCommands`,
+  `handoff.freeRows`, `handoff.closedText`, `releaseTagPattern`, `protectedBranch`, las listas y los avisos pasan a
+  claves de `.claude/gw.json`, explicadas en `docs/es/config.md`; `review-before-main.sh` bloquea si una llamada a
+  `git` se cuelga; el `pre-commit` avisa y usa los defectos si no lee `privateCheck`; registro
+  `docs/records/configurable-review-E30.md`.
+- Barridos de leves: `trace.py` (B43), `whole-read.py` falla cerrado con `wholeReadDenyPaths` (D180) y `config.py
+  validate` rechaza claves de ruta absolutas o con `..` (D181); el aviso de `findingsWords` calla si ya hay un
+  `Findings:` desde el último cierre (B62); el defecto de `checkCacheIgnore` sigue a `metrics.ledger` (B63).
+- **Seguridad (E28):** `protectedBranch` tiene que ser un nombre de rama de git (`git check-ref-format --branch`) y
+  `merge-main.py`, `reviewed.sh` y `review-before-main.sh` hacen el fetch con `--` y refspec explícito, para que git
+  no lo lea como una opción (`--upload-pack=…`). `metrics.ledger` tiene que ser una ruta dentro del repo y el gancho
+  `Stop` no escribe en un registro enlazado ni fuera del repo. **Al actualizar:** un `metrics.ledger` absoluto o con
+  `..` ya no pasa `config.py validate` y los ganchos se paran con ese mensaje; mueve el archivo dentro del repo y pon
+  su ruta en `.claude/gw.json`.
+
+### EN
+
+- **Migration (E31):** the `wayfinder` skill moves its folder from docs/mapas/ to docs/maps/ (English names). In
+  a project that already has maps: `git mv docs/mapas docs/maps`.
+- Documentation review (E8, E31): record `docs/records/docs-review-E8.md` (49 findings); the 12 mechanical ones
+  (M1-M12) applied; the minor ones and splitting `config.md` stay in `pending.md`.
+- Security review (E28): `apply.py` neither writes nor deletes through links and `.gitignore` ignores secrets; lock
+  and temporary logs without links; `careful.py` reads abbreviations, refspecs and substitutions; the PR guard before
+  `main` (`review-before-main`) covers `gh`, `curl`, aliases and the API and fails closed on unreadable input;
+  `ci-local.py` without tokens in the steps; CI actions pinned by SHA, read-only permissions and checkout without a
+  token; trust model and limits of `careful` and the PR guard in `config.md`.
+- Anonymization (E29): `private-check` with detectors for sessions, paths and private IPs; local list also through
+  `GW_LOCAL_JSON` and `requireNames` failing closed; `pre-push` checks tags and ref names and requires the list by
+  destination (`--dest`); `gw-allow-private` only counts in content; `gw-harvest` publishes each retro as
+  `retro-<date>-<n>`; record `docs/records/anonymization-review-E29.md`.
+- Configurable values (E30): guard and `doctor` timeouts, `runnableCommands`, `handoff.freeRows`,
+  `handoff.closedText`, `releaseTagPattern`, `protectedBranch`, lists and warnings become `.claude/gw.json` keys,
+  explained in `docs/es/config.md`; `review-before-main.sh` blocks if a `git` call hangs; `pre-commit` warns and uses
+  the defaults if it cannot read `privateCheck`; record `docs/records/configurable-review-E30.md`.
+- Minor sweeps: `trace.py` (B43), `whole-read.py` fails closed with `wholeReadDenyPaths` (D180) and `config.py
+  validate` rejects absolute or `..` path keys (D181); the `findingsWords` warning stays quiet if a `Findings:`
+  already exists since the last close (B62); the `checkCacheIgnore` default follows `metrics.ledger` (B63).
+- **Security (E28):** `protectedBranch` must be a git branch name (`git check-ref-format --branch`), and
+  `merge-main.py`, `reviewed.sh` and `review-before-main.sh` fetch with `--` and an explicit refspec, so git never
+  reads it as an option (`--upload-pack=…`). `metrics.ledger` must be a path inside the repo, and the `Stop` hook does
+  not write to a linked ledger or one outside the repo. **When updating:** an absolute `metrics.ledger` or one with
+  `..` no longer passes `config.py validate` and the hooks stop with that message; move the file into the repo and
+  set its path in `.claude/gw.json`.
+
+## [0.9.1] - 2026-11-26
+
+Parche de la recogida H28 (filas de la `0.9.1` en `docs/roadmap.md`). / Patch from the H28 harvest (`0.9.1` rows in
+`docs/roadmap.en.md`).
+
+### ES
+
+- Clon del flujo (B48): `workflowClone` se busca también en la disposición de la nube (`../<owner>/<repo>`,
+  `/home/user/<owner>/<repo>`, sin distinguir mayúsculas), con un ayudante común en `config.py`; acepta URL SSH y
+  salta carpetas de otro dueño, y `doctor.py` dice qué carpetas probó.
+- Lecturas de otro repo (B49): `other-repo-read.py` no avisa al correr `apply.py` del clon del flujo.
+- CI (B50): `check.yml` y su plantilla ponen en `PATH` solo el binario de actionlint, no su venv.
+- `gw-update` (B51): se para si la rama va por detrás de la protegida, avisa del choque con el ledger y comprueba
+  que una clave existe antes de recomendarla.
+- Ids (B52): `handoff.py next-id` lee ids en cualquier celda de una fila (`| 1 | **B3** |`), nunca tras un guion
+  del texto; `doctor.py` avisa (`plan ids`) si ninguna entrada casa con `taskId` o `$GW_TASK_ID`.
+- Rojo sin arreglo (B53): `red-without-fix.sh` decide por ruta (clave `redWithoutFix.testPathRegex`, relativa al
+  repo) y con marcas ancladas al inicio de línea (también con tabulador), no por el contenido del archivo.
+- Revisión (B54): `review-scope.py` avisa de un árbol sin confirmar (también archivos sin seguimiento) y admite
+  `--worktree`.
+- Ganchos (B55, B57): el `pre-push` dice la ruta del registro y que hay un bloqueo al empezar su check; el gancho
+  `Stop` avisa, una vez por commit, cuando el último commit subido tiene el CI sin resolver.
+- Reglas (B56): `REVIEW.md` sin guardas temporales en tests y con tiempo límite que mata el grupo de procesos; el
+  reparto contrasta el valor esperado con el código.
+- Arreglos de la revisión (D179): 17 hallazgos de la fase 1 sobre lo anterior, cada uno con su test.
+- De la retro (B58-B61): la caché del check ignora las rutas de `checkCacheIgnore` (por defecto, el ledger de
+  métricas), así que un ledger escrito durante el check no obliga a repetirlo en el `pre-push`; `tests/check.sh` se
+  para en segundos en un clon superficial y nombra `git fetch --unshallow`; el encargo de `gw-orchestrate-dealer` dice
+  cómo crear la entrada del registro de decisiones (`task.py log`); `review-scope.py --worktree` en los `config.md`.
+
+### EN
+
+- Workflow clone (B48): `workflowClone` is also looked up in the cloud layout (`../<owner>/<repo>`,
+  `/home/user/<owner>/<repo>`, case-insensitive), through a shared helper in `config.py`; it takes SSH URLs and
+  skips folders owned by someone else, and `doctor.py` says which folders it tried.
+- Reading another repo (B49): `other-repo-read.py` does not warn when running the workflow clone's `apply.py`.
+- CI (B50): `check.yml` and its template put only the actionlint binary on `PATH`, not its venv.
+- `gw-update` (B51): stops if the branch is behind the protected one, warns about the clash with the ledger and
+  checks that a key exists before recommending it.
+- Ids (B52): `handoff.py next-id` reads ids in any cell of a row (`| 1 | **B3** |`), never after a hyphen in the
+  text; `doctor.py` warns (`plan ids`) if no entry matches `taskId` or `$GW_TASK_ID`.
+- Red without the fix (B53): `red-without-fix.sh` decides by path (key `redWithoutFix.testPathRegex`, relative to the
+  repo) and by markers anchored at the start of a line (tabs too), not by the file's content.
+- Review (B54): `review-scope.py` warns about an uncommitted tree (untracked files too) and accepts `--worktree`.
+- Hooks (B55, B57): `pre-push` says the log path and that its check holds a lock when it starts; the `Stop` hook
+  warns, once per commit, when the last pushed commit has an unresolved CI.
+- Rules (B56): `REVIEW.md` has no temporary guards in tests and a timeout kills the process group; dealing checks
+  the expected value against the code.
+- Review fixes (D179): 17 phase 1 findings on the above, each with its test.
+- From the retro (B58-B61): the check cache ignores the paths in `checkCacheIgnore` (by default, the metrics ledger),
+  so a ledger written during the check no longer forces `pre-push` to run it again; `tests/check.sh` stops in seconds
+  in a shallow clone and names `git fetch --unshallow`; the `gw-orchestrate-dealer` brief says how to create the
+  decision log entry (`task.py log`); `review-scope.py --worktree` in the `config.md` files.
+
 ## [0.9.0] - 2026-11-24
 
 Versión «Front» (filas de la `0.9` en `docs/roadmap.md`). / "Front" release (`0.9` rows in `docs/roadmap.en.md`).
@@ -1410,7 +1528,7 @@ Parche de correcciones de la recogida del 2026-10-26 (`docs/propuestas/2026-10-2
 - `recuperar.py --estado` espera 3 s (antes 1) el `transcript_path` del gancho y, si cae al registro más nuevo de la
   carpeta, avisa de que puede ser el de otra sesión abierta en el repo (portal P3).
 - Recogida del 2026-10-25 (`docs/propuestas/2026-10-25-world-maker-fantasy.md` y
-  `2026-10-25-labs-log-detective.md`):
+  `2026-10-25-private-project-7.md`):
   - **Gancho `commit-msg` del flujo:** si el commit toca la bitácora, corre `bitacora.py check` sobre la versión del
     índice; los fallos salen al hacer el commit y no en el `pre-push`, con varios commits ya apilados (WMF P1).
   - `doctor.py` ya no da por ignorado un archivo que una regla `!` del `.gitignore` des-ignora (Labs P1).
@@ -1546,7 +1664,7 @@ Parche de correcciones de la recogida del 2026-10-26 (`docs/propuestas/2026-10-2
 - `recuperar.py --estado` waits 3 s (was 1) for the hook's `transcript_path` and, when it falls back to the folder's
   newest transcript, warns that it may belong to another session open in the repo (portal P3).
 - Harvest of 2026-10-25 (`docs/propuestas/2026-10-25-world-maker-fantasy.md` and
-  `2026-10-25-labs-log-detective.md`):
+  `2026-10-25-private-project-7.md`):
   - **Workflow `commit-msg` hook:** when the commit touches the log, it runs `bitacora.py check` on the index
     version, so errors show at commit time and not at `pre-push` with several commits already stacked (WMF P1).
   - `doctor.py` no longer reports as ignored a file that a `!` rule in `.gitignore` un-ignores (Labs P1).

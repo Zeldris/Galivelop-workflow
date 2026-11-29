@@ -93,6 +93,15 @@ En este orden, porque cada paso usa el anterior.
 | B15 | Aviso de un subagente lanzado sin `model` (portal P1) | hecho (`0.5.0`, `bdaef9d`) |
 | E19 | El check falla con una `TestCase` después de `unittest.main()` (private-project-1 P2) | hecho (`0.5.0`, `a4ab81c`) |
 | — | Lo de [`pending.md`](records/pending.md) marcado `0.5` | repartido en D18-D31 y E17 |
+| E95 | Barrido de los leves de `scripts/apply.py` en `pending.md` (D83 n.º 5 y 9, D127, D87 n.º 6, D7, D130 y el «P6»), para el parche `0.10.1` (retro de la `0.10`, P2; usuario 2026-11-29) | pendiente |
+| E98 | `review-scope.py --trivial` decide sin copia del flujo (solo `vendored` la necesita) (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E99 | `review-before-main.sh` guarda también `push_files` y `create_or_update_file` sobre la rama protegida (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E100 | `gw-update` toma la etiqueta con `git fetch origin --tags --prune` y `tag --sort=-v:refname` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E101 | El gancho `Stop` no pide CI si el último commit solo toca `paths-ignore` de `check.yml` o el ledger (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E102 | `scope-guard.py` y `task.py deviations` leen `## Files` de la ficha que entra en el mismo commit (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E103 | Avisos de `session-start.sh`/`models.py`: `Session:` buscada hacia atrás, y pies de atribución ignorados con `agentSignatures: false` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E104 | Barrido de mejoras pequeñas de la recogida (P8: bloque de trailers en `commit-message.py`, `roadmap.py done`, «Hecho», `taskId` en `gw-init`, `</dev/null` en `check.yml`, plantilla del log de decisiones, Flatpak en `doctor.py`, `gw-selector`, `retro`, `measure.py`, dealer) (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E105 | `gw-harvest`, `gw-init` y `agent-map.md`: el subagente clona el otro repo en el scratchpad, no `add_repo` en la sesión principal (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
 
 ## `0.5.1` — parche
 
@@ -431,16 +440,21 @@ Solo arreglos de la recogida de apertura de la `0.10` (solo la última menor pub
 | Id | Tarea | Estado |
 |---|---|---|
 | H28 | Recogida de apertura de la `0.10` (`gw-harvest`, 6 proyectos con propuestas, `docs/proposals/2026-11-24-*.md`), al usuario | hecho (2026-11-24; arreglos a la `0.9.1`, evolutivos a la `0.11`) |
-| B48 | `workflowClone` se busca también en la disposición de la nube (`../<owner>/<repo>`, `/home/user/<owner>/<repo>`, sin distinguir mayúsculas): ayudante común en `config.py` para `doctor.py`, `apply.py`, `review-scope.py` y `gw-update`; amplía D158 (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-24) |
+| B48 | `workflowClone` se busca también en la disposición de la nube (`../<owner>/<repo>`, `/home/user/<owner>/<repo>`, sin distinguir mayúsculas): ayudante común en `config.py` para `doctor.py`, `review-scope.py` y `gw-update`; amplía D158 (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-24) |
 | B49 | `other-repo-read.py` no avisa al correr `apply.py` del clon (solo en lecturas) (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-25) |
 | B50 | `check.yml` y su plantilla ponen en `PATH` solo el binario de actionlint, no su venv (pierde PyYAML) (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-24) |
 | B51 | `gw-update`: parar si la rama va por detrás de la protegida, avisar del choque con el ledger y comprobar que una clave existe antes de recomendarla (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-25) |
 | B52 | `handoff.py next-id` lee ids en celdas de tabla (`**B3**`) y `doctor.py` avisa si ninguno casa con `taskId` (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-25) |
-| B53 | `red-without-fix.sh` decide por ruta o `testMap`, no por el contenido del archivo (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-25) |
+| B53 | `red-without-fix.sh` decide por ruta (`redWithoutFix.testPathRegex`) y marcas ancladas, no por el contenido del archivo (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-25) |
 | B54 | `review-scope.py` avisa de un árbol sin confirmar y admite `--worktree` (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-25) |
-| B55 | `push.sh` dice la ruta del registro y que hay un bloqueo al empezar el check del `pre-push` (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-25) |
+| B55 | El gancho `pre-push` dice la ruta del registro y que hay un bloqueo al empezar su check (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-25) |
 | B56 | Reglas de `REVIEW.md` (sin guardas temporales en tests; un comando con tiempo límite mata su grupo de procesos) y regla del reparto de contrastar el valor esperado con el código (recogida `2026-11-24`, usuario 2026-11-24) | hecho (2026-11-26) |
 | B57 | El gancho `Stop` (`before-stop.py`) avisa cuando el último commit subido tiene el CI sin resolver (ni verde ni rojo) y no se ha programado su comprobación: una vez por commit, con clave en `stopSeverity` (retro de la `0.9.1`, usuario 2026-11-24) | hecho (2026-11-24) |
+| D179 | Arreglos de la revisión de la fase 1 de la `0.9.1` (B48-B57): 6 importantes y 11 leves aprobados (usuario, 2026-11-26) | hecho (2026-11-26) |
+| B58 | La caché del check ignora las rutas de `checkCacheIgnore` (por defecto, el ledger de métricas): un ledger escrito durante el check ya no obliga a repetirlo en el `pre-push` (retro de la `0.9.1`, P1; usuario 2026-11-26) | hecho (2026-11-26) |
+| B59 | Un clon superficial para el check en segundos con `git fetch --unshallow`, no tras el check entero (retro de la `0.9.1`, P2; usuario 2026-11-26) | hecho (2026-11-26) |
+| B60 | El encargo de `gw-orchestrate-dealer` dice cómo crear la entrada del registro de decisiones (`task.py log`) cuando `taskRecord` está activo (retro de la `0.9.1`, P3; usuario 2026-11-26) | hecho (2026-11-26) |
+| B61 | `review-scope.py --worktree` en los `config.md` (retro de la `0.9.1`, P6; usuario 2026-11-26) | hecho (2026-11-26) |
 
 ## `0.10` «Estable»
 
@@ -448,19 +462,18 @@ Solo correcciones y revisiones, sin funciones nuevas: lo evolutivo de las recogi
 
 | Id | Tarea | Estado |
 |---|---|---|
-| E8 | Repaso completo de la documentación, por subagentes | pendiente |
-| E28 | Revisión de seguridad: ganchos y scripts (entradas, rutas, `eval`), permisos de `settings.json`, CI y secretos; ideas de [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill), leído con un subagente y con su licencia mirada antes de copiar nada (usuario, 2026-11-05) | pendiente |
-| E29 | Revisión de anonimización: datos privados en el historial y en los documentos, y si `private-check` y sus `EXCEPTIONS` siguen bastando (usuario, 2026-11-05) | pendiente |
-| E30 | Revisión de valores configurables: umbrales, rutas y comportamientos fijos en el código pasan a `.claude/gw.json` y `docs/es/config.md` (regla «Todo configurable», G4; usuario, 2026-11-05) | pendiente |
-| E31 | Refactorización y mantenimiento de los `.md`: duplicados, un dato en un solo sitio, tamaños y texto obsoleto, con `writing-for-agents` (usuario, 2026-11-05) | pendiente |
-| G2 | Salidas JSON con versión en los scripts que use el MMC | pendiente |
-| E34 | `scripts/audit.py`: solapes y duplicados entre `AGENTS.md`, skills y `docs/`, con el dueño del dato y los tokens que ahorra; lo usan `gw-opt-tokens`, E31 y el MMC (H17 P9) | pendiente |
-| E36 | Pruebas de comportamiento de las skills (un par de casos por skill, a mano antes de cada versión) (H17 P13) | pendiente |
-| E37 | Citas de repos: en `docs/design` y `docs/research` quedan solo repos públicos con enlace y los proyectos privados del usuario pasan a «proyecto piloto A/B»; la regla en una línea de `AGENTS.md` y la clave `privateNames` de `.claude/gw.json` comprobada por `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 y Q12; usuario, 2026-11-08) | pendiente |
-| E32 | `permissions.deny` de lectura para secretos y gancho `PreToolUse` sobre `cat`/`grep` de esos archivos, con test; en `docs/es/`, qué sale hacia el proveedor (H17 P6) | pendiente (pasa de la `0.7`) |
+| E8 | Repaso completo de la documentación, por subagentes | hecho (2026-11-28) |
+| E28 | Revisión de seguridad: ganchos y scripts (entradas, rutas, `eval`), permisos de `settings.json`, CI y secretos; ideas de [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill), leído con un subagente y con su licencia mirada antes de copiar nada (usuario, 2026-11-05) | hecho (2026-11-27) |
+| E29 | Revisión de anonimización: datos privados en el historial y en los documentos, y si `private-check` y sus `EXCEPTIONS` siguen bastando (usuario, 2026-11-05) | hecho (2026-11-28) |
+| E30 | Revisión de valores configurables: umbrales, rutas y comportamientos fijos en el código pasan a `.claude/gw.json` y `docs/es/config.md` (regla «Todo configurable», G4; usuario, 2026-11-05) | hecho (2026-11-28; 656bd489) |
+| E31 | Refactorización y mantenimiento de los `.md`: duplicados, un dato en un solo sitio, tamaños y texto obsoleto, con `writing-for-agents` (usuario, 2026-11-05) | hecho (2026-11-28; los 12 mecánicos de E8, `docs/mapas` → `docs/maps` en `wayfinder`; los leves y partir `config.md`, a `pending.md`) |
 | B38 | Barrido de los leves de `scripts/handoff.py` en `pending.md` (D104): la cuenta del puntero de pendientes duplicada y sin vigilar en un commit que solo toca `pending.md`; `archive` exige «## Pendiente» y `check`/`recover` no, y el mensaje sin archivo nombra la bitácora; el `pre-push` lee `pendingFile` de la copia de trabajo; la cuenta solo mira «Pendiente (de la bitácora)»; `move-pending` descarta líneas que parecen punteros (retro de la `0.7.0`, R2; usuario, 2026-11-15) | hecho |
-| B43 | Barrido de los leves de `scripts/trace.py` en `pending.md`: plegar filas cuyo texto traducido difiere (revisión D14 n.º 2); ordenar las entradas del día por hora (C11-trace n.º 3); leer `taskRecord.sections` en vez de fijar `Acceptance` (n.º 4); no contar `- [x]` dentro de bloques de código (n.º 5); `normpath` en `taskRecord.path` (n.º 6); `parse_entry` compartido con `task.py` (n.º 7) (retro de la `0.8.0`, P5; usuario, 2026-11-18) | pendiente |
-| — | Lo de [`pending.md`](records/pending.md) marcado `0.10` | pendiente |
+| B43 | Barrido de los leves de `scripts/trace.py` en `pending.md`: plegar filas cuyo texto traducido difiere (revisión D14 n.º 2); ordenar las entradas del día por hora (C11-trace n.º 3); leer `taskRecord.sections` en vez de fijar `Acceptance` (n.º 4); no contar `- [x]` dentro de bloques de código (n.º 5); `normpath` en `taskRecord.path` (n.º 6); `parse_entry` compartido con `task.py` (n.º 7) (retro de la `0.8.0`, P5; usuario, 2026-11-18) | hecho (2026-11-26) |
+| D180 | Barrido de los leves de `scripts/whole-read.py` en `pending.md`: falla abierto con `wholeReadDenyPaths` ante un comando que no sabe partir o un `limit` enorme (E70); la excepción de los ganchos que solo aconsejan, en `AGENTS.md` (E74) (retro de la `0.9.1`, P5; usuario 2026-11-26) | hecho (2026-11-26) |
+| D181 | `config.py validate` rechaza las claves de `wholeReadDenyPaths` y `readPointers` absolutas o con `..`, que casaban con ficheros de fuera del repo (`validate` aplica `propertyNames`; resto de E70, D180) | hecho (2026-11-26) |
+| B62 | El aviso de `findingsWords` del `commit-msg` no salta si un commit desde el último cierre de revisión ya lleva `Findings:` (contaría dos veces en `metrics.py quality`) (retro de la `0.9.1`, P4; usuario 2026-11-26) | hecho (2026-11-26) |
+| B63 | El defecto de `checkCacheIgnore` sigue a `metrics.ledger` en vez de copiar su ruta: si se cambia `metrics.ledger`, la caché sigue ignorando el registro (revisión de B58-B61, leve 2; usuario 2026-11-26) | hecho (2026-11-26) |
+| — | Lo de [`pending.md`](records/pending.md) marcado `0.10` | pasa a los parches `0.10.x`: son arreglos de revisiones (usuario, 2026-11-29) |
 
 ## `0.11` — evolutivos de las recogidas
 
@@ -474,6 +487,21 @@ Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente men
 | E90 | Clave `skillsExclude` para no instalar skills sin uso (recogida `2026-11-24`, usuario 2026-11-24) | pendiente |
 | E91 | Aviso de `/clear` por subpaso (`Findings:`), decidido junto con D176 y Q-64 (recogida `2026-11-24`, usuario 2026-11-24) | pendiente |
 | E92 | CI de front en local: estudiar cómo cubrir con `ci-local.py` y `check.sh` lint, tipos, tests, build y pruebas de navegador (Playwright) de un proyecto de front, y qué le falta (pasos `uses:`, Node y Chromium en la máquina); se desarrolla al llegar a la `0.11` (usuario, 2026-11-25) | pendiente |
+| E93 | Registro de las decisiones de los guardianes: cada gancho que avisa o bloquea (`careful`, `scope-guard`, `questions-guard`…) añade una línea a un JSONL que solo crece (hora, gancho, herramienta, decisión, motivo), y `/retro` lo lee; además, cada propuesta de `/retro` y `gw-opt-tokens` trae su prueba y no la aprueba quien la propone (ideas de ARTEX, usuario 2026-11-26) | pendiente |
+| G2 | Salidas JSON con versión en los scripts que use el MMC | pendiente |
+| E34 | `scripts/audit.py`: solapes y duplicados entre `AGENTS.md`, skills y `docs/`, con el dueño del dato y los tokens que ahorra; lo usan `gw-opt-tokens`, E31 y el MMC (H17 P9) | pendiente |
+| E36 | Pruebas de comportamiento de las skills (un par de casos por skill, a mano antes de cada versión) (H17 P13) | pendiente |
+| E37 | Citas de repos: en `docs/design` y `docs/research` quedan solo repos públicos con enlace y los proyectos privados del usuario pasan a «proyecto piloto A/B»; la regla en una línea de `AGENTS.md` y la clave `privateNames` de `.claude/gw.json` comprobada por `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 y Q12; usuario, 2026-11-08) | pendiente |
+| E32 | `permissions.deny` de lectura para secretos y gancho `PreToolUse` sobre `cat`/`grep` de esos archivos, con test; en `docs/es/`, qué sale hacia el proveedor (H17 P6) | pendiente (pasa de la `0.7`) |
+| E96 | `review-scope.py --since-findings`: resuelve solo el `--base` del último commit con `Findings:` (también para `--trivial`) (retro de la `0.10`, P1; usuario 2026-11-29) | pendiente |
+| E97 | `gw-selector`: la fila de la revisión antes de `main` aclara que el peldaño grande es el del revisor y la sesión que solo reparte conserva el del orquestador (retro de la `0.10`, P3; usuario 2026-11-29) | pendiente |
+| E106 | `apply.py --check` avisa de una etiqueta más nueva en `origin` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E107 | `recover.py --state` avisa de commits de `origin/main` que faltan a la rama; `session-start.sh` avisa de una bitácora más reciente en otra rama (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E108 | `ci-status.py --wait` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E109 | `gw-opt-tokens` propone partir la sesión pasado un contexto medio y un número de compactaciones (clave nueva) (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E110 | `doctor.py` compara las órdenes citadas en `AGENTS.md` con `check`; plantillas renderizadas de `check`; `ci-local.py` recorre los Python locales de `ciPython` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E111 | `gw-media-content`: paso «Qué no se escribe» y lista ampliable de frases de metatexto en `check.py` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E112 | `pre-push` de una rama corre Stylelint (`front.py`) cuando el diff toca `front.stylelintFiles` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
 
 ## `1.0` — MMC 1, solo lectura
 
@@ -519,6 +547,7 @@ Se le pone versión al abrir la menor en que quepa, cuando exista lo que necesit
 | B13 | Tendencia publicada y una prueba A/B con el flujo y sin él | Ledger |
 | B12 | Patrón «scouts» en `gw-orchestrate-dealer`, medido antes y después | Ledger |
 | C9 | `modes.freeze <carpeta>` | C7 |
+| E94 | Juez de cuestionario cerrado para `careful`: el modelo responde preguntas fijas (solo lectura, pérdida de datos, credenciales) y el código decide (idea de ARTEX, `intercept/closed_judge.go`; usuario 2026-11-26) | Datos de E93 que muestren fallos de `careful` |
 | G10 | MMC multiproyecto | `1.0` |
 | — | OpenTelemetry como opción de B1 | B1 |
 | — | Recogida de los repos privados (R3) | Acceso de lectura |

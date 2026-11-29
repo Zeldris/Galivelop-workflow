@@ -353,3 +353,260 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: ampliar la excepción de D177 a ids dentro de «Revisión …» o de un paréntesis «(B42, …)» y encender la clave; la alternativa, dejarla apagada aquí, hace que el aviso no proteja al propio flujo
 - Answer: ok, Q-7. ok, Q-8. ok
 - Answered: 2026-11-23
+
+## Q-40
+- Refs: D180
+- Status: answered
+- Asked: 2026-11-26
+- Question: D180: con wholeReadDenyPaths configurado, ¿whole-read.py rechaza lo que no entiende (comando que no sabe partir, limit enorme, claves / o ../) en vez de dejarlo pasar? a) rechazar (falla cerrado solo para rutas denegadas); b) dejar pasar y documentarlo como límite
+- Recommendation: a) sí: con wholeReadDenyPaths configurado, un comando que no se sabe partir y nombra una ruta denegada se rechaza, un limit por encima del tamaño del archivo cuenta como lectura entera, y config.py validate rechaza claves como / o ../
+- Answer: a
+- Answered: 2026-11-26
+
+## Q-41
+- Refs: B43
+- Status: open
+- Asked: 2026-11-26
+- Question: B43: ¿qué sección de la ficha cuenta como aceptación en trace.py? a) Acceptance o la tercera de sections; b) una clave nueva en gw.json
+- Recommendation: a) Acceptance si está en taskRecord.sections; si no, la tercera
+
+## Q-42
+- Refs: B43
+- Status: open
+- Asked: 2026-11-26
+- Question: B43: contract_errors y entry_text de task.py siguen fijando Acceptance; ¿se apunta como leve de la 0.10?
+- Recommendation: apuntarlo como leve 0.10 en pending.md, fuera de B43
+
+## Q-43
+- Refs: E28
+- Status: answered
+- Asked: 2026-11-27
+- Question: E28: ¿se arreglan ya las inyecciones de opciones, los enlaces simbólicos, el token de release.yml, persist-credentials y el .gitignore? a) sí; b) solo los medios
+- Recommendation: a) arreglar A1, B1-B4, C1, C2 y C4 en esta tarea, con tests
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-44
+- Refs: E28
+- Status: answered
+- Asked: 2026-11-27
+- Question: E28 C3: ¿acciones de CI fijadas por SHA (también en la plantilla) o por etiqueta? a) SHA; b) etiqueta, apuntado
+- Recommendation: a) fijar por SHA con comentario de versión
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-45
+- Refs: E28
+- Status: answered
+- Asked: 2026-11-27
+- Question: E28 D: ¿qué modelo de confianza para el repo abierto? a) de confianza, documentado, con los arreglos baratos; b) no confiable: pedir permiso antes de D1/D2 y todo D
+- Recommendation: a) el repo abierto es de confianza (como make o npm); se documenta y se arreglan los baratos: D4 entorno mínimo, D5 usar is-code.sh del flujo, D3 --ignore-scripts; D1, D2, D6 y D7 quedan documentados
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-46
+- Refs: E28
+- Status: answered
+- Asked: 2026-11-27
+- Question: E28 E: ¿hasta dónde se endurecen careful.py y review-before-main.sh? a) los baratos y preguntar ante sustituciones; b) todo E3; c) solo documentar
+- Recommendation: a) arreglar E1, E2 y E4 (gh pr edit --base, gh alias, graphql, gh api/curl a pulls) y que una sustitución $(…) o comilla invertida junto a git/gh/rm pida confirmación; documentar el resto como límite
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-47
+- Refs: E28
+- Status: answered
+- Asked: 2026-11-27
+- Question: E28 F: ¿los leves a pending.md? a) sí, menos F5 y F6; b) arreglarlos ya
+- Recommendation: a) F1-F4 y E5 a pending.md como leves de la 0.10; F5 y F6, no
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-48
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-27
+- Question: E29 A1 (docs/records/anonymization-review-E29.md): N5 se apuntó como privado y sigue con su nombre en 25 archivos de main. a) alias private-project-N; b) ya es público, se acepta
+- Recommendation: a) alias private-project-N en esta rama
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-49
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-27
+- Question: E29 A2: N6 (47 sitios, recogida del 2026-10-25) ¿es privado? a) privado, alias; b) público, se acepta
+- Recommendation: a) si es privado, alias como A1; dime cuál
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-50
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-27
+- Question: E29 A3, B1, B2: N1-N5 en el historial de main y en 6 ramas viejas, 140 commits con enlaces de sesión y 3 con tu nombre completo. a) no reescribir main y borrar las ramas viejas; b) reescribir todo el historial con git filter-repo y forzar main (rompe clones y etiquetas); c) nada
+- Recommendation: a) no reescribir main (rompe clones, etiquetas, releases e instalaciones, y GitHub guarda copias igual); borrar las 6 ramas viejas que aún los llevan en su árbol, tras confirmar que ninguna tiene trabajo vivo
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-51
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-27
+- Question: E29 C1: en la nube no hay gw.local.json y los nombres nunca se miran. a) variable GW_PRIVATE_NAMES en el entorno de la nube + fallo cerrado al subir a main y al recoger sin lista; b) solo fallo cerrado; c) lista con hash pública
+- Recommendation: a) GW_PRIVATE_NAMES como segunda fuente y fallo cerrado en la rama protegida y en harvest
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-52
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-27
+- Question: E29 C2, C3: a) detectar enlaces de sesión, rutas personales e IP privadas (privateCheck.patterns) y revisar etiquetas en pre-push; b) solo enlaces de sesión; c) nada
+- Recommendation: a) los tres patrones por defecto y revisar etiquetas y nombres de ref
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-53
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-27
+- Question: E29 C4: la marca gw-allow-private salta todo en la línea. a) acotarla a contenido y contarla; b) quitarla; c) dejarla
+- Recommendation: a) sin efecto en rutas ni mensajes y recuento en --all
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-54
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-27
+- Question: E29 C5: git@ y noreply@ se admiten con cualquier dominio. a) acotar git@; b) dejarlo
+- Recommendation: a) git@ solo con forma git@host:ruta; noreply@ se queda
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-55
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-27
+- Question: E29 B3: tu correo está en allowEmails (público). a) se queda; b) pasarlo a gw.local.json y usar el noreply de GitHub en adelante
+- Recommendation: a) se queda: ya es público en el autor de todos los commits
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-56
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-27
+- Question: E29 A4: pistas débiles en las recogidas con alias (nombres de retro, stack). a) aceptar y anonimizar los nombres de retro en adelante; b) limpiar también las ya publicadas; c) nada
+- Recommendation: a) aceptar y que harvest.py renombre los archivos de retro a retro-<fecha>-<n>
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-57
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-27
+- Question: E29 C6: caracteres invisibles, binarios, test de merge con conflicto y aviso de privateCheck false. a) a pending.md; b) arreglarlos ya
+- Recommendation: a) a pending.md como leves de la 0.10
+- Answer: a
+- Answered: 2026-11-27
+
+## Q-58
+- Refs: E29
+- Status: answered
+- Asked: 2026-11-28
+- Question: E29 A5: docs/records/pending.md (línea «proyectos nuevos para la próxima recogida») nombra uno de N5/N6 sin alias, como repo público. a) cambiarlo por su alias private-project-N; b) ya es público: aceptarlo y quitarlo de la lista local
+- Recommendation: a) alias: N5 se apuntó como privado y la lista de repos públicos salió de una búsqueda, no de ti
+- Answer: a
+- Answered: 2026-11-28
+
+## Q-59
+- Refs: E30
+- Status: answered
+- Asked: 2026-11-28
+- Question: E30: ¿qué alcance se hace? a) la ola 1 (las que pasan a clave con un uso real: listas, timeouts, nombres) y los leves, a pendingFile; b) todas las que pasan a clave (≈43); c) solo las de gravedad alta (A1, A2, D1, D4, D14, C2)
+- Recommendation: a) Ola 1 (≈25 claves, tabla de docs/records/configurable-review-E30.md) y la ola 2 a pendingFile
+- Answer: a
+- Answered: 2026-11-28
+
+## Q-60
+- Refs: E30
+- Status: answered
+- Asked: 2026-11-28
+- Question: E30: los tiempos límite de git (10 s y 30 s fijos en task.py, questions-guard, context_guard, config-guard, scope-guard, doctor). a) una clave por script, cada una con su defecto actual; b) una sola clave común (gitTimeout) que unifica los defectos
+- Recommendation: a) una clave por script con el defecto actual: no cambia ningún comportamiento
+- Answer: a
+- Answered: 2026-11-28
+
+## Q-61
+- Refs: E30
+- Status: answered
+- Asked: 2026-11-28
+- Question: E30 D14: los detectores de secretos del pre-commit pasan a privateCheck.keyFormats y secretNames. a) solo AÑADEN a los fijos actuales; b) sustituyen a los fijos (el proyecto puede quitarlos)
+- Recommendation: a) solo añaden; un detector quitado debilitaría el gancho de secretos
+- Answer: a
+- Answered: 2026-11-28
+
+## Q-62
+- Refs: E30
+- Status: answered
+- Asked: 2026-11-28
+- Question: E30 C4/C5: las listas de rutas protegidas de config-guard.py y review-before-main.sh (tres copias). a) se quedan fijas por seguridad y se unifican en una constante; b) se hacen configurables
+- Recommendation: a) fijas, y unificar las tres copias en una constante compartida (pendingFile)
+- Answer: a
+- Answered: 2026-11-28
+
+## Q-63
+- Refs: E30
+- Status: answered
+- Asked: 2026-11-28
+- Question: E30 C2: review-before-main.sh no pone tiempo límite a sus llamadas a git. a) añadirlo con la clave reviewGitTimeout (120 s; es un arreglo, no solo una clave); b) solo documentarlo en pendingFile
+- Recommendation: a) sí, defecto 120 s; un fetch colgado bloquea hoy el gancho
+- Answer: a
+- Answered: 2026-11-28
+
+## Q-64
+- Refs: E30
+- Status: answered
+- Asked: 2026-11-28
+- Question: E30 D11/D27/D28: el pre-push, session-start, merge-branch y red-without-fix muestran 5-30 líneas del log fallido. a) todos leen checkTailLines (40; muestran más líneas que ahora); b) cada uno conserva su número con clave propia
+- Recommendation: a) checkTailLines, con un defecto de 40 líneas en todos
+- Answer: a
+- Answered: 2026-11-28
+
+## Q-65
+- Refs: E8
+- Status: answered
+- Asked: 2026-11-28
+- Question: wayfinder usa docs/mapas/ (nombre en español): ¿se renombra a docs/maps/ o va a EXCEPTIONS de names-check.py?
+- Recommendation: Renombrar a docs/maps/: ningún script ni el esquema usan docs/mapas y names-check.py exige nombres en inglés
+- Answer: a
+- Answered: 2026-11-28
+
+## Q-66
+- Refs: E8, E31
+- Status: answered
+- Asked: 2026-11-28
+- Question: AGENTS.md repite casi literal relevos, CI, commits y fases de templates/es/AGENTS.md: ¿se deja o se reduce a punteros?
+- Recommendation: Dejarlo: se carga entero con @AGENTS.md, es el repo fuente y reducirlo a punteros obliga a abrir dos archivos; solo se arregla la clave vendored y el reenvuelto
+- Answer: a
+- Answered: 2026-11-28
+
+## Q-67
+- Refs: E8, E31
+- Status: answered
+- Asked: 2026-11-28
+- Question: config.md pesa unos 150 KB (10 filas de más de 2000 caracteres): ¿se parte por áreas en la 0.10 o pasa a pending.md?
+- Recommendation: A pending.md: partir config.md rompe enlaces y claves citadas, y la 0.10 solo lleva correcciones; ahora solo se acortan las filas de más de 2000 caracteres que sean duplicados (M7)
+- Answer: a
+- Answered: 2026-11-28
+
+## Q-68
+- Refs: E31
+- Status: answered
+- Asked: 2026-11-29
+- Question: 0.10 «Estable»: el roadmap tiene 5 filas sin hacer (G2, E34, E36, E37, E32) y pending.md 82 entradas marcadas 0.10. ¿a) se hacen antes de publicar; b) se publica con lo hecho y el resto pasa a la 0.11; c) se publica con lo hecho y los leves de pending.md se hacen en 0.10.x?
+- Recommendation: b) cerrar la 0.10 con lo hecho (E8, E28-E31 y los barridos) y pasar G2, E34, E36, E37, E32 y los 82 leves abiertos de pending.md a la 0.11 salvo los que sean arreglos
+- Answer: b
+- Answered: 2026-11-29

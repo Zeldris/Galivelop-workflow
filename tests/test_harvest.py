@@ -1,5 +1,6 @@
 """scripts/harvest.py against a temporary project repository."""
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -8,6 +9,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "harvest.py"
+
+
+def setUpModule():
+    # E29: harvest.py fails closed without a local list; these tests are about the report, so they have an empty one
+    # (the Anonymized tests of the fail-closed path remove it).
+    global _saved
+    _saved = os.environ.get("GW_LOCAL_JSON")
+    os.environ["GW_LOCAL_JSON"] = "{}"
+
+
+def tearDownModule():
+    if _saved is None:
+        os.environ.pop("GW_LOCAL_JSON", None)
+    else:
+        os.environ["GW_LOCAL_JSON"] = _saved
 
 
 def run(*args, cwd=None):
@@ -111,7 +127,7 @@ class Harvest(unittest.TestCase):
         r = self.harvest()
         self.assertEqual(len(r["commits"]), 1)
         self.assertEqual(r["skills_changed"], [], "unchanged files since the last harvest are not reported")
-        self.assertEqual(r["retros"], ["docs/retro-2026-01-01-x.md"])
+        self.assertEqual(r["retros"], ["retro-2026-01-01-1"])
         self.assertEqual(r["ideas"][0]["text"], "Check shallow clones.")
 
     def test_retro_file_pattern_of_the_project_names_its_retros(self):
@@ -125,7 +141,44 @@ class Harvest(unittest.TestCase):
         (self.repo / ".claude" / "gw.json").write_text(json.dumps(cfg))
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-qm", "two")
-        self.assertEqual(self.harvest()["retros"], ["docs/look-back-1.md"])
+        day = git(self.repo, "log", "-1", "--format=%cs", "--", "docs/look-back-1.md").strip()
+        self.assertEqual(self.harvest()["retros"], [f"retro-{day}-1"])
+
+    def commit_retros(self, *names):
+        run("python3", str(SCRIPT), "--update-state", "--state", str(self.state), str(self.repo))
+        for n in names:
+            f = self.repo / n
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("# Retro\n")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "retros")
+
+    def test_retros_are_published_as_alias_not_by_file_name(self):
+        self.commit_retros("docs/retro-2026-02-03-secret-topic.md", "docs/retro-2026-02-03-other.md",
+                           "docs/retros/retro-2026-03-04-sub.md", "docs/retro-notes.md")
+        day = git(self.repo, "log", "-1", "--format=%cs", "--", "docs/retro-notes.md").strip()
+        r = self.harvest()
+        self.assertEqual(sorted(r["retros"]), sorted(["retro-2026-02-03-1", "retro-2026-02-03-2", "retro-2026-03-04-1",
+                                                      f"retro-{day}-1"]))
+        self.assertNotIn("secret-topic", json.dumps(r))
+        md = run("python3", str(SCRIPT), "--state", str(self.state), str(self.repo))
+        self.assertIn("`retro-2026-02-03-2`", md)
+        self.assertNotIn("secret-topic", md)
+
+    def test_retro_numbers_follow_the_sorted_real_paths(self):
+        self.commit_retros("docs/retro-2026-02-03-b.md", "docs/retro-2026-02-03-a.md")
+        self.assertEqual(self.harvest()["retros"], ["retro-2026-02-03-1", "retro-2026-02-03-2"])
+
+    def test_no_retros_gives_an_empty_list(self):
+        self.commit_retros("docs/notes.md")
+        self.assertEqual(self.harvest()["retros"], [])
+
+    def test_retro_alias_is_a_config_key_on_by_default(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import config
+        self.assertEqual(config.harvest({})["retroAlias"], 1)
+        self.assertEqual(config.harvest({"harvest": {"retroAlias": 0}})["retroAlias"], 0)
 
     def test_ideas_come_from_any_changed_md_not_only_retros(self):
         run("python3", str(SCRIPT), "--update-state", "--state", str(self.state), str(self.repo))
@@ -224,7 +277,7 @@ class Harvest(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("harvest_mod", SCRIPT)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        self.assertEqual(mod.sizes(), {"ideaChars": 2000, "commitsShown": 30}, "the defaults are today's literals")
+        self.assertEqual(mod.sizes(), {"ideaChars": 2000, "commitsShown": 30, "retroAlias": 1}, "the defaults are today's literals")
         exact = "x" * 2000
         self.assertEqual(mod.clip(exact), exact, "exactly at the limit is not cut")
         cut = mod.clip(exact + "y")
@@ -677,9 +730,14 @@ class Anonymized(unittest.TestCase):
     def local(self, data):
         (self.wf / ".claude" / "gw.local.json").write_text(json.dumps(data))
 
-    def harvest(self, *args):
+    def harvest(self, *args, env=None):
+        """`env` replaces the extra variables: {} = none, so no GW_LOCAL_JSON (the module sets an empty list)."""
+        run_env = dict(os.environ)
+        if env is not None:
+            run_env.pop("GW_LOCAL_JSON", None)
+            run_env.update(env)
         return subprocess.run(["python3", self.script, "--state", str(self.state), *args, str(self.repo)],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, env=run_env)
 
     def test_everything_printed_carries_the_alias(self):
         self.local({"anonymize": {"Secret App": "private-project-1"}})
@@ -749,10 +807,50 @@ class Anonymized(unittest.TestCase):
         self.assertIn("'anonymize' must map non-empty names to aliases private-project-N", r.stderr)
         self.assertEqual(r.stdout, "")
 
-    def test_without_a_local_file_nothing_changes(self):
-        r = self.harvest("--json")
+    def test_without_a_list_it_fails_closed_naming_both_fixes(self):
+        r = self.harvest("--json", env={})
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("no local list", r.stderr)
+        self.assertIn(".claude/gw.local.json", r.stderr)
+        self.assertIn("GW_LOCAL_JSON", r.stderr)
+        self.assertNotRegex(r.stderr, r"(?i)secret")
+        r = self.harvest("--json", env={"GW_LOCAL_JSON": "  "})  # an empty variable is no list
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertIn("no local list", r.stderr)
+
+    def test_the_environment_variable_anonymizes_and_the_file_wins(self):
+        env = {"GW_LOCAL_JSON": json.dumps({"anonymize": {"Secret App": "private-project-1"}})}
+        r = self.harvest("--json", env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout)[0]["repo"], "someone/private-project-1")
+        self.local({"anonymize": {"Secret App": "private-project-7"}})
+        r = self.harvest("--json", env=env)
+        self.assertEqual(json.loads(r.stdout)[0]["repo"], "someone/private-project-7")
+
+    def test_a_malformed_environment_variable_fails_closed(self):
+        r = self.harvest("--json", env={"GW_LOCAL_JSON": "{nope"})
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("$GW_LOCAL_JSON: invalid JSON", r.stderr)
+        self.assertEqual(r.stdout, "")
+
+    def test_require_names_never_prints_without_a_list(self):
+        config = json.loads((ROOT / ".claude" / "gw.json").read_text())
+        config["privateCheck"] = {"requireNames": "never"}
+        git(self.tmp, "init", "-q", str(self.wf))  # config.py reads the config of a git root
+        (self.wf / ".claude" / "gw.json").write_text(json.dumps(config))
+        r = self.harvest("--json", env={})
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout)[0]["repo"], "someone/secret-app")
+
+
+class SkillText(unittest.TestCase):
+    def test_subagents_may_read_a_retro_by_path_but_name_only_its_alias(self):
+        for base in ("skills", ".claude/skills", ".agents/skills"):
+            text = (ROOT / base / "gw-harvest" / "SKILL.md").read_text()
+            self.assertNotIn("nor look it up in the clone", text, base)
+            self.assertIn("may read a retro by its\n  real path", text, base)
+            self.assertIn("names only the alias", text, base)
 
 
 if __name__ == "__main__":
