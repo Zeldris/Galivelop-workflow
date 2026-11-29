@@ -604,7 +604,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-68
 - Refs: E31
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: 0.10 «Estable»: el roadmap tiene 5 filas sin hacer (G2, E34, E36, E37, E32) y pending.md 82 entradas marcadas 0.10. ¿a) se hacen antes de publicar; b) se publica con lo hecho y el resto pasa a la 0.11; c) se publica con lo hecho y los leves de pending.md se hacen en 0.10.x?
 - Recommendation: b) cerrar la 0.10 con lo hecho (E8, E28-E31 y los barridos) y pasar G2, E34, E36, E37, E32 y los 82 leves abiertos de pending.md a la 0.11 salvo los que sean arreglos
+- Answer: b
+- Answered: 2026-11-29

@@ -458,18 +458,13 @@ Solo correcciones y revisiones, sin funciones nuevas: lo evolutivo de las recogi
 | E29 | Revisión de anonimización: datos privados en el historial y en los documentos, y si `private-check` y sus `EXCEPTIONS` siguen bastando (usuario, 2026-11-05) | hecho (2026-11-28) |
 | E30 | Revisión de valores configurables: umbrales, rutas y comportamientos fijos en el código pasan a `.claude/gw.json` y `docs/es/config.md` (regla «Todo configurable», G4; usuario, 2026-11-05) | hecho (2026-11-28; 656bd489) |
 | E31 | Refactorización y mantenimiento de los `.md`: duplicados, un dato en un solo sitio, tamaños y texto obsoleto, con `writing-for-agents` (usuario, 2026-11-05) | hecho (2026-11-28; los 12 mecánicos de E8, `docs/mapas` → `docs/maps` en `wayfinder`; los leves y partir `config.md`, a `pending.md`) |
-| G2 | Salidas JSON con versión en los scripts que use el MMC | pendiente |
-| E34 | `scripts/audit.py`: solapes y duplicados entre `AGENTS.md`, skills y `docs/`, con el dueño del dato y los tokens que ahorra; lo usan `gw-opt-tokens`, E31 y el MMC (H17 P9) | pendiente |
-| E36 | Pruebas de comportamiento de las skills (un par de casos por skill, a mano antes de cada versión) (H17 P13) | pendiente |
-| E37 | Citas de repos: en `docs/design` y `docs/research` quedan solo repos públicos con enlace y los proyectos privados del usuario pasan a «proyecto piloto A/B»; la regla en una línea de `AGENTS.md` y la clave `privateNames` de `.claude/gw.json` comprobada por `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 y Q12; usuario, 2026-11-08) | pendiente |
-| E32 | `permissions.deny` de lectura para secretos y gancho `PreToolUse` sobre `cat`/`grep` de esos archivos, con test; en `docs/es/`, qué sale hacia el proveedor (H17 P6) | pendiente (pasa de la `0.7`) |
 | B38 | Barrido de los leves de `scripts/handoff.py` en `pending.md` (D104): la cuenta del puntero de pendientes duplicada y sin vigilar en un commit que solo toca `pending.md`; `archive` exige «## Pendiente» y `check`/`recover` no, y el mensaje sin archivo nombra la bitácora; el `pre-push` lee `pendingFile` de la copia de trabajo; la cuenta solo mira «Pendiente (de la bitácora)»; `move-pending` descarta líneas que parecen punteros (retro de la `0.7.0`, R2; usuario, 2026-11-15) | hecho |
 | B43 | Barrido de los leves de `scripts/trace.py` en `pending.md`: plegar filas cuyo texto traducido difiere (revisión D14 n.º 2); ordenar las entradas del día por hora (C11-trace n.º 3); leer `taskRecord.sections` en vez de fijar `Acceptance` (n.º 4); no contar `- [x]` dentro de bloques de código (n.º 5); `normpath` en `taskRecord.path` (n.º 6); `parse_entry` compartido con `task.py` (n.º 7) (retro de la `0.8.0`, P5; usuario, 2026-11-18) | hecho (2026-11-26) |
 | D180 | Barrido de los leves de `scripts/whole-read.py` en `pending.md`: falla abierto con `wholeReadDenyPaths` ante un comando que no sabe partir o un `limit` enorme (E70); la excepción de los ganchos que solo aconsejan, en `AGENTS.md` (E74) (retro de la `0.9.1`, P5; usuario 2026-11-26) | hecho (2026-11-26) |
 | D181 | `config.py validate` rechaza las claves de `wholeReadDenyPaths` y `readPointers` absolutas o con `..`, que casaban con ficheros de fuera del repo (`validate` aplica `propertyNames`; resto de E70, D180) | hecho (2026-11-26) |
 | B62 | El aviso de `findingsWords` del `commit-msg` no salta si un commit desde el último cierre de revisión ya lleva `Findings:` (contaría dos veces en `metrics.py quality`) (retro de la `0.9.1`, P4; usuario 2026-11-26) | hecho (2026-11-26) |
 | B63 | El defecto de `checkCacheIgnore` sigue a `metrics.ledger` en vez de copiar su ruta: si se cambia `metrics.ledger`, la caché sigue ignorando el registro (revisión de B58-B61, leve 2; usuario 2026-11-26) | hecho (2026-11-26) |
-| — | Lo de [`pending.md`](records/pending.md) marcado `0.10` | pendiente |
+| — | Lo de [`pending.md`](records/pending.md) marcado `0.10` | pasa a los parches `0.10.x`: son arreglos de revisiones (usuario, 2026-11-29) |
 
 ## `0.11` — evolutivos de las recogidas
 
@@ -484,6 +479,11 @@ Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente men
 | E91 | Aviso de `/clear` por subpaso (`Findings:`), decidido junto con D176 y Q-64 (recogida `2026-11-24`, usuario 2026-11-24) | pendiente |
 | E92 | CI de front en local: estudiar cómo cubrir con `ci-local.py` y `check.sh` lint, tipos, tests, build y pruebas de navegador (Playwright) de un proyecto de front, y qué le falta (pasos `uses:`, Node y Chromium en la máquina); se desarrolla al llegar a la `0.11` (usuario, 2026-11-25) | pendiente |
 | E93 | Registro de las decisiones de los guardianes: cada gancho que avisa o bloquea (`careful`, `scope-guard`, `questions-guard`…) añade una línea a un JSONL que solo crece (hora, gancho, herramienta, decisión, motivo), y `/retro` lo lee; además, cada propuesta de `/retro` y `gw-opt-tokens` trae su prueba y no la aprueba quien la propone (ideas de ARTEX, usuario 2026-11-26) | pendiente |
+| G2 | Salidas JSON con versión en los scripts que use el MMC | pendiente |
+| E34 | `scripts/audit.py`: solapes y duplicados entre `AGENTS.md`, skills y `docs/`, con el dueño del dato y los tokens que ahorra; lo usan `gw-opt-tokens`, E31 y el MMC (H17 P9) | pendiente |
+| E36 | Pruebas de comportamiento de las skills (un par de casos por skill, a mano antes de cada versión) (H17 P13) | pendiente |
+| E37 | Citas de repos: en `docs/design` y `docs/research` quedan solo repos públicos con enlace y los proyectos privados del usuario pasan a «proyecto piloto A/B»; la regla en una línea de `AGENTS.md` y la clave `privateNames` de `.claude/gw.json` comprobada por `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 y Q12; usuario, 2026-11-08) | pendiente |
+| E32 | `permissions.deny` de lectura para secretos y gancho `PreToolUse` sobre `cat`/`grep` de esos archivos, con test; en `docs/es/`, qué sale hacia el proveedor (H17 P6) | pendiente (pasa de la `0.7`) |
 
 ## `1.0` — MMC 1, solo lectura
 
