@@ -11,8 +11,8 @@
 | Rama | **`ccr-96d7a385-yx2p8o`** (sesión 2026-11-26), sacada de `ccr-d1e2d496-0vzck8` (`7cb0d10`); `main` = `664c0dd` = **`0.9.1`** |
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
-| Último punto estable | **`0.9.1` en `main`** (`664c0dd`, 2026-11-26; las tres fases hechas: revisión de B58-B61 con 3 leves arreglados, retro, `reviewed.sh`; CI de `664c0dd` en verde). Release de GitHub `v0.9.1` publicada (2026-11-26, sesión local; etiqueta sobre `664c0dd`) |
-| Siguiente paso | Q-68 (b, 2026-11-29): la `0.10` se publica con lo hecho; lo demás va a la `0.11` y los leves `0.10` a `0.10.x`. Hechos (2026-11-29): repaso de docs, fase 1 (`Findings: 0`), retro aprobada (E95-E97) y recogida de nueve proyectos públicos (propuestas aprobadas, E98-E112: E98-E105 en `0.10.1`, E106-E112 en `0.11`; los privados, para una sesión local). Versión `0.10.0` subida a la rama (`7d2d44ef`; check completo y CI en verde). Siguiente: `reviewed.sh` y subida a `main` con confirmación del usuario. Presupuesto de compactaciones: 2 (3 gastadas) |
+| Último punto estable | **`0.10.0` en `main`** (`3baa570d`, 2026-11-29; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.0` sobre ese commit). Release de GitHub `v0.10.0` publicada (2026-11-29 10:44 UTC, por `release.yml`) |
+| Siguiente paso | `0.10.0` publicada (`main` y release hechos). Queda: escribir `docs/records/release-v0.10.0.md` (como `release-v0.9.1.md`) con el título y el cuerpo de la release; después, la `0.10.1` (E98-E105) y la `0.11` (E106-E112; Q-68). Presupuesto de compactaciones: 2 (3 gastadas) |
 
 ### Fases
 
