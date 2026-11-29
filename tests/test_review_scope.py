@@ -149,12 +149,28 @@ class ReviewScope(ScopeBase):
         self.assertIn("--workflow <DIR>", out)
         self.assertNotIn("src/a.py", out)
 
-    def test_the_trivial_path_fails_closed_too(self):  # D132
+    def test_the_trivial_path_decides_without_a_workflow_copy(self):  # E98 (was fail closed, D132)
         self.p.write("src/a.py", "a\n")
         self.commit()
         code, out = self.bare("--trivial")
-        self.assertEqual(code, 2, out)
+        self.assertEqual(code, 0, out)
+        self.assertIn("warning: no workflow copy, so vendored files are not left out", out)
         self.assertIn("git clone --branch v", out)
+        self.assertIn("trivial: 1 changed code line(s)", out)
+
+    def test_the_trivial_path_without_a_copy_never_says_trivial_for_a_big_diff(self):  # E98
+        self.p.write("src/a.py", "".join(f"x{i} = {i}\n" for i in range(500)))
+        self.commit()
+        code, out = self.bare("--trivial")
+        self.assertEqual(code, 1, out)
+        self.assertIn("not trivial: 1 code file(s), 500 changed line(s)", out)
+
+    def test_a_wrong_workflow_given_by_hand_stays_an_error_with_trivial(self):  # E98
+        self.p.write("src/a.py", "a\n")
+        self.commit()
+        code, out = self.bare("--trivial", "--workflow", str(self.p.work / "src"))
+        self.assertEqual(code, 2, out)
+        self.assertIn("is not the", out)
 
     def test_all_needs_no_workflow(self):  # D132
         self.p.write("src/a.py", "a\n")

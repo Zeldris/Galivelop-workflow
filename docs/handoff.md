@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.0` en `main`** (`3baa570d`, 2026-11-29; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.0` sobre ese commit). Release de GitHub `v0.10.0` publicada (2026-11-29 10:44 UTC, por `release.yml`) |
-| Siguiente paso | `0.10.0` publicada (`main` y release hechos). Registro `docs/records/release-v0.10.0.md` escrito. Siguiente: la `0.10.1` (E98-E105) y la `0.11` (E106-E112; Q-68). Presupuesto de compactaciones: 2 (3 gastadas) |
+| Siguiente paso | `0.10.0` publicada. Empieza la `0.10.1` (E98-E105). E98 hecho en la rama (tests de `review-scope` en verde; falta `check` completo y marcarlo en el roadmap). Falta la recogida de la `0.10.1`: la lanza el usuario con `/gw-harvest` (la skill no se invoca desde el agente). Después, E99-E105 en orden. Presupuesto de compactaciones: 2 (3 gastadas) |
 
 ### Fases
 
