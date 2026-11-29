@@ -1,4 +1,4 @@
-<!-- galivelop-workflow v0.9.1 -->
+<!-- galivelop-workflow v0.10.0 -->
 # {{project}} — instructions for agents
 
 This project is worked on in hand-offs: a session can end at any moment (tokens, container, account switch) and the

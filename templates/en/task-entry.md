@@ -1,4 +1,4 @@
-<!-- galivelop-workflow v0.9.1 -->
+<!-- galivelop-workflow v0.10.0 -->
 # <date> · <skill or session> · <pending> · <id>
 
 ## Why

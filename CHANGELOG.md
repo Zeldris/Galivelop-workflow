@@ -13,7 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versions: [S
 entry has `### ES` and `### EN`. The version lives only in `.claude-plugin/plugin.json`; CI checks it has an entry
 here.
 
-## [0.10.0] - Unreleased
+## [0.10.0] - 2026-11-29
 
 Versión «Estable»: solo correcciones y revisiones (filas de la `0.10` en `docs/roadmap.md`). / "Stable" release: fixes
 and reviews only (`0.10` rows in `docs/roadmap.en.md`).
@@ -41,6 +41,12 @@ and reviews only (`0.10` rows in `docs/roadmap.en.md`).
 - Barridos de leves: `trace.py` (B43), `whole-read.py` falla cerrado con `wholeReadDenyPaths` (D180) y `config.py
   validate` rechaza claves de ruta absolutas o con `..` (D181); el aviso de `findingsWords` calla si ya hay un
   `Findings:` desde el último cierre (B62); el defecto de `checkCacheIgnore` sigue a `metrics.ledger` (B63).
+- **Seguridad (E28):** `protectedBranch` tiene que ser un nombre de rama de git (`git check-ref-format --branch`) y
+  `merge-main.py`, `reviewed.sh` y `review-before-main.sh` hacen el fetch con `--` y refspec explícito, para que git
+  no lo lea como una opción (`--upload-pack=…`). `metrics.ledger` tiene que ser una ruta dentro del repo y el gancho
+  `Stop` no escribe en un registro enlazado ni fuera del repo. **Al actualizar:** un `metrics.ledger` absoluto o con
+  `..` ya no pasa `config.py validate` y los ganchos se paran con ese mensaje; mueve el archivo dentro del repo y pon
+  su ruta en `.claude/gw.json`.
 
 ### EN
 
@@ -64,6 +70,12 @@ and reviews only (`0.10` rows in `docs/roadmap.en.md`).
 - Minor sweeps: `trace.py` (B43), `whole-read.py` fails closed with `wholeReadDenyPaths` (D180) and `config.py
   validate` rejects absolute or `..` path keys (D181); the `findingsWords` warning stays quiet if a `Findings:`
   already exists since the last close (B62); the `checkCacheIgnore` default follows `metrics.ledger` (B63).
+- **Security (E28):** `protectedBranch` must be a git branch name (`git check-ref-format --branch`), and
+  `merge-main.py`, `reviewed.sh` and `review-before-main.sh` fetch with `--` and an explicit refspec, so git never
+  reads it as an option (`--upload-pack=…`). `metrics.ledger` must be a path inside the repo, and the `Stop` hook does
+  not write to a linked ledger or one outside the repo. **When updating:** an absolute `metrics.ledger` or one with
+  `..` no longer passes `config.py validate` and the hooks stop with that message; move the file into the repo and
+  set its path in `.claude/gw.json`.
 
 ## [0.9.1] - 2026-11-26
 
