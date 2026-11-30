@@ -101,6 +101,13 @@ In this order, because each step uses the previous one.
 | E103 | `session-start.sh`/`models.py` warnings: `Session:` searched backwards, and attribution footers ignored with `agentSignatures: false` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 | E104 | Sweep of the small harvest improvements (P8: trailer block in `commit-message.py`, `roadmap.py done`, "Done", `taskId` in `gw-init`, `</dev/null` in `check.yml`, decision-log template, Flatpak in `doctor.py`, `gw-selector`, `retro`, `measure.py`, dealer) (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 | E105 | `gw-harvest`, `gw-init` and `agent-map.md`: the subagent clones the other repo in the scratchpad, not `add_repo` in the main session (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E113 | `gw-update`: a `.gw-new` that only reflows paragraphs, update branch with the ledger set aside, tag and cloud clone path, `task.py current --clear` and `handoff.py add-row` (harvest of `0.10.1`, P2; user 2026-11-30; `0.10.1`) | pending |
+| E114 | Warning for the missing local list (`requireNames`) in `doctor.py` and at start, `private-check.py --init-local` and the `harvest.py` message about `GW_LOCAL_JSON` (harvest of `0.10.1`, P3; user 2026-11-30; `0.10.1`) | pending |
+| E115 | `roadmap.py list` of what is open across all versions, and `questions.py answer` with a non-open number says which are (harvest of `0.10.1`, P4; user 2026-11-30; `0.10.1`) | pending |
+| E116 | Review quality: `reviewed.sh` rejects a sweep without its minor findings, `/code-review medium` recipe and cost of the nested `gw-reviewer` subagent, reminder of the project file (harvest of `0.10.1`, P5; user 2026-11-30; `0.10.1`) | pending |
+| E117 | `push.sh` shows the CI of the last push (harvest of `0.10.1`, P6; user 2026-11-30; `0.10.1`) | pending |
+| E118 | Rendered `AGENTS.md` at 154 lines: trim the template or raise the `instructionLines` warning (harvest of `0.10.1`, P7; user 2026-11-30; `0.10.1`) | pending |
+| E119 | Minor sweep: legacy names that are project tools and `gw-opt-tokens` (notes to `AGENTS.md`, disconnect connectors in the client) (harvest of `0.10.1`, P8; user 2026-11-30; `0.10.1`) | pending |
 
 ## `0.5.1` — patch
 
@@ -496,7 +503,7 @@ New features that do not fit `0.10` (fixes only): the next minor not in progress
 | E97 | `gw-selector`: the pre-`main` review row says the large rung is the reviewer's and a session that only deals work out keeps the orchestrator's (retro of `0.10`, P3; user 2026-11-29) | pending |
 | E106 | `apply.py --check` warns of a newer tag on `origin` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
 | E107 | `recover.py --state` warns of `origin/main` commits missing from the branch; `session-start.sh` warns of a newer log on another branch (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
-| E108 | `ci-status.py --wait` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E108 | `ci-status.py --wait` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 | E109 | `gw-opt-tokens` proposes splitting the session past an average context and a number of compactions (new key) (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
 | E110 | `doctor.py` compares the commands quoted in `AGENTS.md` with `check`; templates rendered from `check`; `ci-local.py` runs the local Pythons of `ciPython` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
 | E111 | `gw-media-content`: "What is not written" step and an extensible list of meta-text phrases in `check.py` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |

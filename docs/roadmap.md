@@ -102,6 +102,13 @@ En este orden, porque cada paso usa el anterior.
 | E103 | Avisos de `session-start.sh`/`models.py`: `Session:` buscada hacia atrás, y pies de atribución ignorados con `agentSignatures: false` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
 | E104 | Barrido de mejoras pequeñas de la recogida (P8: bloque de trailers en `commit-message.py`, `roadmap.py done`, «Hecho», `taskId` en `gw-init`, `</dev/null` en `check.yml`, plantilla del log de decisiones, Flatpak en `doctor.py`, `gw-selector`, `retro`, `measure.py`, dealer) (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
 | E105 | `gw-harvest`, `gw-init` y `agent-map.md`: el subagente clona el otro repo en el scratchpad, no `add_repo` en la sesión principal (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E113 | `gw-update`: `.gw-new` que solo cambia el reparto de párrafos, rama de la actualización con el ledger apartado, etiqueta y ruta del clon de la nube, `task.py current --clear` y `handoff.py add-row` (recogida de la `0.10.1`, P2; usuario 2026-11-30; `0.10.1`) | pendiente |
+| E114 | Aviso de la lista local que falta (`requireNames`) en `doctor.py` y al inicio, `private-check.py --init-local` y mensaje de `harvest.py` sobre `GW_LOCAL_JSON` (recogida de la `0.10.1`, P3; usuario 2026-11-30; `0.10.1`) | pendiente |
+| E115 | `roadmap.py list` de lo abierto de todas las versiones y `questions.py answer` con un número no abierto dice cuáles lo están (recogida de la `0.10.1`, P4; usuario 2026-11-30; `0.10.1`) | pendiente |
+| E116 | Calidad de la revisión: `reviewed.sh` rechaza un barrido sin sus leves, receta de `/code-review medium` y coste del subagente anidado de `gw-reviewer`, recordatorio del archivo de proyecto (recogida de la `0.10.1`, P5; usuario 2026-11-30; `0.10.1`) | pendiente |
+| E117 | `push.sh` muestra el CI de la última subida (recogida de la `0.10.1`, P6; usuario 2026-11-30; `0.10.1`) | pendiente |
+| E118 | `AGENTS.md` renderizada de 154 líneas: recortar la plantilla o subir el aviso `instructionLines` (recogida de la `0.10.1`, P7; usuario 2026-11-30; `0.10.1`) | pendiente |
+| E119 | Barrido de menores: nombres heredados que son herramientas del proyecto y `gw-opt-tokens` (notas a `AGENTS.md`, desconectar conectores en el cliente) (recogida de la `0.10.1`, P8; usuario 2026-11-30; `0.10.1`) | pendiente |
 
 ## `0.5.1` — parche
 
@@ -497,7 +504,7 @@ Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente men
 | E97 | `gw-selector`: la fila de la revisión antes de `main` aclara que el peldaño grande es el del revisor y la sesión que solo reparte conserva el del orquestador (retro de la `0.10`, P3; usuario 2026-11-29) | pendiente |
 | E106 | `apply.py --check` avisa de una etiqueta más nueva en `origin` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
 | E107 | `recover.py --state` avisa de commits de `origin/main` que faltan a la rama; `session-start.sh` avisa de una bitácora más reciente en otra rama (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
-| E108 | `ci-status.py --wait` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E108 | `ci-status.py --wait` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
 | E109 | `gw-opt-tokens` propone partir la sesión pasado un contexto medio y un número de compactaciones (clave nueva) (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
 | E110 | `doctor.py` compara las órdenes citadas en `AGENTS.md` con `check`; plantillas renderizadas de `check`; `ci-local.py` recorre los Python locales de `ciPython` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
 | E111 | `gw-media-content`: paso «Qué no se escribe» y lista ampliable de frases de metatexto en `check.py` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
