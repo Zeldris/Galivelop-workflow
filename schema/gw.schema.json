@@ -1212,13 +1212,20 @@
           "type": "boolean",
           "default": true,
           "description": "D142: session-start.sh compares the session model the last gw-selector line of the transcript recommends (`Session: <model> <effort>`) with the model the session runs on (the hook's `model`, else the last assistant message) and warns when their families differ, so a resumed session does not carry on with the wrong model. false turns the warning off."
+        },
+        "sessionSearchBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 33554432,
+          "description": "E103: how far back in the transcript (bytes) models.py session-check looks for the last gw-selector `Session:` line when it is not in the last subagent.subagentTranscriptBytes: the window doubles up to this size. Past it the check says it did not run."
         }
       },
       "default": {
         "disabled": [],
         "agentFields": ["model", "effort"],
         "checkLevers": true,
-        "sessionCheck": true
+        "sessionCheck": true,
+        "sessionSearchBytes": 33554432
       },
       "description": "Which models the workflow may use (B7) and how each agent gets its model and effort (B11)."
     },

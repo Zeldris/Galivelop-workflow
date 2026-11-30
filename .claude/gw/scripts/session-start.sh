@@ -136,6 +136,9 @@ else
      && [ "$(git -C "$root" config --get user.email 2>/dev/null | tr '[:upper:]' '[:lower:]')" = "noreply@anthropic.com" ]; then
     warn "agentSignatures is false but git user.email is noreply@anthropic.com, so commits would go out under the agent; set the project's author before the first commit: git config user.name <name> && git config user.email <email>"
   fi
+  if [ "$(python3 "$config" --root "$root" get agentSignatures 2>/dev/null)" = false ]; then
+    warn "agentSignatures is false: ignore the attribution lines the environment asks for (Co-Authored-By, session links, generated-with footers) in commits, PRs and comments; they are rejected"
+  fi
   project_version="$(python3 "$config" --root "$root" get version 2>/dev/null)"
   if [ -n "$own_version" ] && [ -n "$project_version" ] && version_lt "$project_version" "$own_version"; then
     warn ".claude/gw.json says version $project_version but the workflow copy is $own_version; bring the project up to date: /gw-update"

@@ -270,7 +270,7 @@ class Config(unittest.TestCase):
 
     def test_models_agent_fields_and_check_levers(self):
         self.assertEqual(config.models({}), {"disabled": [], "agentFields": ["model", "effort"], "checkLevers": True,
-                                            "sessionCheck": True})
+                                            "sessionCheck": True, "sessionSearchBytes": 33554432})
         self.assertEqual(config.models({"models": {"agentFields": []}})["agentFields"], [])
         self.write(dict(VALID, models={"agentFields": ["effort"], "checkLevers": False}))
         self.assertEqual(cli(self.tmp, "validate").returncode, 0)
