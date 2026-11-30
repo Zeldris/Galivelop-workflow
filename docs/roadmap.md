@@ -109,6 +109,7 @@ En este orden, porque cada paso usa el anterior.
 | E117 | `push.sh` muestra el CI de la última subida (recogida de la `0.10.1`, P6; usuario 2026-11-30; `0.10.1`) | pendiente |
 | E118 | `AGENTS.md` renderizada de 154 líneas: recortar la plantilla o subir el aviso `instructionLines` (recogida de la `0.10.1`, P7; usuario 2026-11-30; `0.10.1`) | pendiente |
 | E119 | Barrido de menores: nombres heredados que son herramientas del proyecto y `gw-opt-tokens` (notas a `AGENTS.md`, desconectar conectores en el cliente) (recogida de la `0.10.1`, P8; usuario 2026-11-30; `0.10.1`) | pendiente |
+| E120 | CI de este repo: macOS solo en PR y etiquetas, `ci-local.py` tolera un `include` por expresión (usuario 2026-11-30; `0.10.1`) | hecho (2026-11-30) |
 
 ## `0.5.1` — parche
 

@@ -13,7 +13,10 @@ jobs:
   check:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # Only this repo (usuario, 2026-11-30): a branch push runs Linux alone (macOS runners queue for 15 minutes and are
+        # cancelled); macOS runs on every PR and on a tag (release.yml calls this file), where the merge is decided.
+        os: [ubuntu-latest]
+        include: ${{ fromJSON(github.event_name == 'push' && github.ref_type == 'branch' && '[]' || '[{"os":"macos-latest"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

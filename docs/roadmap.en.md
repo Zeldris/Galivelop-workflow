@@ -108,6 +108,7 @@ In this order, because each step uses the previous one.
 | E117 | `push.sh` shows the CI of the last push (harvest of `0.10.1`, P6; user 2026-11-30; `0.10.1`) | pending |
 | E118 | Rendered `AGENTS.md` at 154 lines: trim the template or raise the `instructionLines` warning (harvest of `0.10.1`, P7; user 2026-11-30; `0.10.1`) | pending |
 | E119 | Minor sweep: legacy names that are project tools and `gw-opt-tokens` (notes to `AGENTS.md`, disconnect connectors in the client) (harvest of `0.10.1`, P8; user 2026-11-30; `0.10.1`) | pending |
+| E120 | This repo's CI: macOS only on PRs and tags, `ci-local.py` tolerates an expression `include` (user 2026-11-30; `0.10.1`) | done (2026-11-30) |
 
 ## `0.5.1` — patch
 

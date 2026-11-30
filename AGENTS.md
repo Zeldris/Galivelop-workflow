@@ -43,8 +43,8 @@ Cada regla de abajo que tiene un check lo nombra entre paréntesis; las demás s
 
 ## Comprobar
 
-- **Check del repo:** `bash tests/check.sh` (qué comprueba, en sus `== …`); lo corre el CI en Linux y macOS en
-  cada push que no sea a `main` y en cada PR. El `pre-push` de una rama solo corre los tests del cambio (`branchCheck`,
+- **Check del repo:** `bash tests/check.sh` (qué comprueba, en sus `== …`); lo corre el CI en cada push que no sea a `main` (solo
+  Linux) y en cada PR y etiqueta (Linux y macOS; solo este repo, usuario 2026-11-30). El `pre-push` de una rama solo corre los tests del cambio (`branchCheck`,
   D49): **antes de subir a `main` o de cerrar un bloque, `bash scripts/check.sh`**, que apunta el verde (`config.md`).
 - **Un solo archivo de tests:** `python3 -B -m unittest discover -s tests -p 'test_X.py'` (`tests/` no es un
   paquete).
