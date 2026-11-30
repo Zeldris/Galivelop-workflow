@@ -17,12 +17,12 @@ which do not load plugins declared in the repo.
    it is `<workflow>`. **It is read by a subagent** (`gw-orchestrate-dealer`), which returns the step-1 table and the
    conflicts with the project, with paths; the main session only decides. **Clone the latest published tag, not the
    default branch** (which may not be `main` and may be an old version): `git ls-remote --tags --refs --sort=-v:refname <url>` to see it (the first line is the latest) and
-   `git clone --branch vX.Y.Z <url>`. Whatever the origin (a new clone, an existing sibling clone or a repo added with
-   `add_repo`), compare `git -C <workflow> describe --tags` with the latest tag and, if it is behind,
+   `git clone --branch vX.Y.Z <url>`. In the cloud, a subagent clones it in the scratchpad: never `add_repo` in the main
+   session (it moves the session out of the project's folder and drops its `.claude/settings.json`). Whatever the origin
+   (a new clone or an existing sibling clone), compare `git -C <workflow> describe --tags` with the latest tag and, if it is behind,
    `git -C <workflow> fetch --tags` and `git -C <workflow> checkout vX.Y.Z`. In the cloud, keep the workflow repo from
-   becoming a working folder of the session (it would load its `CLAUDE.md` and skills): if it is public, a plain
-   `git clone`; if it is added with `add_repo`, do not register it as a root, and check the path it returns with `ls`
-   (it may come lowercased and not exist).
+   becoming a working folder of the session (it would load its `CLAUDE.md` and skills): a plain
+   `git clone` in the scratchpad, never registered as a root.
 3. **The session is opened with the project as its working folder.** In the cloud, open each session with **a single repo**: with two, the start hook does not run and nothing warns about it. Opened elsewhere, it does not load
    `.claude/settings.json` (nor the hooks). If it is not, ask the person to reopen it from the project.
 4. `git status` is clean in the project, or the person knows what is unpushed. Generated files (`__pycache__/`,

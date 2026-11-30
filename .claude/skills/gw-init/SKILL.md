@@ -32,8 +32,9 @@ Reply to the user in the language they use; the project's docs language (`langua
 
 When cloning it, take the latest published tag, not the default branch (which may not be `main` and may be an old
 version): `git ls-remote --tags --refs --sort=-v:refname <url>` shows the tags (the first line is the latest), then
-`git clone --branch vX.Y.Z <url>`. Whatever the origin (a new clone, a sibling clone that already exists or a repo
-added with `add_repo`), compare `git -C <workflow> describe --tags` with the latest tag and, if it is behind, run
+`git clone --branch vX.Y.Z <url>`. In the cloud, a subagent clones it in the scratchpad: never `add_repo` in the main
+session (it moves the session out of the project's folder and drops its `.claude/settings.json`). Whatever the origin
+(a new clone or a sibling clone that already exists), compare `git -C <workflow> describe --tags` with the latest tag and, if it is behind, run
 `git -C <workflow> fetch --tags` and `git -C <workflow> checkout vX.Y.Z`.
 
 Done when `python3 <workflow>/scripts/apply.py --help` runs.

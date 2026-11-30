@@ -21,10 +21,11 @@ them, plus anything a project changed in its copy of the workflow. **It proposes
 1. **Pick the projects.** The projects the user names (or those added to the session), cloned locally. Projects are read-only: never commit, push, edit files or rewrite history in them (updating a dedicated,
    clean clone with fetch + fast-forward is allowed: it is how you see their latest state), and do not register them
    as session roots (their same-name skills would shadow this repo's).
-   **Clone them read-only into a scratch folder** outside the session's working directory. A private project may be
-   added with `add_repo` (read access) so the clone works, but never registered (`register_repo_root`): a registered
-   project loads its `CLAUDE.md`, `AGENTS.md` and skill list into every call of the session (~17 % of a harvest
-   session's input in one measure).
+   **Clone them read-only into a scratch folder** outside the session's working directory, and have a **subagent**
+   do the cloning in the session's scratchpad: never `add_repo` in the main session (it moves the session out of the
+   repo's folder and drops its `.claude/settings.json`), and never `register_repo_root` (a registered project loads its
+   `CLAUDE.md`, `AGENTS.md` and skill list into every call of the session, ~17 % of a harvest session's input in one
+   measure).
    **Bring each clone up to date first** (`git -C <project> fetch && git -C <project> merge --ff-only @{upstream}`):
    `harvest.py` harvests the clone's `HEAD` and warns when it is behind or diverged from its upstream, or has none.
    `<proposalsDir>` is the config's `proposalsDir`: `python3 scripts/config.py get proposalsDir` (default `docs/proposals`).

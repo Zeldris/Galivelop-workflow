@@ -163,9 +163,8 @@ If other repos are added to the session and registered as roots (in the cloud, `
 project's. Fix: repos that are only read are **not registered**; cloning them and reading them with a subagent is
 enough. If they already are, invoke the project's skill and check the path it shows when it loads (`Base directory`).
 
-Applying the workflow in the cloud, the same goes for the workflow repo: clone it with `git clone` if it is public,
-or, if it is added with `add_repo`, do not register it as a root and check with `ls` the path it returns (it may
-come lowercased and not exist).
+Applying the workflow in the cloud, the same goes for the workflow repo: have a subagent clone it with `git clone` in the scratchpad;
+never `add_repo` in the main session, and never register it as a root.
 
 ## Claude Code auto mode
 

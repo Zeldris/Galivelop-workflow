@@ -17,12 +17,12 @@ sesiones en la nube, que no cargan plugins declarados en el repo.
    llama `<flujo>`. **Se lee con un subagente** (`gw-orchestrate-dealer`), que devuelve la tabla del paso 1 y los
    conflictos con el proyecto, con rutas; la sesión principal solo decide. **Se clona la última etiqueta publicada, no
    la rama por defecto** (que puede no ser `main` y ser una versión vieja): `git ls-remote --tags --refs --sort=-v:refname <url>` para verla (la primera línea es la última) y
-   `git clone --branch vX.Y.Z <url>`. Sea cual sea el origen (clon nuevo, clon hermano ya existente o repo añadido con
-   `add_repo`), comprueba `git -C <flujo> describe --tags` contra la última etiqueta y, si va por detrás,
+   `git clone --branch vX.Y.Z <url>`. En la nube lo clona un subagente en el scratchpad: nunca `add_repo` en la sesión
+   principal (la saca de la carpeta del proyecto y le quita `.claude/settings.json`). Sea cual sea el origen (clon
+   nuevo o clon hermano ya existente), comprueba `git -C <flujo> describe --tags` contra la última etiqueta y, si va por detrás,
    `git -C <flujo> fetch --tags` y `git -C <flujo> checkout vX.Y.Z`. En la nube, que el repo del flujo no pase a
-   ser carpeta de trabajo de la sesión (cargaría su `CLAUDE.md` y sus skills): si es público, `git clone` directo; si
-   se añade con `add_repo`, no se registra como raíz, y la ruta que devuelve se comprueba con `ls` (puede venir en
-   minúsculas y no existir).
+   ser carpeta de trabajo de la sesión (cargaría su `CLAUDE.md` y sus skills): `git clone` directo en el
+   scratchpad, sin registrarlo como raíz.
 3. **La sesión está abierta con el proyecto como carpeta de trabajo.** En la nube, abre cada sesión con **un solo repo**: con dos, el gancho de inicio no corre y nada lo avisa. Abierta en otra carpeta no carga
    `.claude/settings.json` (ni los ganchos). Si no es así, pide a la persona que la reabra desde el proyecto.
 4. `git status` limpio en el proyecto, o la persona sabe qué hay sin subir. Los archivos generados (`__pycache__/`,
