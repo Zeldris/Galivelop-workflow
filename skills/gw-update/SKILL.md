@@ -32,9 +32,10 @@ one. A new branch plus the merge of the old one collides with the ledger left un
 and `workflowCloneAlso` give that exists (a sibling `../Galivelop-workflow`, or the cloud's `/home/user/<owner>/<repo>`,
 letter case ignored), or the one attached to the session; else ask the user. Read it, never edit it. Bring it to the latest
 published tag, not to the tip of whatever branch the clone follows (a single-branch clone of an old branch has neither
-`main` nor the tags): `git -C <workflow> ls-remote --tags --refs --sort=-v:refname origin` (the first line is the
-latest `vX.Y.Z`), then `git -C <workflow> fetch origin tag vX.Y.Z` and `git -C <workflow> checkout vX.Y.Z`. No tags
-listed (or `origin` unreachable): stop and tell the user the workflow has no published version to update to; do not
+`main` nor the tags): `git -C <workflow> fetch origin --tags --prune --prune-tags --force` (a stale or moved tag in the
+clone would otherwise win), then `git -C <workflow> tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname` (the first
+line is the latest `vX.Y.Z`) and `git -C <workflow> checkout vX.Y.Z`. No tags listed (or `origin` unreachable): stop and
+tell the user the workflow has no published version to update to; do not
 fall back to `pull`.
 
 - Project version: `version` in `.claude/gw.json`.

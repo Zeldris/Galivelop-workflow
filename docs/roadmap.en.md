@@ -95,7 +95,7 @@ In this order, because each step uses the previous one.
 | E95 | Sweep of the open minors of `scripts/apply.py` in `pending.md` (D83 #5 and #9, D127, D87 #6, D7, D130 and "P6"), for the `0.10.1` patch (retro of `0.10`, P2; user 2026-11-29) | pending |
 | E98 | `review-scope.py --trivial` decides without a workflow copy (only `vendored` needs it) (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
 | E99 | `review-before-main.sh` also guards `push_files` and `create_or_update_file` on the protected branch (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
-| E100 | `gw-update` takes the tag with `git fetch origin --tags --prune` and `tag --sort=-v:refname` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E100 | `gw-update` takes the tag with `git fetch origin --tags --prune` and `tag --sort=-v:refname` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
 | E101 | The `Stop` hook does not ask for CI when the last commit only touches `check.yml` `paths-ignore` or the ledger (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 | E102 | `scope-guard.py` and `task.py deviations` read `## Files` of a record that enters in the same commit (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 | E103 | `session-start.sh`/`models.py` warnings: `Session:` searched backwards, and attribution footers ignored with `agentSignatures: false` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |

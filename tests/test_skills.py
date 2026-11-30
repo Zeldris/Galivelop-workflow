@@ -204,8 +204,9 @@ class Skills(unittest.TestCase):
         # A single-branch clone of an old branch has neither main nor the tags: pull never reaches the new version.
         text = (SKILLS / "gw-update" / "SKILL.md").read_text(encoding="utf-8")
         self.assertNotIn("pull --ff-only", text)
-        self.assertIn("ls-remote --tags --refs --sort=-v:refname", text)
-        self.assertIn("fetch origin tag vX.Y.Z", text)
+        self.assertNotIn("ls-remote", text, "a stale tag in the clone must not win over origin's")
+        self.assertIn("fetch origin --tags --prune --prune-tags --force", text)
+        self.assertIn("tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname", text)
         self.assertIn("No tags", text, "say what to do when the clone lists no tags")
 
     def test_gw_update_deals_the_diffs_out_and_skips_identical_copies(self):

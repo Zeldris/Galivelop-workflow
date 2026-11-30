@@ -96,7 +96,7 @@ En este orden, porque cada paso usa el anterior.
 | E95 | Barrido de los leves de `scripts/apply.py` en `pending.md` (D83 n.º 5 y 9, D127, D87 n.º 6, D7, D130 y el «P6»), para el parche `0.10.1` (retro de la `0.10`, P2; usuario 2026-11-29) | pendiente |
 | E98 | `review-scope.py --trivial` decide sin copia del flujo (solo `vendored` la necesita) (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
 | E99 | `review-before-main.sh` guarda también `push_files` y `create_or_update_file` sobre la rama protegida (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
-| E100 | `gw-update` toma la etiqueta con `git fetch origin --tags --prune` y `tag --sort=-v:refname` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E100 | `gw-update` toma la etiqueta con `git fetch origin --tags --prune` y `tag --sort=-v:refname` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
 | E101 | El gancho `Stop` no pide CI si el último commit solo toca `paths-ignore` de `check.yml` o el ledger (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
 | E102 | `scope-guard.py` y `task.py deviations` leen `## Files` de la ficha que entra en el mismo commit (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
 | E103 | Avisos de `session-start.sh`/`models.py`: `Session:` buscada hacia atrás, y pies de atribución ignorados con `agentSignatures: false` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
