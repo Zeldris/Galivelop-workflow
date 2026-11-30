@@ -26,7 +26,8 @@ Before anything else, check the project's branch against the protected branch:
 `git fetch origin && git rev-list --count HEAD..origin/<protectedBranch>`. Not 0: stop and offer the user
 `python3 .claude/gw/scripts/merge-main.py` (it commits the ledger first, then merges) or a new branch from the protected
 one. A new branch plus the merge of the old one collides with the ledger left uncommitted, so commit it first with
-`merge-main.py` or set it aside.
+`merge-main.py` or set it aside: `git stash push -- <ledger>` (the `metrics.ledger` path of `.claude/gw.json`) before
+`git switch -c <update-branch> origin/<protectedBranch>`, and `git stash pop` on it.
 
 `<workflow>` is the clone of `Galivelop-workflow`: the first folder that `python3 .claude/gw/scripts/config.py get workflowClone`
 and `workflowCloneAlso` give that exists (a sibling `../Galivelop-workflow`, or the cloud's `/home/user/<owner>/<repo>`,
@@ -128,7 +129,8 @@ user from the tables and opens a file only for a row in doubt.
 2. A `/code-review` of the update branch leaves out the files that are identical copies of the workflow at Y
    (`.claude/gw/`, `.claude/skills/gw-*`, `.githooks/`; `python3 <project>/.claude/gw/scripts/review-scope.py --workflow <workflow>` lists the rest): reviewed upstream, they
    were 89% of the paths of one update. Review the files the project merged by hand and its own files.
-3. Commit with the message `apply.py` suggested and a real `Next:` line (`Siguiente:` in Spanish projects), update
+3. If the project has a current-task mark that is not this update's, clear it first (`python3
+   .claude/gw/scripts/task.py current --clear`): the update commit then is not tied to an unrelated task. Commit with the message `apply.py` suggested and a real `Next:` line (`Siguiente:` in Spanish projects), update
    the log in the same commit, and `git push`; the pre-push runs the check.
 4. Open the PR only after the three phases of the project's `AGENTS.md` (code review, environment, closing), not right
    after the commit. The PR's CI runs the base branch's old `.githooks/pre-commit`: if it rejects text of the workflow

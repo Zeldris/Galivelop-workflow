@@ -447,7 +447,20 @@ class Plan:
                    f"diff {rel} {rel}{PROPOSAL} (rerun with --update to replace it)")
         self.propose(rel, data, want_exec, why)
 
+    def only_whitespace(self, rel, data):
+        """E113: True when the project's `rel` and the template `data` have the same words and differ only in how
+        the lines and paragraphs are split (whitespace), so the .gw-new needs no merge of content."""
+        try:
+            mine = (self.root / rel).read_bytes().decode("utf-8").split()
+            theirs = data.decode("utf-8").split()
+        except (OSError, UnicodeDecodeError):
+            return False
+        return mine == theirs
+
     def propose(self, rel, data, want_exec, why):
+        if self.only_whitespace(rel, data):
+            why += (f"; it only differs in line and paragraph breaks (same words): see it with diff -w {rel} "
+                    f"{rel}{PROPOSAL}, and if you prefer the template's layout, mv {rel}{PROPOSAL} {rel}")
         proposal = Path(str(rel) + PROPOSAL)
         pdest = self.root / proposal
         old = self.root / (str(rel) + OLD_PROPOSAL)
@@ -503,9 +516,23 @@ class Plan:
         if message not in self.warnings:
             self.warnings.append(message)
 
+    def fetch_tag(self, found):
+        """E113: a shallow clone of the workflow (a cloud session's) has no tag for the installed version; fetch just
+        that tag, once per version. A repository with its history, or a tag already there, is left alone."""
+        tried = self.__dict__.setdefault("tags_fetched", set())
+        if found in tried:
+            return
+        tried.add(found)
+        if git(WORKFLOW, "rev-parse", "-q", "--verify", f"refs/tags/v{found}")[0] == 0:
+            return
+        if git(WORKFLOW, "rev-parse", "--is-shallow-repository")[1] != "true":
+            return
+        git(WORKFLOW, "fetch", "--depth", "1", "origin", "tag", f"v{found}")
+
     def template_at(self, rel, found):
         """The rendered template of `rel` as it was at workflow version `found` (git tag v<found>), or None."""
         lang = docs_language(self.cfg)
+        self.fetch_tag(found)
         code, text = git(WORKFLOW, "show", f"v{found}:templates/{lang}/{rel}")
         if code != 0 and lang != "en":  # A12 (Q-15): only a language with no folder at all in that tag used the English ones
             tree = git(WORKFLOW, "ls-tree", "--name-only", f"v{found}", f"templates/{lang}")

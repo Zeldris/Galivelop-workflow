@@ -151,6 +151,19 @@ class Apply(unittest.TestCase):
         self.assertEqual(p.read(rel), original)
         self.assertFalse((p.work / (rel + ".gw-new")).exists())
 
+    def test_proposal_that_only_changes_line_breaks_says_so(self):  # E113
+        p = self.p
+        self.applied()
+        rel = ".claude/gw/scripts/reviewed.sh"
+        original = p.read(rel)
+        p.write(rel, original.replace("\n", "\n\n", 3))  # same words, other paragraph layout
+        out = self.applied()
+        self.assertIn(f"propose {rel}.gw-new", out)
+        self.assertIn("only differs in line and paragraph breaks", out)
+        self.assertIn(f"diff -w {rel} {rel}.gw-new", out)
+        p.write(rel, original + "# local edit\n")
+        self.assertNotIn("only differs in line and paragraph breaks", self.applied())
+
     def test_same_version_local_edits_give_a_proposal_unless_update(self):
         p = self.p
         self.applied()
@@ -3302,6 +3315,25 @@ class TemplateAtFallback(unittest.TestCase):
         plan = self.apply.Plan(self.tmp / "proj", "0.2.0", True)
         plan.cfg = {"languages": {"docs": {"primary": primary}}}
         return plan
+
+    def test_shallow_clone_without_the_installed_tag_fetches_it(self):  # E113
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@e", GIT_COMMITTER_NAME="t",
+                   GIT_COMMITTER_EMAIL="t@e")
+
+        def run(*args):
+            subprocess.run(["git", *args], check=True, env=env, capture_output=True)
+
+        path = self.flow / "templates/es/a.md"
+        path.write_text("es a v2\n")
+        run("-C", str(self.flow), "commit", "-qam", "two")
+        run("-C", str(self.flow), "tag", "v0.2.0")
+        old = self.flow  # v0.1.0 is one commit behind the tip; the shallow clone below only gets the tip
+        clone = self.tmp / "shallow"
+        run("clone", "-q", "--depth", "1", "--no-tags", f"file://{old}", str(clone))
+        self.assertNotEqual(subprocess.run(["git", "-C", str(clone), "rev-parse", "-q", "--verify", "refs/tags/v0.1.0"],
+                                           capture_output=True).returncode, 0)
+        self.apply.WORKFLOW = clone
+        self.assertEqual(self.plan("es").template_at("a.md", "0.1.0"), b"es a")
 
     def test_a_language_with_a_folder_never_takes_an_english_file(self):
         self.assertEqual(self.plan("es").template_at("a.md", "0.1.0"), b"es a")
