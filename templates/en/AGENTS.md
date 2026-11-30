@@ -44,7 +44,7 @@ Each session may run in a throwaway container: **what is not pushed does not exi
 - **When each task or PR closes** (and each phase), with everything pushed and the log up to date, ask for a `/clear` in one
   line, saying why (a long context is almost all the spend); a "next" after a close gets the same answer.
 - **When each block or phase closes, look at the CI of the last push** with `python3 .claude/gw/scripts/ci-status.py` (read a
-  red with `--failed`, not with the whole job log). A CI that does not start (no quota, no runners) counts as red: tell the
+  red with `--failed`, not with the whole job log; if it is still pending, `--wait` in the background waits for its result). A CI that does not start (no quota, no runners) counts as red: tell the
   person and treat nothing as checked by CI. Then the check passed locally on the same commit (the one `.githooks/pre-push`
   runs) counts **only if the person confirms it**, and it is said and logged as "checked only locally". A CI that started and
   failed is never replaced this way.

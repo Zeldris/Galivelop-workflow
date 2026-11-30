@@ -503,7 +503,7 @@ New features that do not fit `0.10` (fixes only): the next minor not in progress
 | E97 | `gw-selector`: the pre-`main` review row says the large rung is the reviewer's and a session that only deals work out keeps the orchestrator's (retro of `0.10`, P3; user 2026-11-29) | pending |
 | E106 | `apply.py --check` warns of a newer tag on `origin` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
 | E107 | `recover.py --state` warns of `origin/main` commits missing from the branch; `session-start.sh` warns of a newer log on another branch (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
-| E108 | `ci-status.py --wait` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E108 | `ci-status.py --wait` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
 | E109 | `gw-opt-tokens` proposes splitting the session past an average context and a number of compactions (new key) (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
 | E110 | `doctor.py` compares the commands quoted in `AGENTS.md` with `check`; templates rendered from `check`; `ci-local.py` runs the local Pythons of `ciPython` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
 | E111 | `gw-media-content`: "What is not written" step and an extensible list of meta-text phrases in `check.py` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |

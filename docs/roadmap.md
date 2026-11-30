@@ -504,7 +504,7 @@ Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente men
 | E97 | `gw-selector`: la fila de la revisión antes de `main` aclara que el peldaño grande es el del revisor y la sesión que solo reparte conserva el del orquestador (retro de la `0.10`, P3; usuario 2026-11-29) | pendiente |
 | E106 | `apply.py --check` avisa de una etiqueta más nueva en `origin` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
 | E107 | `recover.py --state` avisa de commits de `origin/main` que faltan a la rama; `session-start.sh` avisa de una bitácora más reciente en otra rama (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
-| E108 | `ci-status.py --wait` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E108 | `ci-status.py --wait` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
 | E109 | `gw-opt-tokens` propone partir la sesión pasado un contexto medio y un número de compactaciones (clave nueva) (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
 | E110 | `doctor.py` compara las órdenes citadas en `AGENTS.md` con `check`; plantillas renderizadas de `check`; `ci-local.py` recorre los Python locales de `ciPython` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
 | E111 | `gw-media-content`: paso «Qué no se escribe» y lista ampliable de frases de metatexto en `check.py` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |

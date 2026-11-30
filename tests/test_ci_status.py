@@ -27,7 +27,10 @@ case "$2" in
     printf '%s' "$GH_LOG" ;;
   */actions/jobs/*) [ -z "${GH_NO_JOB:-}" ] || { echo "gh: HTTP 404: Not Found (fake)" >&2; exit 1; }
     printf '%s' "$GH_JOB" ;;
-  */commits/*/check-runs*) [ -z "${GH_SLOW:-}" ] || sleep "$GH_SLOW"; printf '%s' "$GH_RUNS" ;;
+  */commits/*/check-runs*) [ -z "${GH_SLOW:-}" ] || sleep "$GH_SLOW"
+    if [ -n "${GH_RUNS_AFTER:-}" ]; then  # E108: the first look sees GH_RUNS, the later ones GH_RUNS_AFTER
+      if [ -e "$GH_COUNT" ]; then printf '%s' "$GH_RUNS_AFTER"; else : > "$GH_COUNT"; printf '%s' "$GH_RUNS"; fi
+    else printf '%s' "$GH_RUNS"; fi ;;
   */commits/*/status*) printf '%s' "$GH_STATUS" ;;
   */commits/*) [ -z "${GH_NO_COMMIT:-}" ] || { echo "gh: HTTP 422: No commit found for SHA (fake)" >&2; exit 1; }
     printf '%s' "$GH_COMMIT" ;;
@@ -155,6 +158,37 @@ class CiStatus(unittest.TestCase):
 
     def test_pending_check_run_is_pending_not_red(self):
         self.assertCi(self.ci(run=runs(("build", "success"), ("slow", None))), 1, "pending", "slow: in_progress")
+
+    def test_wait_polls_a_pending_ci_until_it_is_green(self):
+        self.config({"ciWaitInterval": 1})
+        pending, done = runs(("build", "success"), ("slow", None)), runs(("build", "success"), ("slow", "success"))
+        env = {"GH_RUNS_AFTER": json.dumps(done), "GH_COUNT": str(self.tmp / "count")}
+        self.assertCi(self.ci("--wait", run=pending, env=env), 0, "green")
+        self.assertTrue((self.tmp / "count").exists())
+
+    def test_wait_stops_at_a_red_without_waiting_for_the_rest(self):
+        self.config({"ciWaitInterval": 1})
+        started = time.time()
+        self.assertCi(self.ci("--wait", run=runs(("build", "failure"), ("slow", None))), 1, "red", "build: failure")
+        self.assertLess(time.time() - started, 5)
+
+    def test_wait_gives_up_at_the_timeout_and_reports_pending(self):
+        self.config({"ciWaitTimeout": 2, "ciWaitInterval": 1})
+        started = time.time()
+        self.assertCi(self.ci("--wait", run=runs(("slow", None))), 1, "pending", "slow: in_progress")
+        self.assertGreaterEqual(time.time() - started, 1.5)
+        self.assertCi(self.ci("--wait", "--wait-timeout", "0", run=runs(("slow", None))), 1, "pending")
+
+    def test_wait_does_not_wait_for_a_commit_without_ci_when_ci_runs_only_on_prs(self):
+        self.config({"ciOnPush": False, "ciWaitTimeout": 30, "ciWaitInterval": 1})
+        started = time.time()
+        self.assertCi(self.ci("--wait", run=runs()), 1, "none")
+        self.assertLess(time.time() - started, 5)
+
+    def test_wait_timeout_must_not_be_negative(self):
+        code, out = self.ci("--wait", "--wait-timeout", "-1")
+        self.assertEqual(code, 2, out)
+        self.assertIn("--wait-timeout must be 0 or more", out)
 
     def test_pending_commit_status(self):
         self.assertCi(self.ci(status=statuses(("deploy", "pending"))), 1, "pending", "deploy: pending")

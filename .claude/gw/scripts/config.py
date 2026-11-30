@@ -685,6 +685,16 @@ def ci_green_conclusions(config):
     return _string_list_key(config, "ciGreenConclusions")
 
 
+def ci_wait_timeout(config):
+    """The `ciWaitTimeout` key (E108): seconds `ci-status.py --wait` polls a pending CI before giving up."""
+    return _int_key(config, "ciWaitTimeout")
+
+
+def ci_wait_interval(config):
+    """The `ciWaitInterval` key (E108): seconds between two polls of `ci-status.py --wait`."""
+    return _int_key(config, "ciWaitInterval")
+
+
 def ci_status_timeout(config):
     """The `ciStatusTimeout` key (A13): seconds a gh or curl call of ci-status.py may take (0 = no limit)."""
     return _int_key(config, "ciStatusTimeout")

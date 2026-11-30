@@ -44,7 +44,7 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
 - **Al cerrar cada tarea o PR** (y cada fase), con todo subido y la bitácora al día, se pide un `/clear` en una línea, con el
   porqué (el contexto largo es casi todo el gasto); un «Siguiente» tras un cierre se contesta igual.
 - **Al cerrar cada bloque o fase, mira el CI de la última subida** con `python3 .claude/gw/scripts/ci-status.py` (un rojo se lee
-  con `--failed`, no con el registro entero del job). Un CI que no arranca (sin cuota, sin runners) cuenta como rojo: se dice a
+  con `--failed`, no con el registro entero del job; si sigue pendiente, `--wait` en segundo plano espera su resultado). Un CI que no arranca (sin cuota, sin runners) cuenta como rojo: se dice a
   la persona y no se da nada por comprobado en el CI. Entonces vale el check pasado en local sobre el mismo commit (el de
   `.githooks/pre-push`) **solo si la persona lo confirma**, y se dice y se apunta en la bitácora como
   «comprobado solo en local». Un CI que arrancó y falló nunca se sustituye así.

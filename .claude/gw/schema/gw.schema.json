@@ -326,6 +326,18 @@
       "default": ["success", "neutral", "skipped"],
       "description": "A13: the conclusions of a finished check-run that ci-status.py (and the merge guard review-before-main.sh, from the protected branch's config) counts as green. A run with any other conclusion, or not finished, is not green."
     },
+    "ciWaitTimeout": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 5400,
+      "description": "E108: seconds ci-status.py --wait polls a pending CI before giving up (exit 1, still pending); 0 = one look, no wait."
+    },
+    "ciWaitInterval": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 30,
+      "description": "E108: seconds between two polls of ci-status.py --wait."
+    },
     "ciStatusTimeout": {
       "type": "integer",
       "minimum": 0,
@@ -472,6 +484,8 @@
         "applyDiffLines",
         "ciGreenConclusions",
         "ciStatusTimeout",
+        "ciWaitTimeout",
+        "ciWaitInterval",
         "ciStepTimeout",
         "ciSystemCommands",
         "doctorScanBytes",
