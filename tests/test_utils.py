@@ -1277,6 +1277,19 @@ class HandoffSetRow(Base):
         self.assertEqual(self.p.script("handoff.py", "set-row", "again", "--branch", "feat-b")[0], 0)
         self.assertEqual(self.row("feat-b"), "| **Task in progress · `feat-b`** | again |")
 
+    def test_set_row_create_adds_the_missing_row_under_the_last_one(self):  # E113
+        self.p.branch("feat-c")
+        code, out = self.p.script("handoff.py", "set-row", "new")
+        self.assertEqual(code, 1)
+        self.assertIn("set-row --create", out)
+        self.assertNotIn("feat-c", (self.p.work / LOG).read_text())
+        code, out = self.p.script("handoff.py", "set-row", "--create", "new")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.row("feat-c"), "| **Task in progress · `feat-c`** | new |")
+        lines = (self.p.work / LOG).read_text().splitlines()
+        self.assertEqual(lines[lines.index(self.row("feat-b")) + 1], self.row("feat-c"))
+        self.assertEqual(self.p.script("handoff.py", "check")[0], 0)
+
     def test_set_row_and_close_row_set_todays_date_in_the_updated_row(self):  # D154
         today = datetime.date.today().isoformat()
         self.p.branch("feat-a")
