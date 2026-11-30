@@ -97,7 +97,7 @@ In this order, because each step uses the previous one.
 | E99 | `review-before-main.sh` also guards `push_files` and `create_or_update_file` on the protected branch (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
 | E100 | `gw-update` takes the tag with `git fetch origin --tags --prune` and `tag --sort=-v:refname` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
 | E101 | The `Stop` hook does not ask for CI when the last commit only touches `check.yml` `paths-ignore` or the ledger (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
-| E102 | `scope-guard.py` and `task.py deviations` read `## Files` of a record that enters in the same commit (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E102 | `scope-guard.py` and `task.py deviations` read `## Files` of a record that enters in the same commit (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
 | E103 | `session-start.sh`/`models.py` warnings: `Session:` searched backwards, and attribution footers ignored with `agentSignatures: false` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 | E104 | Sweep of the small harvest improvements (P8: trailer block in `commit-message.py`, `roadmap.py done`, "Done", `taskId` in `gw-init`, `</dev/null` in `check.yml`, decision-log template, Flatpak in `doctor.py`, `gw-selector`, `retro`, `measure.py`, dealer) (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 | E105 | `gw-harvest`, `gw-init` and `agent-map.md`: the subagent clones the other repo in the scratchpad, not `add_repo` in the main session (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |

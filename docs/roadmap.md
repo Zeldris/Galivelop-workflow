@@ -98,7 +98,7 @@ En este orden, porque cada paso usa el anterior.
 | E99 | `review-before-main.sh` guarda también `push_files` y `create_or_update_file` sobre la rama protegida (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
 | E100 | `gw-update` toma la etiqueta con `git fetch origin --tags --prune` y `tag --sort=-v:refname` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
 | E101 | El gancho `Stop` no pide CI si el último commit solo toca `paths-ignore` de `check.yml` o el ledger (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
-| E102 | `scope-guard.py` y `task.py deviations` leen `## Files` de la ficha que entra en el mismo commit (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
+| E102 | `scope-guard.py` y `task.py deviations` leen `## Files` de la ficha que entra en el mismo commit (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
 | E103 | Avisos de `session-start.sh`/`models.py`: `Session:` buscada hacia atrás, y pies de atribución ignorados con `agentSignatures: false` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
 | E104 | Barrido de mejoras pequeñas de la recogida (P8: bloque de trailers en `commit-message.py`, `roadmap.py done`, «Hecho», `taskId` en `gw-init`, `</dev/null` en `check.yml`, plantilla del log de decisiones, Flatpak en `doctor.py`, `gw-selector`, `retro`, `measure.py`, dealer) (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |
 | E105 | `gw-harvest`, `gw-init` y `agent-map.md`: el subagente clona el otro repo en el scratchpad, no `add_repo` en la sesión principal (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | pendiente |

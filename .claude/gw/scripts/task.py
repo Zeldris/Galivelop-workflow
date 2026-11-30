@@ -7,7 +7,7 @@ entry in the folder `<taskRecord.path>/<id>/` that nobody edits afterwards.
   python3 task.py [--root PATH] log <id> --agent <skill|session>   create a decision log entry (commit marker pending)
   python3 task.py [--root PATH] resolve <id>                       list the entries with the commit that added each
   python3 task.py [--root PATH] new <id> --related <old>         a new requirement of <old> (C13): both get `Related:`
-  python3 task.py [--root PATH] deviations [--task <id>]           list the deviations log (scope-guard.py, C13)
+  python3 task.py [--root PATH] deviations [--task <id>] [--all]         list the deviations log (scope-guard.py, C13)
   python3 task.py [--root PATH] current [<id> | --clear]           the current task: with <id> write the mark, with
                                                                    --clear remove it, alone print the current one
 
@@ -375,9 +375,28 @@ def run(args):
     if args.command == "current":
         return run_current(args, config, root)
     if args.command == "deviations":
-        for item in read_deviations(root, args.task):
+        items = read_deviations(root, args.task)
+        covered = 0
+        if not args.all:  # E102: an entry logged before its record grew to name the path is not a deviation any more
+            kept, patterns = [], {}
+            for item in items:
+                tid = item.get("task")
+                if tid not in patterns:
+                    try:
+                        patterns[tid] = files_of((root / tr["path"].strip("/") / f"{tid}.md").read_text(encoding="utf-8"))
+                    except (OSError, UnicodeDecodeError):
+                        patterns[tid] = None
+                if patterns[tid] is not None and in_files(str(item.get("path", "")), patterns[tid]):
+                    covered += 1
+                else:
+                    kept.append(item)
+            items = kept
+        for item in items:
             print(f"{item.get('ts', '?')}  {item.get('task', '?')}  {item.get('rule', '?')}  {item.get('action', '?')}  "
                   f"{item.get('path', '?')}")
+        if covered:
+            print(f"({covered} entries hidden: their path is named in the record's `## Files` now; "
+                  f"`python3 {HERE / 'task.py'} deviations --all` lists them)", file=sys.stderr)
         return
     check_id(config, args.id)
     base = tr["path"].strip("/")
@@ -461,7 +480,9 @@ def main(argv=None):
     log.add_argument("--date", help="YYYY-MM-DD (default: today)")
     res = sub.add_parser("resolve", help="list the entries of <id> with the commit that added each")
     res.add_argument("id")
-    dev = sub.add_parser("deviations", help="list the deviations log (<git common dir>/gw/deviations.jsonl, C13)")
+    dev = sub.add_parser("deviations", help="list the deviations log (<git common dir>/gw/deviations.jsonl, C13); entries "
+                                            "the record's `## Files` names now are hidden unless --all")
+    dev.add_argument("--all", action="store_true", help="also list the entries the record's `## Files` covers now")
     dev.add_argument("--task", help="only this task's entries")
     cur = sub.add_parser("current", help="print the current task, or set (<id>) or remove (--clear) the mark")
     cur.add_argument("id", nargs="?")
