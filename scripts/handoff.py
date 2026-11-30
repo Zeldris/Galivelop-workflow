@@ -381,10 +381,11 @@ def done_problems(text, add, recheck, limit):
         glued = GLUED_ITEM.search(line)
         if glued:
             out.append(f"an item is glued to the end of another one (\"…{line[max(glued.start() - 15, 0):glued.end() + 10]}…\"); "
-                       f"put each item on its own line, as \"N. \", then rerun: {recheck}")
+                       f"put each item on its own line, as \"N. \", then rerun: {recheck}; do not edit the Done section by hand, "
+                       f"add entries with: {add}")
     if numbers and numbers != list(range(1, len(numbers) + 1)):
         out.append("the Done items are numbered " + ", ".join(map(str, numbers)) + "; number them 1..n in order "
-                   f"(the next entry renumbers them: {add})")
+                   f"(do not edit the Done section by hand: the next entry renumbers them: {add})")
     if len(numbers) > limit:
         out.append(f"the Done section has {len(numbers)} items (limit {limit}); delete the oldest ones, the history "
                    f"is in git (the next entry drops them: {add})")

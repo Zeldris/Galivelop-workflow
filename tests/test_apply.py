@@ -2967,6 +2967,32 @@ class GitignoreBlock(unittest.TestCase):
         self.assertNotEqual(code, 0, out)
         self.assertIn("projectSkillPrefix", out)
 
+    def test_init_derives_task_id_from_the_roadmap(self):
+        # E104: --task-id-from reads the ids that open the roadmap's rows and items; --task-id wins
+        self.p.write("ROADMAP.md", "| INS-1 | a |\n| FLU-2 | b |\n- [ ] INS-10 c\n")
+        code, out = self.init("--task-id-from", "ROADMAP.md")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], r"(?:FLU|INS)-\d+[a-z]?")
+
+    def test_init_task_id_from_one_prefix_and_failures_say_why(self):
+        self.p.write("R.md", "| D1 | a |\n| D2b | b |\n")
+        code, out = self.init("--task-id-from", "R.md")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], r"D\d+[a-z]?")
+        code, out = self.init("--task-id-from", "missing.md")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("--task-id-from", out)
+        self.p.write("E.md", "nothing here\n")
+        code, out = self.init("--task-id-from", "E.md")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("has no task ids", out)
+
+    def test_init_task_id_flag_beats_the_derived_one(self):
+        self.p.write("R.md", "| D1 | a |\n")
+        code, out = self.init("--task-id-from", "R.md", "--task-id", "X-\\d+")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], "X-\\d+")
+
     def test_without_init_or_stack_there_is_no_block(self):
         p = self.p
         p.write("package.json", "{}\n")

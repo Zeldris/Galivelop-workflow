@@ -1260,6 +1260,19 @@ def imagemagick_webp(timeout=30):
     return None
 
 
+FLATPAK_INFO = Path("/.flatpak-info")  # tests point it elsewhere
+
+
+def check_flatpak(rep, info=None):
+    """Warns when the session runs inside Flatpak: its sandbox hides the host's git, node and credentials."""
+    info = FLATPAK_INFO if info is None else Path(info)
+    if info.exists():
+        rep.warn("flatpak", f"running inside a Flatpak sandbox ({info} exists): git, node and the SSH or gh "
+                 "credentials of the host may be missing or behave differently",
+                 "run the agent outside Flatpak, or give the sandbox access: flatpak override --user "
+                 "--filesystem=home --talk-name=org.freedesktop.Flatpak <app-id>")
+
+
 def check_media_folder(rep, root):
     """A8 (0.x): warns about docs/difusion, the old default folder, while the note does not name another one."""
     if old_media_folder(root) is None:
@@ -1559,6 +1572,7 @@ def run(root, workflow=None):
     check_instructions(rep, root, cfg)
     check_skill_tests(rep, root)
     check_test_dirs(rep, root, cfg)
+    check_flatpak(rep)
     check_media_folder(rep, root)
     check_media_tools(rep, root, cfg)
     check_related_tests(rep, cfg)

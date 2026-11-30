@@ -182,6 +182,8 @@ class Roadmap(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("E27 is not open", err)
         self.assertIn("--force", err)
+        self.assertIn("open statuses in roadmapFiles: ", err)
+        self.assertIn("add the status to `open` in .claude/gw.json", err)
         self.assertUnchanged()
         code, _, err = self.run_cli("done", "E27", "--date", "2026-11-12", "--force")
         self.assertEqual(code, 0, err)

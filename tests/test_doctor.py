@@ -1909,5 +1909,43 @@ class TemplatesAgree(unittest.TestCase):
             self.assertEqual(mine, theirs, event)
 
 
+class FlatpakWarning(unittest.TestCase):
+    """check_flatpak(rep, info): warns when the /.flatpak-info file (a path a test can point elsewhere) exists."""
+
+    def run_check(self, info):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        try:
+            import doctor
+        finally:
+            sys.path.remove(str(ROOT / "scripts"))
+        rep = doctor.Report()
+        doctor.check_flatpak(rep, info)
+        return rep.items
+
+    def test_the_default_path_is_the_flatpak_marker(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        try:
+            import doctor
+        finally:
+            sys.path.remove(str(ROOT / "scripts"))
+        self.assertEqual(str(doctor.FLATPAK_INFO), "/.flatpak-info")
+
+    def test_a_flatpak_info_file_warns_with_the_fix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            info = Path(tmp) / ".flatpak-info"
+            info.write_text("[Application]\n")
+            items = self.run_check(info)
+        self.assertEqual([i["status"] for i in items], ["WARN"])
+        self.assertEqual(items[0]["check"], "flatpak")
+        self.assertIn("Flatpak sandbox", items[0]["message"])
+        self.assertIn("flatpak override", items[0]["fix"])
+
+    def test_without_the_file_nothing_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.run_check(Path(tmp) / ".flatpak-info"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -228,5 +228,19 @@ class Skills(unittest.TestCase):
         self.assertIn("config.py get taskId", text)
         self.assertIn("the user picks which minors go in", text)
 
+    def test_design_input_document_is_read_whole_once(self):
+        text = (SKILLS / "gw-selector" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("**Input document of a design:**", text)
+        self.assertIn("read it whole, once (not by", text)
+
+    def test_retro_sweep_falls_back_to_a_hand_made_id_without_plan(self):
+        text = (SKILLS / "retro" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("in a project without `plan`, `next-id` fails: propose the id by hand", text)
+
+    def test_dealer_does_not_wrap_code_review_in_a_subagent(self):
+        text = (SKILLS / "gw-orchestrate-dealer" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`/code-review` is not wrapped in a reviewer subagent", text)
+        self.assertIn("the command already runs its own agents", text)
+
 if __name__ == "__main__":
     unittest.main()

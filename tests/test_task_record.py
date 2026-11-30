@@ -352,7 +352,9 @@ class Templates(unittest.TestCase):
             self.assertEqual(task.contract_text(cfg, "<id>"), tmpl.replace("<id> · " + title, "<id> · " + title))
             entry_tmpl = (ROOT / "templates" / lang / "task-entry.md").read_text(encoding="utf-8").split("\n", 1)[1]
             marker = "<skill o session>" if lang == "es" else "<skill or session>"
-            self.assertEqual(task.entry_text(cfg, "<id>", marker, "<date>").replace("pending", "<pending>"), entry_tmpl)
+            self.assertEqual(task.entry_text(cfg, "<id>", marker, "<date>").replace("# <date> · " + marker + " · pending", "# <date> · " + marker + " · <pending>", 1), entry_tmpl)
+            self.assertIn("`pending`", entry_tmpl)  # E104: the template says the commit field is `pending` or a sha
+            self.assertIn("sha", entry_tmpl)
 
     def test_the_language_is_languages_docs_primary_of_a_schema_2_config(self):
         for primary, title in (("es", "<título>"), ("gl", "<title>")):

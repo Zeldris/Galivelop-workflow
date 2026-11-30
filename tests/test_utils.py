@@ -399,6 +399,8 @@ class HandoffSizeAndDone(Base):
             code, out = self.check(self.doc(done=done), "--strict")
             self.assertEqual(code, 1, done)
             self.assertIn(f"the Done items are numbered {shown}; number them 1..n in order", out)
+            self.assertIn("do not edit the Done section by hand", out)
+            self.assertIn("handoff.py done", out)
 
     def test_glued_item_is_reported(self):
         done = ["1. 2026-10-25 — first (`abc`).2. 2026-10-24 — second glued", "3. 2026-10-23 — third"]
@@ -406,6 +408,8 @@ class HandoffSizeAndDone(Base):
         self.assertEqual(code, 1, out)
         self.assertIn("an item is glued to the end of another one", out)
         self.assertIn("put each item on its own line", out)
+        self.assertIn("do not edit the Done section by hand, add entries with: ", out)
+        self.assertIn(" done \"<text>\"", out)  # the command that adds an entry: handoff.py done
         self.assertIn("numbered 1, 3", out)  # the glued one is not counted as an item of its own
 
     def test_a_version_number_before_a_date_is_not_a_glued_item(self):

@@ -85,9 +85,17 @@ def contract_text(config, task_id, title=None, root=None):
     return "\n\n".join(parts) + "\n"
 
 
+COMMIT_NOTE = {
+    "en": "<!-- Commit field (third in the heading): `{marker}` until the work is committed, then the commit sha. -->",
+    "es": "<!-- Campo commit (el tercero del título): `{marker}` hasta que el trabajo está en un commit; luego, su sha. -->",
+}
+
+
 def entry_text(config, task_id, agent, date):
     tr = gwconfig.task_record(config)
-    parts = [f"# {date}{SEP}{agent}{SEP}{tr['pendingMarker']}{SEP}{task_id}"]
+    lang = "es" if gwconfig.languages(config)["docs"]["primary"] == "es" else "en"
+    parts = [f"# {date}{SEP}{agent}{SEP}{tr['pendingMarker']}{SEP}{task_id}",
+             COMMIT_NOTE[lang].format(marker=tr["pendingMarker"])]
     parts += [f"## {name}\n\n—" for name in tr["logSections"]]
     return "\n\n".join(parts) + "\n"
 

@@ -52,6 +52,9 @@ if the user asks).
 
 - Infer `install` and `check` from `package.json`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `go.mod` or
   `Makefile`, and run the `check` command once.
+- Derive `taskId` from the project's roadmap, never keep the fixed default: if it has a roadmap file (table rows
+  `| D12 |` or items `- AB-3`), add `--task-id-from <roadmap file>` and tell the user the regex written; with no
+  roadmap yet, ask for the id style and pass `--task-id <regex>`.
 - Ask whether the project accepts agent signatures (`Co-Authored-By` of Claude, session links). If not, add
   `--agent-signatures false`: the `commit-msg` hook then rejects them and `apply.py` writes the "No Claude signatures"
   rule into the project's `CLAUDE.md`, which overrides the environment's attribution reminder.

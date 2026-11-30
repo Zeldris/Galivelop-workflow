@@ -220,8 +220,9 @@ def cmd_done(loaded, task, date, notes, force):
         status = status_of(lines[n])
         shown = status.lstrip("*_`").lower()  # `**En curso**` and `Pendiente` are open too
         if not force and not any(shown.startswith(word.lower()) for word in entry["open"]):
-            raise RoadmapError(f"{entry['path']}:{n + 1}: {task} is not open (status {status!r}); "
-                               f"pass --force to mark it {entry['done']!r} anyway")
+            raise RoadmapError(f"{entry['path']}:{n + 1}: {task} is not open (status {status!r}; "
+                               f"open statuses in roadmapFiles: {', '.join(entry['open'])}); "
+                               f"add the status to `open` in .claude/gw.json or pass --force to mark it {entry['done']!r} anyway")
         inner = date + (f"; {notes[i].replace('|', chr(92) + '|')}" if notes else "")  # `\|`: cells() skips it
         lines = list(lines)
         lines[n] = with_status(lines[n], f"{entry['done']} ({inner})")

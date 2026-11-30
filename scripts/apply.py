@@ -2024,7 +2024,23 @@ def apply(plan):
             print("apply: could not set core.hooksPath; set it by hand: git config core.hooksPath .githooks")
 
 
-def init_config(args, version):
+ROADMAP_ID = re.compile(r"^\s*(?:[-*]|\|)\s*(?:\[[ xX]\]\s*)?(?:~~)?\s*(?:\*\*)?`?([A-Z]{1,5})(-?)(\d+)[a-z]?\b", re.M)
+
+
+def derive_task_id(text):
+    """The `taskId` regex for the ids that open the rows or list items of a roadmap (`| D12 |`, `- [ ] AB-3`), or None
+    when it has none. One prefix: `D\\d+[a-z]?`; several: `(?:A|B)\\d+[a-z]?`; the hyphen only when every id has it."""
+    found = ROADMAP_ID.findall(text)
+    if not found:
+        return None
+    prefixes = sorted({f[0] for f in found})
+    hyphens = {f[1] for f in found}
+    body = prefixes[0] if len(prefixes) == 1 else "(?:" + "|".join(prefixes) + ")"
+    sep = "-" if hyphens == {"-"} else ("-?" if len(hyphens) > 1 else "")
+    return body + sep + r"\d+[a-z]?"
+
+
+def init_config(args, version, root=None):
     """The new .claude/gw.json: templates/gw.json with the flags on top. Raises ApplyError when invalid."""
     if not args.check_commands:
         raise ApplyError("apply: --init needs the project's check, at least one --check-command \"<command>\" "
@@ -2057,6 +2073,20 @@ def init_config(args, version):
         new["agentSignatures"] = args.agent_signatures == "true"
     if args.project_skill_prefix is not None:
         new["projectSkillPrefix"] = args.project_skill_prefix
+    if args.task_id_from:
+        src = Path(args.task_id_from)
+        if root is not None and not src.is_absolute():
+            src = root / src
+        try:
+            derived = derive_task_id(src.read_text(encoding="utf-8"))
+        except OSError as exc:
+            raise ApplyError(f"apply: --task-id-from {src}: {exc}; give the project's roadmap file")
+        if derived is None:
+            raise ApplyError(f"apply: --task-id-from {src} has no task ids (rows like `| D12 |` or items like "
+                             "`- AB-3`); give --task-id <regex> by hand")
+        new["taskId"] = derived
+    if args.task_id:
+        new["taskId"] = args.task_id
     schema = json.loads((WORKFLOW / "schema" / "gw.schema.json").read_text(encoding="utf-8"))
     errors = config.validate(new, schema) or config.semantic_errors(new)
     if errors:
@@ -2106,6 +2136,9 @@ def main(argv=None):
     init.add_argument("--project-skill-prefix", metavar="PREFIX",
                       help="prefix of the project's own skills, e.g. gvg- (never gw-; doctor.py warns of those "
                            "without it, E73)")
+    init.add_argument("--task-id", metavar="REGEX", help="the `taskId` regex (default: the template's)")
+    init.add_argument("--task-id-from", metavar="FILE",
+                      help="derive `taskId` from the ids that open the rows or items of this roadmap file (--task-id wins)")
     init.add_argument("--visible-language", dest="visible_languages", action="append", default=[], metavar="LANG",
                       help="a language every user-visible text must exist in (repeatable)")
     init.add_argument("--design-reference", dest="design_references", action="append", default=[], metavar="REF",
@@ -2166,7 +2199,7 @@ def main(argv=None):
             print(f"apply: {root / config.CONFIG_REL} already exists; left as is (the --init flags are ignored)")
         else:
             try:
-                new, schema = init_config(args, version)
+                new, schema = init_config(args, version, root)
             except ApplyError as exc:
                 print(exc, file=sys.stderr)
                 return 2

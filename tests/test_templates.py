@@ -198,6 +198,15 @@ class Templates(unittest.TestCase):
                  if path in f.read_text(encoding="utf-8", errors="replace")]
         self.assertEqual(found, [], "paths the workflow no longer creates")
 
+    def test_ci_runs_the_check_without_stdin(self):
+        # E104: the check never waits on stdin, in the template and in this repo's own workflow
+        for path in (TEMPLATES / "github" / "check.yml", ROOT / ".github" / "workflows" / "check.yml"):
+            lines = [l for l in path.read_text().splitlines()
+                     if 'bash -c "$cmd"' in l or "bash tests/check.sh" in l]
+            self.assertTrue(lines, path)
+            for line in lines:
+                self.assertIn("</dev/null", line, f"{path}: {line}")
+
     def test_ci_sets_up_the_toolchain_from_the_project_files(self):
         text = (TEMPLATES / "github" / "check.yml").read_text()
         install = text.index("- name: Install")

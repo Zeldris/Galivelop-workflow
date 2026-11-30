@@ -259,6 +259,10 @@ class Refs(Msg):
     def test_a_space_before_the_colon_is_still_that_trailer(self):
         self.refused("work\n\nFindings : 3\n\nRefs: D11\nSiguiente: x", "`Findings:` line is outside the trailer block")
 
+    def test_the_refusal_prints_the_whole_final_trailer_block(self):
+        self.refused("work\n\nFindings: 3\n\nRefs: D11\nSiguiente: x",
+                     "the final trailer block should be:\n  Refs: D11\n  Siguiente: x\n  Findings: 3\n")
+
     def test_the_configured_trailer_names_are_followed(self):
         self.configure(metrics={"quality": {"findingsTrailer": "Hallazgos"}})
         self.refused("work\n\nHallazgos: 3\n\nRefs: D11\nSiguiente: x", "`Hallazgos:` line is outside")

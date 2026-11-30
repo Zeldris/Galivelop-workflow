@@ -241,10 +241,12 @@ def check_measured(config, message, found, msgfile):
         lines = [l for l in message.splitlines() if re.match(rf"{re.escape(key)}[ \t]*:[ \t]*\d+[ \t]*$", l, re.IGNORECASE)]
         kept = [k for k, _ in found if k.lower() == key]
         if len(lines) > len(kept):
+            loose = [l.strip() for l in lines]
+            block = [f"{k}: {v}" for k, v in found] + [l for l in loose if l not in [f"{k}: {v}" for k, v in found]]
             raise Reject(f"a `{word}:` line is outside the trailer block, where change-size.py and metrics.py "
                          f"do not read it (it would be lost silently)\n"
-                         f"commit-msg: move the `{word}: <n>` line to the last paragraph, next to `Refs:`, and commit "
-                         f"again: git commit -e -F {msgfile}")
+                         f"commit-msg: move the `{word}: <n>` line to the last paragraph, next to `Refs:`; the final "
+                         f"trailer block should be:\n  " + "\n  ".join(block) + f"\nand commit again: git commit -e -F {msgfile}")
 
 
 NEGATION = re.compile(r"(?<!\w)(?:sin|ningún|ninguno|no|without|zero|0)\s+$", re.IGNORECASE)  # "sin hallazgos"
