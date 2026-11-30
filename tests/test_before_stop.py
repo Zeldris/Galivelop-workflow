@@ -1426,6 +1426,27 @@ class CiPending(Base):
         self.p.git("push", "-q")
         self.assertBlocks(self.stop()[1], "still queued or running")  # a new commit, a new warning
 
+    def test_a_head_that_touches_only_ignored_paths_asks_for_no_ci(self):
+        # E101: check.yml's push `paths-ignore` (flow or block list) and the ledger start no run: nothing to wait for.
+        for ignore in ("    paths-ignore: [notes/**, 'docs/ignored.md']\n", "    paths-ignore:\n      - notes/**\n      - docs/ignored.md\n"):
+            with self.subTest(ignore=ignore):
+                self.p.write(".github/workflows/check.yml", "on:\n  push:\n    branches-ignore: [main]\n" + ignore)
+                self.p.commit("ci"); self.p.git("push", "-q")
+                self.mark().unlink(missing_ok=True)
+                self.p.write("docs/ignored.md", ignore); self.p.commit("only ignored")
+                self.p.git("push", "-q")
+                code, out = self.stop()
+                self.assertLetsStop(code, out)
+                self.assertEqual(out.strip(), "", "an ignored-only HEAD runs no CI")
+                self.p.write("docs/ignored.md", "x\n"); self.p.write("src/a.py", ignore); self.p.commit("code too")
+                self.p.git("push", "-q")
+                self.assertBlocks(self.stop()[1], "still queued or running")
+        self.mark().unlink(missing_ok=True)
+        self.p.write("docs/metrics/ledger.jsonl", "{}\n"); self.p.commit("ledger"); self.p.git("push", "-q")
+        code, out = self.stop()
+        self.assertLetsStop(code, out)
+        self.assertEqual(out.strip(), "", "the ledger alone runs no CI")
+
     def test_a_verdict_does_not_block_and_is_read_once(self):
         for state in ("green", "red", "none"):
             self.mark().unlink(missing_ok=True)

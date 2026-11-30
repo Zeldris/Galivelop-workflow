@@ -51,7 +51,8 @@ B57: with HEAD pushed (a branch with an upstream, nothing a. would block) it ask
 `stopCiTimeout` seconds) and, when the CI of HEAD has no verdict yet (state `pending`: queued or running), blocks once
 per commit (`stopSeverity.ciPending`; <git dir>/gw-ci-warn lists the shas already read) with the order to schedule the
 check (send_later or ScheduleWakeup running ci-status.py) or to wait for it with Monitor, so a turn never ends on a "I
-will look at the CI later" that nothing wakes up. A green or red CI, no ci-status.py, unpushed commits, `off` and
+will look at the CI later" that nothing wakes up. E101: a HEAD whose files all match the push `paths-ignore` of
+check.yml (or are the ledger) starts no run, so it asks nothing. A green or red CI, no ci-status.py, unpushed commits, `off` and
 stop_hook_active do not block; a read that fails (no network, no token, a remote that is not GitHub, a timeout) is a
 `warns` entry, never a block.
 
@@ -487,6 +488,51 @@ def _ci_on_push(root, cfg):
         and os.path.isfile(os.path.join(str(root), ".github", "workflows", "check.yml"))
 
 
+def _push_paths_ignore(root):
+    """E101: the `paths-ignore` globs of `on.push` in .github/workflows/check.yml, read line by line (a flow list
+    `paths-ignore: [a, b]` or a block list); [] when there is none or the file cannot be read."""
+    try:
+        with open(os.path.join(str(root), ".github", "workflows", "check.yml"), encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except OSError:
+        return []
+    in_push, block, found = False, False, []
+    for line in lines:
+        body = line.split("#", 1)[0].rstrip()
+        if not body.strip():
+            continue
+        indent = len(body) - len(body.lstrip())
+        text = body.strip()
+        if indent == 0:
+            in_push = block = False
+        if re.match(r"push\s*:", text) and indent > 0:
+            in_push, block = True, False
+        elif in_push and indent <= 2 and text.endswith(":") and not text.startswith("push"):
+            in_push = block = False  # another event of `on:`
+        elif in_push and text.startswith("paths-ignore"):
+            rest = text.split(":", 1)[1].strip()
+            block = not rest
+            if rest.startswith("[") and rest.endswith("]"):
+                found += [g.strip().strip("'\"") for g in rest[1:-1].split(",") if g.strip()]
+        elif in_push and block and text.startswith("- "):
+            found.append(text[2:].strip().strip("'\""))
+        elif in_push and block:
+            block = False
+    return found
+
+
+def _head_runs_no_ci(root, cfg):
+    """E101: True when every file of HEAD (against its first parent) matches the push `paths-ignore` of check.yml or is
+    the token ledger: GitHub starts no run for it, so there is no CI to wait for. False on any doubt."""
+    globs = [g for g in _push_paths_ignore(root) if g]
+    globs.append(posixpath.normpath(config.metrics(cfg)["ledger"]))
+    code, out = git(root, "diff", "--name-only", "HEAD^1", "HEAD", check=False)
+    files = [f for f in out.splitlines() if f] if code == 0 else []
+    if not files:
+        return False
+    return all(any(config.glob_regex(g).match(f) or f == g for g in globs) for f in files)
+
+
 def ci_pending(root, cfg, mode):
     """B57: (message, warn) for the pushed HEAD whose CI has no verdict yet. `message` is the reason to give (once per
     commit when `mode` is "block", every time for "warn"), `warn` a read that failed (once per commit); both None when
@@ -499,6 +545,8 @@ def ci_pending(root, cfg, mode):
             or git(root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}", check=False)[0] != 0 \
             or git(root, "merge-base", "--is-ancestor", "HEAD", "@{u}", check=False)[0] != 0:
         return None, None  # detached HEAD, no upstream or HEAD not on it (D179): not provably pushed
+    if _head_runs_no_ci(root, cfg):
+        return None, None  # E101: HEAD touches only what check.yml ignores (or the ledger): no run will ever start
     sha = git(root, "rev-parse", "HEAD")[1].strip()
     mark = os.path.join(git(root, "rev-parse", "--absolute-git-dir")[1].strip(), CI_MARK)
     seen = {line.split()[0]: (line.split() + ["pending"])[1] for line in _read_lines(mark)}
