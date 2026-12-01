@@ -119,6 +119,18 @@ class PushSh(unittest.TestCase):
         self.assertIn(f"push: CI of the previous push ({first[:7]}):", r.stdout)
         self.assertIn(f"stub ci for {first[:7]}", r.stdout)
 
+    def test_a_hung_ci_status_is_stopped_after_pushLsRemoteTimeout(self):
+        """E117: the informative CI read cannot hang a good push (ciStatusTimeout defaults to 0)."""
+        self.assertEqual(self.run_push().returncode, 0)
+        (self.work / "scripts" / "ci-status.py").write_text("import time\ntime.sleep(60)\n")
+        self.set_delays([0], pushLsRemoteTimeout=1)
+        self.commit("two")
+        start = time.monotonic()
+        r = self.run_push()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertLess(time.monotonic() - start, 30)
+        self.assertIn("ci-status.py took over 1s and was stopped", r.stdout)
+
     def test_ci_is_not_shown_on_a_first_push_or_when_pushShowCi_is_false(self):
         self.stub_ci(0)
         r = self.run_push()  # first push: origin had nothing

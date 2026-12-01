@@ -110,6 +110,7 @@ En este orden, porque cada paso usa el anterior.
 | E118 | `AGENTS.md` renderizada de 154 líneas: recortar la plantilla o subir el aviso `instructionLines` (recogida de la `0.10.1`, P7; usuario 2026-11-30; `0.10.1`) | hecho |
 | E119 | Barrido de menores: nombres heredados que son herramientas del proyecto y `gw-opt-tokens` (notas a `AGENTS.md`, desconectar conectores en el cliente) (recogida de la `0.10.1`, P8; usuario 2026-11-30; `0.10.1`) | hecho |
 | E120 | CI de este repo: macOS solo en PR y etiquetas, `ci-local.py` tolera un `include` por expresión (usuario 2026-11-30; `0.10.1`) | hecho (2026-11-30) |
+| E121 | Arreglos de la `/code-review` del bloque `0.10.1`: 10 hallazgos de `before-stop`, `push.sh`, `ci-status`, `handoff`, `apply`, `commit-message` y `gw.json` (`0.10.1`) | en curso |
 
 ## `0.5.1` — parche
 

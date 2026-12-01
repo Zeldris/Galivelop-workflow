@@ -162,9 +162,18 @@ while :; do
     fi
     echo "push: ok: origin/$branch is at $want"
     if [ "$show_ci" = "true" ] && [ -n "$prev" ] && [ "$prev" != "$want" ] && [ -f "$here/ci-status.py" ]; then
-      # Informs only (E117): whatever it answers, the exit code stays 0 (ci-status.py bounds its own HTTP calls).
+      # Informs only (E117): whatever it answers, the exit code stays 0 (limited to pushLsRemoteTimeout seconds,
+      # as ciStatusTimeout defaults to 0 = no limit on its HTTP calls).
       echo "push: CI of the previous push (${prev%"${prev#???????}"}):"
-      python3 "$here/ci-status.py" --root "$root" --sha "$prev" 2>&1 | sed 's/^/push:   /' || true
+      python3 -c '
+import subprocess, sys
+t = int(sys.argv[1]) or None
+try:
+    r = subprocess.run([sys.executable] + sys.argv[2:], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=t)
+    sys.stdout.write(r.stdout)
+except subprocess.TimeoutExpired:
+    print("ci-status.py took over %ss and was stopped (pushLsRemoteTimeout in .claude/gw.json; 0 = no limit); read it later: python3 %s --sha %s" % (t, sys.argv[2], sys.argv[-1]))
+' "$lstimeout" "$here/ci-status.py" --root "$root" --sha "$prev" 2>&1 | sed 's/^/push:   /' || true
     fi
     exit 0
   fi

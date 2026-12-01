@@ -522,11 +522,17 @@ def _push_paths_ignore(root):
 
 
 def _head_runs_no_ci(root, cfg):
-    """E101: True when every file of HEAD (against its first parent) matches the push `paths-ignore` of check.yml or is
-    the token ledger: GitHub starts no run for it, so there is no CI to wait for. False on any doubt."""
+    """E101: True when every file of the last push (the previous tip of the upstream, from its reflog, up to HEAD: GitHub
+    applies `paths-ignore` to the whole push) matches the push `paths-ignore` of check.yml, or is the token ledger when
+    check.yml ignores it: GitHub starts no run for it, so there is no CI to wait for. False on any doubt."""
     globs = [g for g in _push_paths_ignore(root) if g]
-    globs.append(posixpath.normpath(config.metrics(cfg)["ledger"]))
-    code, out = git(root, "diff", "--name-only", "HEAD^1", "HEAD", check=False)
+    if not globs:
+        return False  # no paths-ignore: every push runs (the ledger is only ignored when check.yml says so)
+    code, prev = git(root, "rev-parse", "-q", "--verify", "@{u}@{1}^{commit}", check=False)
+    prev = prev.strip()
+    if code != 0 or not prev or git(root, "merge-base", "--is-ancestor", prev, "HEAD", check=False)[0] != 0:
+        return False  # the previous tip is unknown or not an ancestor (a forced push): wait for the CI
+    code, out = git(root, "diff", "--name-only", prev, "HEAD", check=False)
     files = [f for f in out.splitlines() if f] if code == 0 else []
     if not files:
         return False

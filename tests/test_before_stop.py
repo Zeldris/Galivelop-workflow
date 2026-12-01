@@ -1441,11 +1441,25 @@ class CiPending(Base):
                 self.p.write("docs/ignored.md", "x\n"); self.p.write("src/a.py", ignore); self.p.commit("code too")
                 self.p.git("push", "-q")
                 self.assertBlocks(self.stop()[1], "still queued or running")
+        # The ledger is ignored only when check.yml lists it: this check.yml (branches-ignore only) runs on it.
+        self.p.write(".github/workflows/check.yml", "on:\n  push:\n    branches-ignore: [main]\n")
+        self.p.commit("ci"); self.p.git("push", "-q")
         self.mark().unlink(missing_ok=True)
         self.p.write("docs/metrics/ledger.jsonl", "{}\n"); self.p.commit("ledger"); self.p.git("push", "-q")
+        self.assertBlocks(self.stop()[1], "still queued or running")
+        # GitHub applies paths-ignore to the whole push: a code commit plus an ignored-only one still runs.
+        self.p.write(".github/workflows/check.yml", "on:\n  push:\n    paths-ignore: [notes/**]\n")
+        self.p.commit("ci"); self.p.git("push", "-q")
+        self.mark().unlink(missing_ok=True)
+        self.p.write("src/b.py", "y = 1\n"); self.p.commit("code")
+        self.p.write("notes/n.md", "n\n"); self.p.commit("notes only")
+        self.p.git("push", "-q")
+        self.assertBlocks(self.stop()[1], "still queued or running")
+        self.mark().unlink(missing_ok=True)
+        self.p.write("notes/m.md", "m\n"); self.p.commit("notes again"); self.p.git("push", "-q")
         code, out = self.stop()
         self.assertLetsStop(code, out)
-        self.assertEqual(out.strip(), "", "the ledger alone runs no CI")
+        self.assertEqual(out.strip(), "", "a push of ignored paths only runs no CI")
 
     def test_a_verdict_does_not_block_and_is_read_once(self):
         for state in ("green", "red", "none"):
