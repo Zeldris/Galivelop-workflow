@@ -106,7 +106,7 @@ En este orden, porque cada paso usa el anterior.
 | E114 | Aviso de la lista local que falta (`requireNames`) en `doctor.py` y al inicio, `private-check.py --init-local` y mensaje de `harvest.py` sobre `GW_LOCAL_JSON` (recogida de la `0.10.1`, P3; usuario 2026-11-30; `0.10.1`) | hecho (2026-12-01) |
 | E115 | `roadmap.py list` de lo abierto de todas las versiones y `questions.py answer` con un número no abierto dice cuáles lo están (recogida de la `0.10.1`, P4; usuario 2026-11-30; `0.10.1`) | hecho (2026-12-01) |
 | E116 | Calidad de la revisión: `reviewed.sh` rechaza un barrido sin sus leves, receta de `/code-review medium` y coste del subagente anidado de `gw-reviewer`, recordatorio del archivo de proyecto (recogida de la `0.10.1`, P5; usuario 2026-11-30; `0.10.1`) | pendiente |
-| E117 | `push.sh` muestra el CI de la última subida (recogida de la `0.10.1`, P6; usuario 2026-11-30; `0.10.1`) | pendiente |
+| E117 | `push.sh` muestra el CI de la última subida (recogida de la `0.10.1`, P6; usuario 2026-11-30; `0.10.1`) | hecho |
 | E118 | `AGENTS.md` renderizada de 154 líneas: recortar la plantilla o subir el aviso `instructionLines` (recogida de la `0.10.1`, P7; usuario 2026-11-30; `0.10.1`) | pendiente |
 | E119 | Barrido de menores: nombres heredados que son herramientas del proyecto y `gw-opt-tokens` (notas a `AGENTS.md`, desconectar conectores en el cliente) (recogida de la `0.10.1`, P8; usuario 2026-11-30; `0.10.1`) | pendiente |
 | E120 | CI de este repo: macOS solo en PR y etiquetas, `ci-local.py` tolera un `include` por expresión (usuario 2026-11-30; `0.10.1`) | hecho (2026-11-30) |

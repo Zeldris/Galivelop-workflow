@@ -469,6 +469,7 @@
         "mergeCleanup",
         "pushRetryDelays",
         "pushLsRemoteTimeout",
+        "pushShowCi",
         "decisionsFile",
         "wholeReadSkipExtensions",
         "wholeReadPaths",
@@ -1508,6 +1509,11 @@
       "minimum": 0,
       "default": 30,
       "description": "Seconds each `git ls-remote` of push.sh (the check that the remote has the pushed commit) may take before it counts as unreadable (D94); 0 = no limit."
+    },
+    "pushShowCi": {
+      "type": "boolean",
+      "default": true,
+      "description": "E117: after a successful push, push.sh prints the CI state of the commit origin had before it (ci-status.py --sha), so a red does not go unseen for several pushes. It only informs: it never changes the exit code, and an unreadable CI (no network, no GitHub origin) prints one line."
     },
     "pushMarkerOrphanMinutes": {
       "type": "integer",

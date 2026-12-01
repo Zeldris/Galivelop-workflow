@@ -104,6 +104,31 @@ class PushSh(unittest.TestCase):
     def head(self):
         return self.git(self.work, "rev-parse", "HEAD").stdout.strip()
 
+    def stub_ci(self, code):
+        (self.work / "scripts" / "ci-status.py").write_text(
+            f"import sys\nprint('stub ci for', sys.argv[sys.argv.index('--sha') + 1][:7])\nsys.exit({code})\n")
+
+    def test_shows_the_ci_of_the_previous_push_and_never_changes_the_exit_code(self):
+        """E117: a second push prints the CI of what origin had; a red CI (exit 1) still leaves the push at 0."""
+        self.assertEqual(self.run_push().returncode, 0)
+        first = self.head()
+        self.stub_ci(1)
+        self.commit("two")
+        r = self.run_push()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(f"push: CI of the previous push ({first[:7]}):", r.stdout)
+        self.assertIn(f"stub ci for {first[:7]}", r.stdout)
+
+    def test_ci_is_not_shown_on_a_first_push_or_when_pushShowCi_is_false(self):
+        self.stub_ci(0)
+        r = self.run_push()  # first push: origin had nothing
+        self.assertNotIn("CI of the previous push", r.stdout)
+        self.set_delays([0], pushShowCi=False)
+        self.commit("two")
+        r = self.run_push()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("CI of the previous push", r.stdout)
+
     def test_success_first_try(self):
         r = self.run_push()
         self.assertEqual(r.returncode, 0, r.stderr)
