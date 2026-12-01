@@ -106,8 +106,8 @@ In this order, because each step uses the previous one.
 | E115 | `roadmap.py list` of what is open across all versions, and `questions.py answer` with a non-open number says which are (harvest of `0.10.1`, P4; user 2026-11-30; `0.10.1`) | done (2026-12-01) |
 | E116 | Review quality: `reviewed.sh` rejects a sweep without its minor findings, `/code-review medium` recipe and cost of the nested `gw-reviewer` subagent, reminder of the project file (harvest of `0.10.1`, P5; user 2026-11-30; `0.10.1`) | done |
 | E117 | `push.sh` shows the CI of the last push (harvest of `0.10.1`, P6; user 2026-11-30; `0.10.1`) | done |
-| E118 | Rendered `AGENTS.md` at 154 lines: trim the template or raise the `instructionLines` warning (harvest of `0.10.1`, P7; user 2026-11-30; `0.10.1`) | pending |
-| E119 | Minor sweep: legacy names that are project tools and `gw-opt-tokens` (notes to `AGENTS.md`, disconnect connectors in the client) (harvest of `0.10.1`, P8; user 2026-11-30; `0.10.1`) | pending |
+| E118 | Rendered `AGENTS.md` at 154 lines: trim the template or raise the `instructionLines` warning (harvest of `0.10.1`, P7; user 2026-11-30; `0.10.1`) | done |
+| E119 | Minor sweep: legacy names that are project tools and `gw-opt-tokens` (notes to `AGENTS.md`, disconnect connectors in the client) (harvest of `0.10.1`, P8; user 2026-11-30; `0.10.1`) | done |
 | E120 | This repo's CI: macOS only on PRs and tags, `ci-local.py` tolerates an expression `include` (user 2026-11-30; `0.10.1`) | done (2026-11-30) |
 
 ## `0.5.1` — patch

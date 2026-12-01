@@ -118,8 +118,9 @@ user from the tables and opens a file only for a row in doubt.
    only what they accept. Nothing personal ever goes into the workflow repo; `--no-personal-notes` skips them.
 5. Every `WARNING: <file>:<line> uses the old name X; replace it with Y` line is a path or name of the workflow that
    a file of the project still cites under its pre-0.5 name. Show the list to the user and rename each use (or tell
-   them which ones you left and why) before closing; `--check` exit 0 does not cover them. `legacyNames: false`
-   turns the list off.
+   them which ones you left and why) before closing; `--check` exit 0 does not cover them. A name that is also a tool
+   of the project's own outside `.claude/gw/` (a script or folder it defines under that name) is not renamed: leave it
+   and say so. `legacyNames: false` turns the list off.
 6. `apply.py` already set `version` in `.claude/gw.json` (step 4.1); check it says Y once the proposals are reviewed.
 
 ## 5. Check and commit
