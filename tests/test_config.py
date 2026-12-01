@@ -535,6 +535,15 @@ class Config(unittest.TestCase):
             self.assertIn(key, schema["fullCheckSkipKeys"]["default"], key)
             self.assertIn(key, template["fullCheckSkipKeys"], key)
 
+    def test_the_template_fullCheckSkipKeys_is_the_schema_default(self):
+        # E121: subagentProjectNote, wholeReadShortLines and review were missing from the template's list.
+        schema = json.loads((ROOT / "schema" / "gw.schema.json").read_text())["properties"]
+        template = json.loads((ROOT / "templates" / "gw.json").read_text())
+        self.assertEqual(template["fullCheckSkipKeys"], schema["fullCheckSkipKeys"]["default"])
+        for key in ("ciWaitNoneGrace", "ciWaitErrors"):
+            self.assertEqual(template[key], schema[key]["default"], key)
+            self.assertIn(key, template["fullCheckSkipKeys"], key)
+
     def test_test_unit_timeout_default_value_and_bad_value(self):  # B42
         self.assertEqual(config.test_unit_timeout({}), 1800)
         self.assertEqual(config.test_unit_timeout({"testUnitTimeout": 0}), 0)

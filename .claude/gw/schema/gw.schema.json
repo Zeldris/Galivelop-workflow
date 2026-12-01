@@ -338,6 +338,18 @@
       "default": 30,
       "description": "E108: seconds between two polls of ci-status.py --wait."
     },
+    "ciWaitNoneGrace": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 600,
+      "description": "E121: seconds ci-status.py --wait waits for a commit that no CI has reported on (check.yml may ignore it by paths-ignore or branches-ignore) before giving up with state none; 0 = do not wait for it."
+    },
+    "ciWaitErrors": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 3,
+      "description": "E121: consecutive failed polls (network, API) of ci-status.py --wait before it gives up with exit 2; a single failure is retried."
+    },
     "ciStatusTimeout": {
       "type": "integer",
       "minimum": 0,
@@ -488,6 +500,8 @@
         "ciStatusTimeout",
         "ciWaitTimeout",
         "ciWaitInterval",
+        "ciWaitNoneGrace",
+        "ciWaitErrors",
         "ciStepTimeout",
         "ciSystemCommands",
         "doctorScanBytes",

@@ -279,12 +279,13 @@ def ci_problems(repo, sha, ignore=(), green=GREEN_RUNS):
     return report["problems"], report["unstarted"]
 
 
-def _waitable(report, cfg):
-    """True while the CI is worth polling again: pending, or not reported yet when check.yml runs on push."""
+def _waitable(report, cfg, waited=0.0, grace=0):
+    """True while the CI is worth polling again: pending, or not reported yet when check.yml runs on push and no more
+    than `ciWaitNoneGrace` seconds have passed (a commit that paths-ignore or branches-ignore skips never reports)."""
     problems = report["problems"]
     if report["pending"]:
         return True
-    return problems == [NO_CI] and cfg.get("ciOnPush") is not False
+    return problems == [NO_CI] and cfg.get("ciOnPush") is not False and waited < grace
 
 
 def origin_repo(root):
@@ -368,10 +369,19 @@ def main(argv=None):
         if args.wait:
             limit = config.ci_wait_timeout(cfg) if args.wait_timeout is None else args.wait_timeout
             interval = max(1, config.ci_wait_interval(cfg))
-            deadline = time.monotonic() + limit
-            while time.monotonic() < deadline and _waitable(report, cfg):
+            begin = time.monotonic()
+            deadline = begin + limit
+            grace = config.ci_wait_none_grace(cfg)
+            max_errors, errors = max(1, config.ci_wait_errors(cfg)), 0
+            while time.monotonic() < deadline and _waitable(report, cfg, time.monotonic() - begin, grace):
                 time.sleep(min(interval, max(0.0, deadline - time.monotonic())))
-                report = ci_report(repo, sha, ignore, green)
+                try:
+                    report = ci_report(repo, sha, ignore, green)
+                    errors = 0
+                except (ApiError, KeyError, TypeError, ValueError):
+                    errors += 1  # one failed poll is not the end: retry until the deadline, fail on repeated ones
+                    if errors >= max_errors:
+                        raise
     except (ApiError, KeyError, TypeError, ValueError) as exc:
         out["error"] = f"could not read the CI status: {exc}"
         return finish(2, f"ci-status: {out['error']}\nauthenticate (gh auth login, or export GITHUB_TOKEN) and retry: "

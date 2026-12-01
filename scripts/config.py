@@ -695,6 +695,16 @@ def ci_wait_interval(config):
     return _int_key(config, "ciWaitInterval")
 
 
+def ci_wait_none_grace(config):
+    """The `ciWaitNoneGrace` key (E121): seconds `ci-status.py --wait` waits for a commit no CI has reported on."""
+    return _int_key(config, "ciWaitNoneGrace")
+
+
+def ci_wait_errors(config):
+    """The `ciWaitErrors` key (E121): consecutive failed polls of `ci-status.py --wait` that make it give up."""
+    return _int_key(config, "ciWaitErrors")
+
+
 def ci_status_timeout(config):
     """The `ciStatusTimeout` key (A13): seconds a gh or curl call of ci-status.py may take (0 = no limit)."""
     return _int_key(config, "ciStatusTimeout")

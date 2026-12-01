@@ -28,6 +28,11 @@ case "$2" in
   */actions/jobs/*) [ -z "${GH_NO_JOB:-}" ] || { echo "gh: HTTP 404: Not Found (fake)" >&2; exit 1; }
     printf '%s' "$GH_JOB" ;;
   */commits/*/check-runs*) [ -z "${GH_SLOW:-}" ] || sleep "$GH_SLOW"
+    if [ -n "${GH_FLAKY:-}" ]; then  # E121: the first look works; the second fails (once, or for good with "always")
+      n="$(cat "$GH_FLAKY_COUNT" 2>/dev/null || echo 0)"; echo $((n + 1)) > "$GH_FLAKY_COUNT"
+      if [ "$n" -eq 1 ] || { [ "$GH_FLAKY" = always ] && [ "$n" -gt 1 ]; }; then echo "gh: HTTP 502: Bad Gateway (fake)" >&2; exit 1; fi
+      if [ "$n" -gt 1 ]; then printf '%s' "$GH_RUNS_AFTER"; else printf '%s' "$GH_RUNS"; fi; exit 0
+    fi
     if [ -n "${GH_RUNS_AFTER:-}" ]; then  # E108: the first look sees GH_RUNS, the later ones GH_RUNS_AFTER
       if [ -e "$GH_COUNT" ]; then printf '%s' "$GH_RUNS_AFTER"; else : > "$GH_COUNT"; printf '%s' "$GH_RUNS"; fi
     else printf '%s' "$GH_RUNS"; fi ;;
@@ -184,6 +189,32 @@ class CiStatus(unittest.TestCase):
         started = time.time()
         self.assertCi(self.ci("--wait", run=runs()), 1, "none")
         self.assertLess(time.time() - started, 5)
+
+    def test_wait_gives_up_on_a_commit_no_ci_reports_on_after_ciWaitNoneGrace(self):
+        # E121: a commit check.yml ignores (paths-ignore, branches-ignore) never reports; --wait must not poll 5400 s.
+        self.config({"ciWaitNoneGrace": 2, "ciWaitInterval": 1, "ciWaitTimeout": 120})
+        started = time.time()
+        code, out = self.ci("--wait", run={"total_count": 0, "check_runs": []})
+        self.assertEqual(code, 1, out)
+        self.assertIn("no CI has reported on this commit yet", out)
+        self.assertLess(time.time() - started, 30, "gave up after the grace, not after ciWaitTimeout")
+        self.config({"ciWaitNoneGrace": 0, "ciWaitInterval": 1, "ciWaitTimeout": 120})
+        started = time.time()
+        self.assertCi(self.ci("--wait", run={"total_count": 0, "check_runs": []}), 1, "no CI has reported")
+        self.assertLess(time.time() - started, 5)
+
+    def test_wait_retries_one_failed_poll_but_gives_up_on_repeated_ones(self):
+        # E121: a single ApiError inside the --wait loop is not exit 2; ciWaitErrors in a row are.
+        self.config({"ciWaitInterval": 1, "ciWaitErrors": 3})
+        pending, done = runs(("build", "success"), ("slow", None)), runs(("build", "success"), ("slow", "success"))
+        env = {"GH_RUNS_AFTER": json.dumps(done), "GH_FLAKY": "1", "GH_FLAKY_COUNT": str(self.tmp / "flaky")}
+        self.assertCi(self.ci("--wait", run=pending, env=env), 0, "green")
+        (self.tmp / "flaky").unlink()
+        env["GH_FLAKY"] = "always"
+        code, out = self.ci("--wait", run=pending, env=env)
+        self.assertEqual(code, 2, out)
+        self.assertIn("could not read the CI status", out)
+        self.assertEqual((self.tmp / "flaky").read_text().strip(), "4", "the first look plus three failed polls")
 
     def test_wait_timeout_must_not_be_negative(self):
         code, out = self.ci("--wait", "--wait-timeout", "-1")
