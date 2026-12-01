@@ -133,6 +133,15 @@ class Roadmap(unittest.TestCase):
         code, out, _ = self.run_cli("list", "0.6", "--status", "hecha")
         self.assertEqual(out, "E27  hecha (2026-11-11)  Otra\n")
 
+    def test_list_without_version_prints_the_open_rows_of_every_version(self):
+        self.write("docs/roadmap.md", ES + "\n## `0.7` «Otra»\n\n| Id | T | E |\n|---|---|---|\n"
+                   "| Q1 | fuera | pendiente |\n| Q2 | listo | hecha (2026-11-11) |\n")
+        code, out, err = self.run_cli("list")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(out.splitlines(), [
+            "0.6  D55  pendiente  `roadmap.py show` con `a | b` en código y \\| escapado",
+            "0.6  D5  en curso  Corta", "0.7  Q1  pendiente  fuera"])
+
     def test_list_unknown_version_says_how_to_find_the_sections(self):
         code, out, err = self.run_cli("list", "9.9")
         self.assertEqual((code, out), (1, ""))

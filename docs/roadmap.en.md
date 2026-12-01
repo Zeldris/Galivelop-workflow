@@ -103,7 +103,7 @@ In this order, because each step uses the previous one.
 | E105 | `gw-harvest`, `gw-init` and `agent-map.md`: the subagent clones the other repo in the scratchpad, not `add_repo` in the main session (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
 | E113 | `gw-update`: a `.gw-new` that only reflows paragraphs, update branch with the ledger set aside, tag and cloud clone path, `task.py current --clear` and `handoff.py set-row --create` (harvest of `0.10.1`, P2; user 2026-11-30; `0.10.1`) | done (2026-11-30) |
 | E114 | Warning for the missing local list (`requireNames`) in `doctor.py` and at start, `private-check.py --init-local` and the `harvest.py` message about `GW_LOCAL_JSON` (harvest of `0.10.1`, P3; user 2026-11-30; `0.10.1`) | done (2026-12-01) |
-| E115 | `roadmap.py list` of what is open across all versions, and `questions.py answer` with a non-open number says which are (harvest of `0.10.1`, P4; user 2026-11-30; `0.10.1`) | pending |
+| E115 | `roadmap.py list` of what is open across all versions, and `questions.py answer` with a non-open number says which are (harvest of `0.10.1`, P4; user 2026-11-30; `0.10.1`) | done (2026-12-01) |
 | E116 | Review quality: `reviewed.sh` rejects a sweep without its minor findings, `/code-review medium` recipe and cost of the nested `gw-reviewer` subagent, reminder of the project file (harvest of `0.10.1`, P5; user 2026-11-30; `0.10.1`) | pending |
 | E117 | `push.sh` shows the CI of the last push (harvest of `0.10.1`, P6; user 2026-11-30; `0.10.1`) | pending |
 | E118 | Rendered `AGENTS.md` at 154 lines: trim the template or raise the `instructionLines` warning (harvest of `0.10.1`, P7; user 2026-11-30; `0.10.1`) | pending |

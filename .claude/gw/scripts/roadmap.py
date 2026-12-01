@@ -12,6 +12,9 @@
                                           # `ID  status  first 80 chars of the description`; --status keeps the
                                           # rows whose status contains TEXT (case-insensitive)
 
+  python3 roadmap.py list                 # no VERSION: the open rows (status starting with an `open` word) of every
+                                          # version: `VERSION  ID  status  description` (E115)
+
   python3 roadmap.py check                # every version section has the same row ids in every file of `roadmapFiles`
                                           # (D105); versions match by the heading's first code span, not its text;
                                           # exit 1 lists, per version, the ids each file lacks; no-op with < 2 files
@@ -157,6 +160,27 @@ def open_rows(root, files, version):
     return [r for r in list_rows(root, files, version) if r[1].lower().startswith(tuple(words))] if words else []
 
 
+def all_versions(root, files):
+    """The versions of the `## ` headings of the first file, in order, without repeats (E115)."""
+    try:
+        lines = (root / files[0]["path"]).read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        raise RoadmapError(f"cannot read {files[0]['path']} ({exc.strerror}); fix roadmapFiles in .claude/gw.json")
+    out = []
+    for line in lines:
+        first = re.match(r"## `([^`]+)`", line)
+        if first and first.group(1) not in out:
+            out.append(first.group(1))
+    return out
+
+
+def cmd_list_open(root, files):
+    """Print `VERSION  ID  status  description[:80]` for every open row of every version (E115)."""
+    for version in all_versions(root, files):
+        for rid, st, desc in open_rows(root, files, version):
+            print(f"{version}  {rid}  {st}  {desc}")
+
+
 def cmd_list(root, files, version, status):
     """Print `ID  status  description[:80]` for each table row in the section(s) of `version` in the first file."""
     for rid, st, desc in list_rows(root, files, version, status):
@@ -252,6 +276,13 @@ def main(argv=None):
     if args.command == "check":
         try:
             cmd_check(root, files)
+        except RoadmapError as exc:
+            print(f"roadmap: {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if args.command == "list" and not args.task and files:
+        try:
+            cmd_list_open(root, files)
         except RoadmapError as exc:
             print(f"roadmap: {exc}", file=sys.stderr)
             return 1
