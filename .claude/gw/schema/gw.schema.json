@@ -304,6 +304,12 @@
       "default": 80,
       "description": "A13: lines of the template diff apply.py prints for a seeded file the project edited (the rest is counted)."
     },
+    "applyFetchTimeout": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 60,
+      "description": "E121: seconds apply.py waits for the git fetch of the workflow tag of the installed version in a shallow clone; 0 = no limit. A failed or timed-out fetch only warns."
+    },
     "doctorScanBytes": {
       "type": "integer",
       "minimum": 1000,
@@ -496,6 +502,7 @@
         "scoutMaxAgeDays",
         "harvest",
         "applyDiffLines",
+        "applyFetchTimeout",
         "ciGreenConclusions",
         "ciStatusTimeout",
         "ciWaitTimeout",

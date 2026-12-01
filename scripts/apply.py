@@ -346,8 +346,12 @@ def is_exec(path):
     return bool(path.stat().st_mode & stat.S_IXUSR)
 
 
-def git(root, *args):
-    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+def git(root, *args, timeout=None):
+    """(exit code, stdout); with `timeout` seconds (None or 0 = no limit) a call that takes longer is stopped: (124, "")."""
+    try:
+        r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=timeout or None)
+    except subprocess.TimeoutExpired:
+        return 124, ""
     return r.returncode, r.stdout.strip()
 
 
@@ -527,7 +531,13 @@ class Plan:
             return
         if git(WORKFLOW, "rev-parse", "--is-shallow-repository")[1] != "true":
             return
-        git(WORKFLOW, "fetch", "--depth", "1", "origin", "tag", f"v{found}")
+        limit = config.apply_fetch_timeout(self.cfg)  # applyFetchTimeout (E121); the schema default for an empty cfg
+        code = git(WORKFLOW, "fetch", "--depth", "1", "origin", "tag", f"v{found}", timeout=limit)[0]
+        if code != 0:
+            why = f"took over {limit}s (applyFetchTimeout in .claude/gw.json)" if code == 124 else f"failed (exit {code})"
+            self.warnings.append(f"could not fetch the tag v{found} of the workflow clone ({why}), so the template diff "
+                                 f"of that version is not shown; fetch it and run again: git -C {WORKFLOW} fetch --depth 1 "
+                                 f"origin tag v{found}")
 
     def template_at(self, rel, found):
         """The rendered template of `rel` as it was at workflow version `found` (git tag v<found>), or None."""
@@ -2051,13 +2061,15 @@ def apply(plan):
             print("apply: could not set core.hooksPath; set it by hand: git config core.hooksPath .githooks")
 
 
-ROADMAP_ID = re.compile(r"^\s*(?:[-*]|\|)\s*(?:\[[ xX]\]\s*)?(?:~~)?\s*(?:\*\*)?`?([A-Z]{1,5})(-?)(\d+)[a-z]?\b", re.M)
+ROADMAP_ID = re.compile(r"^\s*([-*]|\|)\s*(?:\[[ xX]\]\s*)?(?:~~)?\s*(?:\*\*)?`?([A-Z]{1,5})(-?)(\d+)[a-z]?\b", re.M)
 
 
 def derive_task_id(text):
     """The `taskId` regex for the ids that open the rows or list items of a roadmap (`| D12 |`, `- [ ] AB-3`), or None
     when it has none. One prefix: `D\\d+[a-z]?`; several: `(?:A|B)\\d+[a-z]?`; the hyphen only when every id has it."""
-    found = ROADMAP_ID.findall(text)
+    # E121: a table row (`| X |`) may open with any prefix; a list item only with an id-shaped one (`AB-3`, `D12`), so
+    # `- HTTP2 support` is no prefix.
+    found = [f[1:] for f in ROADMAP_ID.findall(text) if f[0] == "|" or f[2] == "-" or len(f[1]) == 1]
     if not found:
         return None
     prefixes = sorted({f[0] for f in found})
@@ -2100,7 +2112,7 @@ def init_config(args, version, root=None):
         new["agentSignatures"] = args.agent_signatures == "true"
     if args.project_skill_prefix is not None:
         new["projectSkillPrefix"] = args.project_skill_prefix
-    if args.task_id_from:
+    if args.task_id_from and not args.task_id:  # --task-id wins: a missing roadmap then aborts nothing
         src = Path(args.task_id_from)
         if root is not None and not src.is_absolute():
             src = root / src

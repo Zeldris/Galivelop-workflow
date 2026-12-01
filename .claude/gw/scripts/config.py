@@ -754,6 +754,11 @@ def doctor_scan_bytes(config):
     return _int_key(config, "doctorScanBytes")
 
 
+def apply_fetch_timeout(config):
+    """The `applyFetchTimeout` key (E121): seconds apply.py waits for `git fetch` of a workflow tag (0 = no limit)."""
+    return _int_key(config, "applyFetchTimeout")
+
+
 def apply_diff_lines(config):
     """The `applyDiffLines` key (A13): the lines of template diff apply.py prints for a seeded file."""
     return _int_key(config, "applyDiffLines")

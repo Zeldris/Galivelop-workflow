@@ -11,6 +11,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import time
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -3000,6 +3001,21 @@ class GitignoreBlock(unittest.TestCase):
         self.assertNotEqual(code, 0, out)
         self.assertIn("has no task ids", out)
 
+    def test_init_task_id_from_ignores_list_items_that_are_not_ids(self):  # E121
+        self.p.write("R.md", "- HTTP2 support\n- NASA launch\n| INS-1 | a |\n- [ ] INS-2 b\n- D12 c\n")
+        code, out = self.init("--task-id-from", "R.md")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], r"(?:D|INS)-?\d+[a-z]?")
+        self.p.write("S.md", "- HTTP2 support\n")
+        code, out = self.init("--task-id-from", "S.md")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("has no task ids", out)
+
+    def test_init_task_id_flag_skips_a_missing_roadmap(self):  # E121: --task-id wins, so --task-id-from is not read
+        code, out = self.init("--task-id-from", "missing.md", "--task-id", "X-\\d+")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], "X-\\d+")
+
     def test_init_task_id_flag_beats_the_derived_one(self):
         self.p.write("R.md", "| D1 | a |\n")
         code, out = self.init("--task-id-from", "R.md", "--task-id", "X-\\d+")
@@ -3334,6 +3350,26 @@ class TemplateAtFallback(unittest.TestCase):
                                            capture_output=True).returncode, 0)
         self.apply.WORKFLOW = clone
         self.assertEqual(self.plan("es").template_at("a.md", "0.1.0"), b"es a")
+
+    def test_a_failed_tag_fetch_warns_and_a_slow_git_is_stopped(self):  # E121
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@e", GIT_COMMITTER_NAME="t",
+                   GIT_COMMITTER_EMAIL="t@e")
+        clone = self.tmp / "shallow"
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "--no-tags", f"file://{self.flow}", str(clone)],
+                       check=True, env=env, capture_output=True)
+        subprocess.run(["git", "-C", str(clone), "remote", "set-url", "origin", str(self.tmp / "gone")], check=True)
+        self.apply.WORKFLOW = clone
+        plan = self.plan("es")
+        self.assertIsNone(plan.template_at("a.md", "0.1.0"))
+        self.assertEqual(len(plan.warnings), 1, plan.warnings)
+        self.assertIn("could not fetch the tag v0.1.0", plan.warnings[0])
+        self.assertIn("failed (exit", plan.warnings[0])
+        self.assertIn("git -C", plan.warnings[0])
+        # the timeout: a git that outlasts it is stopped and reported as 124
+        started = time.monotonic()
+        code, _ = self.apply.git(self.flow, "-c", "alias.slp=!sleep 20", "slp", timeout=1)
+        self.assertEqual(code, 124)
+        self.assertLess(time.monotonic() - started, 10)
 
     def test_a_language_with_a_folder_never_takes_an_english_file(self):
         self.assertEqual(self.plan("es").template_at("a.md", "0.1.0"), b"es a")
