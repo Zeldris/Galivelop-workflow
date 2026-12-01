@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-01 — E121: ci-status --wait con margen para un commit sin CI (ciWaitNoneGrace) y reintento de consultas fallidas (ciWaitErrors); fullCheckSkipKeys de la plantilla igual al schema
-2. 2026-12-01 — E121: push.sh corta la lectura informativa del CI previo a pushLsRemoteTimeout (test en test_push.py)
-3. 2026-11-27 — E28 cerrada: revisión de seguridad con todas las recomendaciones del usuario (Q-43 a Q-47). Arreglados A1, B1-B4, C1-C4 (acciones por SHA, permisos de solo lectura, checkout sin token), D3-D5, E1, E2, E4 y E3 acotado, con tests; D1, D2, D6 y D7 y los límites de careful y de la guarda de PR, en `config.md`; F1-F4, firmas y otros menores, a `pending.md`.
-4. 2026-11-27 — E28: B43, B62, D180, B63 y D181 hechos antes de E28 (D181 sin revisar: va en la revisión del bloque)
-5. 2026-11-26 — Fase 2 de la `0.9.1`: `/gw-opt-tokens` y `/retro` (`docs/records/retro-2026-11-26-release-0-9-1.md`), aprobadas por el usuario. Aplicadas B59 (el check para en segundos en un clon superficial, `tests/test_check_shallow.py`), B60 (el encargo de `gw-orchestrate-dealer` nombra `task.py log`) y B61 (`review-scope.py --worktree` en los `config.md`); B58 (`checkCacheIgnore`: la caché del check ignora el ledger, `check-green.sh strip`); B62 (aviso de `Findings:`) y D180 (barrido de `whole-read.py`) a la `0.10`. Versión `0.9.1` subida (`8ee45f27`).
+1. 2026-12-01 — E121: handoff.py set-row --create no sale de la sección de estado (crea la tabla si falta)
+2. 2026-12-01 — E121: ci-status --wait con margen para un commit sin CI (ciWaitNoneGrace) y reintento de consultas fallidas (ciWaitErrors); fullCheckSkipKeys de la plantilla igual al schema
+3. 2026-12-01 — E121: push.sh corta la lectura informativa del CI previo a pushLsRemoteTimeout (test en test_push.py)
+4. 2026-11-27 — E28 cerrada: revisión de seguridad con todas las recomendaciones del usuario (Q-43 a Q-47). Arreglados A1, B1-B4, C1-C4 (acciones por SHA, permisos de solo lectura, checkout sin token), D3-D5, E1, E2, E4 y E3 acotado, con tests; D1, D2, D6 y D7 y los límites de careful y de la guarda de PR, en `config.md`; F1-F4, firmas y otros menores, a `pending.md`.
+5. 2026-11-27 — E28: B43, B62, D180, B63 y D181 hechos antes de E28 (D181 sin revisar: va en la revisión del bloque)
 
 ## Pendiente
 

@@ -1290,6 +1290,19 @@ class HandoffSetRow(Base):
         self.assertEqual(lines[lines.index(self.row("feat-b")) + 1], self.row("feat-c"))
         self.assertEqual(self.p.script("handoff.py", "check")[0], 0)
 
+    def test_set_row_create_without_branch_rows_stays_in_the_state_section(self):  # E121
+        self.p.branch("feat-c")
+        text = ("# Log\n\n## Estado actual\n\nSin tabla aún.\n\n## Otra sección\n\n| a | b |\n|---|---|\n| x | y |\n")
+        self.p.write(LOG, text)
+        code, out = self.p.script("handoff.py", "set-row", "--create", "new")
+        self.assertEqual(code, 0, out)
+        got = (self.p.work / LOG).read_text()
+        state, other = got.split("## Otra sección")
+        self.assertIn("| **Tarea en curso · `feat-c`** | new |", state, "the row is in the state section")
+        self.assertIn("| Campo | Valor |", state)
+        self.assertNotIn("feat-c", other, "not in another section's table")
+        self.assertIn("| x | y |", other)
+
     def test_set_row_and_close_row_set_todays_date_in_the_updated_row(self):  # D154
         today = datetime.date.today().isoformat()
         self.p.branch("feat-a")

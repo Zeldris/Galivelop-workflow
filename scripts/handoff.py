@@ -1150,11 +1150,16 @@ def rewrite_row(ctx, branch, text, create=False):
             at = next((i for i, l in enumerate(lines) if STATE_HEADING.match(l)), None)
             if at is None:
                 return 0, None
-            while at + 1 < len(lines) and not lines[at + 1].startswith("|"):
-                at += 1
-            while at + 1 < len(lines) and lines[at + 1].startswith("|"):
-                at += 1
-            label = "Task in progress" if log_is_english(ctx) else "Tarea en curso"
+            end = next((j for j in range(at + 1, len(lines)) if lines[j].startswith("#")), len(lines))
+            table = [j for j in range(at + 1, end) if lines[j].startswith("|")]  # only the state section's own table
+            english = log_is_english(ctx)
+            if table:
+                at = table[-1]
+            else:  # E121: no table there: make one, never put the row in another section's table
+                head = ["", "| Field | Value |", "|---|---|"] if english else ["", "| Campo | Valor |", "|---|---|"]
+                lines[at + 1:at + 1] = head
+                at += len(head)
+            label = "Task in progress" if english else "Tarea en curso"
         new = f"| **{label} · `{branch}`** | {text} |"
         lines.insert(at + 1, new)
         hit = 1
