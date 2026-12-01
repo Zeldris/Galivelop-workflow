@@ -60,8 +60,11 @@ class Doctor(Snapshot):
         (path / ".claude-plugin" / "plugin.json").write_text('{"name": "galivelop-workflow"}')
         return path
 
+    local_names = '{"privateNames": ["acme"]}'  # E114: the list that requireNames asks for; None = no list
+
     def doctor(self, *args):
-        return self.p.run("python3", str(self.p.scripts / "doctor.py"), *args, cwd=self.tmp)
+        env = {"GW_LOCAL_JSON": self.local_names} if self.local_names else None
+        return self.p.run("python3", str(self.p.scripts / "doctor.py"), *args, cwd=self.tmp, env=env)
 
     def settings(self):
         return json.loads((self.p.work / ".claude" / "settings.json").read_text())
@@ -84,6 +87,16 @@ class Doctor(Snapshot):
         code, out = self.doctor("--json")
         items = json.loads(out)
         self.assertTrue(items and all(i["status"] == "OK" for i in items), out)
+
+    def test_missing_local_names_list_warns_early(self):
+        # E114: a project that needs the list (requireNames "protected") is told before the first push to main.
+        self.local_names = None
+        line = self.assertLine(self.doctor()[1], "WARN", "private names", "no local list")
+        self.assertIn("--init-local", line)
+        self.assertIn("not a path", line)
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        self.p.write(".claude/gw.json", json.dumps(dict(cfg, privateCheck={"requireNames": "never"})))
+        self.assertNotIn("private names", self.doctor()[1])
 
     def test_git_user_in_author_deny_warns(self):
         # E41: no line with an empty authorDeny; a warning with the fix when user.name or user.email matches.

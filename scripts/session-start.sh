@@ -146,6 +146,13 @@ else
   if [ -f "$here/metrics.py" ]; then
     python3 "$here/metrics.py" alert --root "$root" 2>/dev/null | while IFS= read -r line; do warn "$line"; done
   fi
+  if [ -f "$here/private-check.py" ]; then
+    # E114: the local list of private names missing, told at the start instead of at the first push to main
+    pdest="$(python3 "$config" --root "$root" get protectedBranch 2>/dev/null)"
+    if [ -n "$pdest" ] && ! pmsg="$(python3 "$here/private-check.py" --root "$root" --names-required --dest "$pdest" 2>&1)"; then
+      warn "$(printf '%s' "$pmsg" | head -n 2 | tr '\n' ' ')- fix it now: python3 $here/private-check.py --root $root --init-local"
+    fi
+  fi
   lang_err="$(mktemp 2>/dev/null)" || lang_err=/dev/null
   if agent_lang="$(python3 "$config" --root "$root" agent-language 2>"$lang_err")" && [ -n "$agent_lang" ]; then
     echo "Agent language: $agent_lang"
