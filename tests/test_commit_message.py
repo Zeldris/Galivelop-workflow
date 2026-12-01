@@ -261,7 +261,7 @@ class Refs(Msg):
 
     def test_the_refusal_prints_the_whole_final_trailer_block(self):
         self.refused("work\n\nFindings: 3\n\nRefs: D11\nSiguiente: x",
-                     "the final trailer block should be:\n  Refs: D11\n  Siguiente: x\n  Findings: 3\n")
+                     "the final trailer block should be:\n  Refs: D11\n  Findings: 3\n  Siguiente: x\n")
 
     def test_the_configured_trailer_names_are_followed(self):
         self.configure(metrics={"quality": {"findingsTrailer": "Hallazgos"}})

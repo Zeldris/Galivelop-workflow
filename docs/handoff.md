@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-01 — E121: apply.py con applyFetchTimeout y aviso en fetch_tag; --task-id-from no se lee con --task-id y solo toma prefijos de filas de tabla o ítems con forma de id
-2. 2026-12-01 — E121: handoff.py set-row --create no sale de la sección de estado (crea la tabla si falta)
-3. 2026-12-01 — E121: ci-status --wait con margen para un commit sin CI (ciWaitNoneGrace) y reintento de consultas fallidas (ciWaitErrors); fullCheckSkipKeys de la plantilla igual al schema
-4. 2026-12-01 — E121: push.sh corta la lectura informativa del CI previo a pushLsRemoteTimeout (test en test_push.py)
-5. 2026-11-27 — E28 cerrada: revisión de seguridad con todas las recomendaciones del usuario (Q-43 a Q-47). Arreglados A1, B1-B4, C1-C4 (acciones por SHA, permisos de solo lectura, checkout sin token), D3-D5, E1, E2, E4 y E3 acotado, con tests; D1, D2, D6 y D7 y los límites de careful y de la guarda de PR, en `config.md`; F1-F4, firmas y otros menores, a `pending.md`.
+1. 2026-12-01 — E121: commit-message.py sugiere Findings:/Retries: antes de Siguiente:
+2. 2026-12-01 — E121: apply.py con applyFetchTimeout y aviso en fetch_tag; --task-id-from no se lee con --task-id y solo toma prefijos de filas de tabla o ítems con forma de id
+3. 2026-12-01 — E121: handoff.py set-row --create no sale de la sección de estado (crea la tabla si falta)
+4. 2026-12-01 — E121: ci-status --wait con margen para un commit sin CI (ciWaitNoneGrace) y reintento de consultas fallidas (ciWaitErrors); fullCheckSkipKeys de la plantilla igual al schema
+5. 2026-12-01 — E121: push.sh corta la lectura informativa del CI previo a pushLsRemoteTimeout (test en test_push.py)
 
 ## Pendiente
 
