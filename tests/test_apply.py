@@ -3367,7 +3367,7 @@ class TemplateAtFallback(unittest.TestCase):
         self.assertIn("git -C", plan.warnings[0])
         # the timeout: a git that outlasts it is stopped and reported as 124
         started = time.monotonic()
-        code, _ = self.apply.git(self.flow, "-c", "alias.slp=!sleep 20", "slp", timeout=1)
+        code, _ = self.apply.git(self.flow, "-c", "alias.slp=!sleep 20", "slp", timeout=1)  # not a wait: the limit under test
         self.assertEqual(code, 124)
         self.assertLess(time.monotonic() - started, 10)
 

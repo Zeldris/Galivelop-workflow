@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-01 — E121: commit-message.py sugiere Findings:/Retries: antes de Siguiente:
-2. 2026-12-01 — E121: apply.py con applyFetchTimeout y aviso en fetch_tag; --task-id-from no se lee con --task-id y solo toma prefijos de filas de tabla o ítems con forma de id
-3. 2026-12-01 — E121: handoff.py set-row --create no sale de la sección de estado (crea la tabla si falta)
-4. 2026-12-01 — E121: ci-status --wait con margen para un commit sin CI (ciWaitNoneGrace) y reintento de consultas fallidas (ciWaitErrors); fullCheckSkipKeys de la plantilla igual al schema
-5. 2026-12-01 — E121: push.sh corta la lectura informativa del CI previo a pushLsRemoteTimeout (test en test_push.py)
+1. 2026-12-01 — E121: test de apply con el límite marcado como no-espera (test_waits)
+2. 2026-12-01 — E121: commit-message.py sugiere Findings:/Retries: antes de Siguiente:
+3. 2026-12-01 — E121: apply.py con applyFetchTimeout y aviso en fetch_tag; --task-id-from no se lee con --task-id y solo toma prefijos de filas de tabla o ítems con forma de id
+4. 2026-12-01 — E121: handoff.py set-row --create no sale de la sección de estado (crea la tabla si falta)
+5. 2026-12-01 — E121: ci-status --wait con margen para un commit sin CI (ciWaitNoneGrace) y reintento de consultas fallidas (ciWaitErrors); fullCheckSkipKeys de la plantilla igual al schema
 
 ## Pendiente
 
