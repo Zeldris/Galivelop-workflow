@@ -444,6 +444,7 @@
         "subagentCounterStaleDays",
         "subagentTranscriptBytes",
         "subagentCapAction",
+        "subagentProjectNote",
         "contextGuard",
         "doctorTestDirsIgnore",
         "commitFormat",
@@ -1472,10 +1473,13 @@
         "filePattern": {"type": "string", "minLength": 1, "default": "(^|/)retro-[^/]*\\.md$"},
         "statusMarker": {"type": "string", "minLength": 1, "default": "(Estado|Status)"},
         "decidedWords": {"type": "string", "minLength": 1, "default": "aplicad[ao]s?|rechazad[ao]s?|aplazad[ao]s?|decidid[ao]s?|aprobad[ao]s?|applied|rejected|deferred|decided|approved"},
-        "pendingWords": {"type": "string", "minLength": 1, "default": "pendientes?|pending|undecided|sin decidir|aún no|not yet"}
+        "pendingWords": {"type": "string", "minLength": 1, "default": "pendientes?|pending|undecided|sin decidir|aún no|not yet"},
+        "sweepHeading": {"type": "string", "minLength": 1, "default": "^#+ .*(Barrido|Sweep)"},
+        "sweepNone": {"type": "string", "minLength": 1, "default": "ningún script|no script"},
+        "sweepMinItems": {"type": "integer", "minimum": 1, "default": 2}
       },
-      "default": {"filePattern": "(^|/)retro-[^/]*\\.md$", "statusMarker": "(Estado|Status)", "decidedWords": "aplicad[ao]s?|rechazad[ao]s?|aplazad[ao]s?|decidid[ao]s?|aprobad[ao]s?|applied|rejected|deferred|decided|approved", "pendingWords": "pendientes?|pending|undecided|sin decidir|aún no|not yet"},
-      "description": "How reviewed.sh (requireRetro) finds and reads a retro, as regexes in the common subset of grep -E and Python re: filePattern (matched in the path of each file the branch adds), statusMarker (the text after the opening ** of the line that starts the status paragraph), decidedWords (whole words that record the decision) and pendingWords (words that cancel it, in any position of that paragraph). Each key falls back to its default."
+      "default": {"filePattern": "(^|/)retro-[^/]*\\.md$", "statusMarker": "(Estado|Status)", "decidedWords": "aplicad[ao]s?|rechazad[ao]s?|aplazad[ao]s?|decidid[ao]s?|aprobad[ao]s?|applied|rejected|deferred|decided|approved", "pendingWords": "pendientes?|pending|undecided|sin decidir|aún no|not yet", "sweepHeading": "^#+ .*(Barrido|Sweep)", "sweepNone": "ningún script|no script", "sweepMinItems": 2},
+      "description": "How reviewed.sh (requireRetro) finds and reads a retro, as regexes in the common subset of grep -E and Python re: filePattern (matched in the path of each file the branch adds), statusMarker (the text after the opening ** of the line that starts the status paragraph), decidedWords (whole words that record the decision) and pendingWords (words that cancel it, in any position of that paragraph); E116: sweepHeading (a heading of the retro that opens a sweep proposal), sweepMinItems (how many list items under it list the minors it clears) and sweepNone (words that say no script has enough, instead). Each key falls back to its default."
     },
     "redWithoutFix": {
       "type": "object",
@@ -1509,6 +1513,11 @@
       "minimum": 0,
       "default": 30,
       "description": "Seconds each `git ls-remote` of push.sh (the check that the remote has the pushed commit) may take before it counts as unreadable (D94); 0 = no limit."
+    },
+    "subagentProjectNote": {
+      "type": "boolean",
+      "default": true,
+      "description": "E116: with true, the first subagent call of a session gets one reminder (subagent-cap.py) to read the project file of gw-orchestrate-dealer and of gw-selector (.claude/gw/<skill>.md) when it exists, since the skills say 'if it exists' and a session that does not look misses it; false: no reminder."
     },
     "pushShowCi": {
       "type": "boolean",

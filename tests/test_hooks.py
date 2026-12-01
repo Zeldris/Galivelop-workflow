@@ -3585,6 +3585,26 @@ class ReviewedSpanishWithRetro(Base):
         self.assertIn("$.retro.decidedWords", out)
         self.assertIn("common subset", out)
 
+    def test_e116_sweep_proposal_without_its_minors_refused(self):
+        head = "# Retro\n\n**Estado:** aprobada\n\n"
+        code, out = self.retro_file("retro-2026-10-30.md", head + "## Barrido de leves\n\nSe hará más adelante.\n")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("without listing the minors it clears", out)
+        code, out = self.retro_file("retro-2026-10-31.md", head + "## Barrido de leves\n\n- solo uno\n\n## Otro\n\n- a\n- b\n")
+        self.assertNotEqual(code, 0, out)                # the items of the next heading do not count
+        self.assertIn("at least 2", out)
+
+    def test_e116_sweep_with_minors_or_none_accepted(self):
+        head = "# Retro\n\n**Estado:** aprobada\n\n"
+        code, out = self.retro_file("retro-2026-11-01.md", head + "## Sweep of minors\n\n1. B1 (a.py)\n2. B2 (a.py)\n")
+        self.assertEqual(code, 0, out)
+        self.p.git("reset", "-q", "--hard", "HEAD~1")
+        code, out = self.retro_file("retro-2026-11-02.md", head + "## Barrido\n\nNingún script tiene dos leves abiertos.\n")
+        self.assertEqual(code, 0, out)
+        self.p.git("reset", "-q", "--hard", "HEAD~1")
+        code, out = self.retro_file("retro-2026-11-03.md", head + "## Sin propuesta\n\nNada.\n")
+        self.assertEqual(code, 0, out)                   # no sweep heading: nothing to check
+
     def test_applied_retro_accepted_and_spanish_subject(self):
         code, out = self.retro("aplicada (propuestas 1 y 2), la 3 rechazada")
         self.assertEqual(code, 0, out)
