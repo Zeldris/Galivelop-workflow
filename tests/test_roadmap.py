@@ -218,6 +218,24 @@ class Roadmap(unittest.TestCase):
         self.assertEqual(code, 0, err)  # Spanish `**en curso**`, English plain `in progress`
         self.assertIn("| D5 | Corta | hecho (2026-01-02) |", self.read("docs/roadmap.md"))
 
+    def test_open_rows_strip_markup_and_skip_the_filler_row(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import roadmap
+        self.write("docs/roadmap.md", ES.replace("| D5 | Corta | en curso |", "| D5 | Corta | **En curso** |")
+                   + "| — | — | — |\n")
+        ids = [r[0] for r in roadmap.open_rows(self.tmp, FILES, "0.6")]
+        self.assertEqual(ids, ["D55", "D5"])  # `**En curso**` is open; the «—» row is no task
+        self.assertEqual(roadmap.FILLER_IDS, {"", "—", "–", "-"})
+
+    def test_an_own_row_sent_to_another_version_is_listed_under_its_destination_only(self):
+        self.write("docs/roadmap.md", ES + "| E95 | Barrido, para el parche `0.6.1` (retro de la `0.6`) | pendiente |\n")
+        code, out, err = self.run_cli("list", "0.6")
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("E95", out)
+        self.assertIn("D55", out)
+        code, out, err = self.run_cli("list", "0.6.1")
+        self.assertEqual((code, [l.split()[0] for l in out.splitlines()]), (0, ["E95"]), err)
+
     def test_a_task_that_is_not_open_is_refused_unless_forced(self):
         code, _, err = self.run_cli("done", "E27", "--date", "2026-11-12")
         self.assertEqual(code, 1)

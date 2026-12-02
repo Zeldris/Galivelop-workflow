@@ -695,10 +695,13 @@ class RoadmapEdits(Base):  # E123: an in-place edit (sed -i, perl -i) of a roadm
              "sed --in-place 's/a/b/' docs/roadmap.md", "sed --in-place=.bak -e 's/a/b/' docs/roadmap.md",
              "sed -Ei 's/a/b/' docs/roadmap.md", "perl -pi -e 's/a/b/' docs/roadmap.md",
              "perl -i -pe 's/a/b/' docs/roadmap.md", "perl -i.bak -pe 's/a/b/' docs/roadmap.md",
+             "perl -0pi -e 's/a/b/' docs/roadmap.md", "perl -0777pi -e 's/a/b/' docs/roadmap.md",
+             "perl -lpi -e 's/a/b/' docs/roadmap.md",
              "cd docs && sed -i 's/a/b/' roadmap.md", "sed -i 's/a/b/' docs/roadmap.*",
              "git status; sudo sed -i 's/a/b/' docs/roadmap.en.md")
     KEEP = ("sed -n 1,10p docs/roadmap.md", "grep -n E123 docs/roadmap.md", "sed -i 's/a/b/' docs/other.md",
-            "perl -pi -e 's/a/b/' docs/other.md", "perl -pe 's/a/b/' docs/roadmap.md > /dev/null",
+            "perl -pi -e 's/a/b/' docs/other.md", "perl -0777pe 's/a/b/' docs/roadmap.md",
+            "perl -lne 'print' docs/roadmap.md", "perl -pe 's/a/b/' docs/roadmap.md > /dev/null",
             "sed 's/a/b/' docs/roadmap.md > out.md", "sed -n -e 's/a/b/p' docs/roadmap.md | head -n 3")
 
     def setUp(self):

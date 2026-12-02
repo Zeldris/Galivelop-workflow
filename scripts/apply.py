@@ -893,12 +893,21 @@ def plan_gitignore(plan, init=False):
             try:
                 existing = current.decode("utf-8")
             except UnicodeDecodeError:
+                if not init:  # --update warns and goes on; --init stays strict
+                    plan.warnings.append(f"{path} is not UTF-8, so the .gitignore block is not refreshed; convert it "
+                                         f"(e.g. iconv -f cp1252 -t utf-8 {path}) and rerun: python3 "
+                                         f"{Path(__file__).resolve()} {plan.root} --init")
+                    return
                 raise ApplyError(f"apply: {path} is not UTF-8, so the .gitignore block is not written (it would "
                                  f"change the bytes of your patterns); convert it (e.g. iconv -f cp1252 -t utf-8 "
                                  f"{path}) and rerun: python3 {Path(__file__).resolve()} {plan.root} --init")
             text = with_gitignore_block(existing, gitignore_block(stacks) if stacks else "")
         except ApplyError as exc:
-            raise ApplyError(str(exc).replace("{root}", str(plan.root)))
+            message = str(exc).replace("{root}", str(plan.root))
+            if not init:  # --update warns and goes on without the block
+                plan.warnings.append(message.removeprefix("apply: "))
+                return
+            raise ApplyError(message)
         if text.encode() != current:
             current = text.encode()
             notes.append(f".gitignore block for {', '.join(stacks)}" if stacks else ".gitignore block removed (no stack)")
@@ -1891,8 +1900,11 @@ def build(root, version, update, extra_skills, cfg, personal=True, check=False, 
                 plan.orphans.extend(Path(default_agents) / name / f for f in files_under(root / default_agents / name))
     # Skills adapted from Matt Pocock's say "license: MIT (see LICENSE-mattpocock-skills)": the file goes with them.
     if not self_apply:
-        plan_old_skills(plan, wanted_skills, skill_dirs)
+        plan_old_skills(plan, wanted_skills, skill_dirs + ([Path(default_agents)] if default_agents
+                                                           and Path(default_agents) not in skill_dirs else []))
         plan_old_skill_files(plan, wanted_skills)
+    if default_agents and Path(default_agents) not in skill_dirs and (root / default_agents / SKILL_LICENSE).is_file():
+        plan.orphans.append(Path(default_agents) / SKILL_LICENSE)  # its skills are orphans above; so is their license
     if any(SKILL_LICENSE in (WORKFLOW / "skills" / n / "SKILL.md").read_text(encoding="utf-8") for n in wanted_skills):
         for base in skill_dirs:
             plan.file(WORKFLOW / SKILL_LICENSE, base / SKILL_LICENSE)
