@@ -365,17 +365,21 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-41
 - Refs: B43
-- Status: open
+- Status: answered
 - Asked: 2026-11-26
 - Question: B43: ¿qué sección de la ficha cuenta como aceptación en trace.py? a) Acceptance o la tercera de sections; b) una clave nueva en gw.json
 - Recommendation: a) Acceptance si está en taskRecord.sections; si no, la tercera
+- Answer: a
+- Answered: 2026-12-02
 
 ## Q-42
 - Refs: B43
-- Status: open
+- Status: answered
 - Asked: 2026-11-26
 - Question: B43: contract_errors y entry_text de task.py siguen fijando Acceptance; ¿se apunta como leve de la 0.10?
 - Recommendation: apuntarlo como leve 0.10 en pending.md, fuera de B43
+- Answer: ok
+- Answered: 2026-12-02
 
 ## Q-43
 - Refs: E28
@@ -613,14 +617,18 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-69
 - Refs: E29
-- Status: open
+- Status: answered
 - Asked: 2026-12-02
 - Question: docs/proposals/state.json:2-3 publica la cuenta de GitHub de la autora junto a private-project-1, y private-check.py --all falla con la lista de gw.local.json; ¿cómo se arregla?
 - Recommendation: cambiar esas claves por el alias sin la cuenta y que harvest.py las guarde ya anonimizadas (tarea nueva)
+- Answer: a
+- Answered: 2026-12-02
 
 ## Q-70
 - Refs: E29
-- Status: open
+- Status: answered
 - Asked: 2026-12-02
 - Question: El nombre real de private-project-1 sigue en 25 mensajes de commit y en archivos de ramas subidas (claude/galivelop-workflow-inicio, que es la rama por defecto, version/1.0.0, ccr-05edcf12-0gntze, ccr-6dfbc880-ddr41g, ccr-76251061-b1yiwq); ¿qué se hace?
 - Recommendation: como mínimo, borrar las ramas viejas que ya no sirven y poner main como rama por defecto; reescribir el historial solo si lo decides tú
+- Answer: a
+- Answered: 2026-12-02

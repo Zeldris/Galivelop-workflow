@@ -101,6 +101,7 @@ In this order, because each step uses the previous one.
 | E103 | `session-start.sh`/`models.py` warnings: `Session:` searched backwards, and attribution footers ignored with `agentSignatures: false` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 | E104 | Sweep of the small harvest improvements (P8: trailer block in `commit-message.py`, `roadmap.py done`, "Done", `taskId` in `gw-init`, `</dev/null` in `check.yml`, decision-log template, Flatpak in `doctor.py`, `gw-selector`, `retro`, `measure.py`, dealer) (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
 | E105 | `gw-harvest`, `gw-init` and `agent-map.md`: the subagent clones the other repo in the scratchpad, not `add_repo` in the main session (harvest of `0.10`; user 2026-11-29; `0.10.1`) | pending |
+| E129 | `docs/proposals/state.json` without the author's GitHub account next to `private-project-1`: keys use the alias, and `harvest.py` stores them already anonymised (Q-69; user 2026-12-02; `0.10.1`) | pending |
 
 ## `0.5.1` — patch
 
