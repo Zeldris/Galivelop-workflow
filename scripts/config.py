@@ -1147,6 +1147,14 @@ def whole_read_short_lines(config):
     return _schema()["properties"]["wholeReadShortLines"]["default"]
 
 
+def roadmap_edit_guard(config):
+    """The `roadmapEditGuard` key (E123): what whole-read.py does with a Bash command that edits a `roadmapFiles` file
+    in place (`sed -i`, `perl -i`): "deny", "warn" or "off"; the schema default when absent or invalid."""
+    given = config.get("roadmapEditGuard")
+    prop = _schema()["properties"]["roadmapEditGuard"]
+    return given if given in prop["enum"] else prop["default"]
+
+
 def hook_stdin_wait(root=None):
     """The `hookStdinWait` key (A13): seconds a hook waits for its event JSON on stdin. A hook reads stdin before it
     knows whether the config is usable, so a missing, unreadable or invalid config (or value) gives the schema
