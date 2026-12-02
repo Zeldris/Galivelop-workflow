@@ -93,7 +93,7 @@ En este orden, porque cada paso usa el anterior.
 | B15 | Aviso de un subagente lanzado sin `model` (portal P1) | hecho (`0.5.0`, `bdaef9d`) |
 | E19 | El check falla con una `TestCase` después de `unittest.main()` (private-project-1 P2) | hecho (`0.5.0`, `a4ab81c`) |
 | — | Lo de [`pending.md`](records/pending.md) marcado `0.5` | repartido en D18-D31 y E17 |
-| E95 | Barrido de los leves de `scripts/apply.py` en `pending.md` (D83 n.º 5 y 9, D127, D87 n.º 6, D7, D130 y el «P6»), para el parche `0.10.1` (retro de la `0.10`, P2; usuario 2026-11-29) | pendiente |
+| E95 | Barrido de los leves de `scripts/apply.py` en `pending.md` (D83 n.º 5 y 9, D127, D87 n.º 6, D7, D130 y el «P6»), para el parche `0.10.1` (retro de la `0.10`, P2; usuario 2026-11-29) | hecho (2026-12-02) |
 | E98 | `review-scope.py --trivial` decide sin copia del flujo (solo `vendored` la necesita) (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
 | E99 | `review-before-main.sh` guarda también `push_files` y `create_or_update_file` sobre la rama protegida (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
 | E100 | `gw-update` toma la etiqueta con `git fetch origin --tags --prune` y `tag --sort=-v:refname` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
@@ -113,7 +113,7 @@ En este orden, porque cada paso usa el anterior.
 | E121 | Arreglos de la `/code-review` del bloque `0.10.1`: 10 hallazgos de `before-stop`, `push.sh`, `ci-status`, `handoff`, `apply`, `commit-message` y `gw.json` (`0.10.1`) | hecho (2026-12-02) |
 | E122 | Reparto por defecto: cada id con código va a un `gw-worker` y la sesión principal planea, revisa el diff y hace el commit (`gw-orchestrate-dealer`, `AGENTS.md`); notas de `gw-opt-tokens` (`gw-opt-tokens` del bloque `0.10.1`, P1 y P2; usuario 2026-12-02; `0.10.1`) | hecho (2026-12-02) |
 | E123 | `whole-read.py` rechaza `sed -i`/`perl -i` sobre un archivo de `roadmapFiles` y remite a `roadmap.py done`; clave `roadmapEditGuard` (`gw-opt-tokens` del bloque `0.10.1`, P3; usuario 2026-12-02; `0.10.1`) | hecho (2026-12-02) |
-| E125 | `roadmap.py list <versión>` toma las filas que nombran la versión en su celda de tarea, y `version.py --release` falla con una fila abierta de la versión que se publica (retro de la `0.10.1`, P1; usuario 2026-12-02; `0.10.1`) | pendiente |
+| E125 | `roadmap.py list <versión>` toma las filas que nombran la versión en su celda de tarea, y `version.py --release` falla con una fila abierta de la versión que se publica (retro de la `0.10.1`, P1; usuario 2026-12-02; `0.10.1`) | hecho (2026-12-02) |
 | E126 | `scope-guard.py`: el `commit-warn` acepta los `## Files` de cualquier id de `Refs:`; barrido de sus leves C13 n.º 7, 9 y 12 (retro de la `0.10.1`, P2 y P3; usuario 2026-12-02; `0.10.2`) | pendiente |
 
 ## `0.5.1` — parche

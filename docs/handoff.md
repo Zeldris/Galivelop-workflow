@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.0` en `main`** (`3baa570d`, 2026-11-29; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.0` sobre ese commit). Release de GitHub `v0.10.0` publicada (2026-11-29 10:44 UTC, por `release.yml`) |
-| Siguiente paso | `0.10.1`: fase 1 hecha (`Findings: 10`, CI verde sobre `48a88106`). Fase 2: `/gw-opt-tokens` hecho (usuario 2026-12-02: P1 y P3 aplicadas, E122 hecho y E123 en un `gw-worker`; P2, quitar conectores, la hace el usuario; P4 a la `0.11`, E124); queda `/retro`. Luego la fase 3 (`reviewed.sh` y subida a `main`, solo con su confirmación); E122 y E123 traen código: `/code-review` de esos commits antes. Marca de tarea en E121: la cambia el usuario. Presupuesto de compactaciones: 2 (4 gastadas) |
+| Siguiente paso | `0.10.1`: fases 1 y 2 hechas (`/gw-opt-tokens`: E122, E123; retro aprobada: E125 y E95 hechas, E126 a la `0.10.2`, E127-E128 y E124 a la `0.11`). Fase 3: `/code-review` de los commits de E122/E123/E95/E125, `merge-main.py`, `check.sh`, `reviewed.sh` y subida a `main` (confirmada por el usuario si el CI está en verde, 2026-12-02). Marca de tarea en E121: la cambia el usuario. Presupuesto de compactaciones: 2 (4 gastadas) |
 
 ### Fases
 

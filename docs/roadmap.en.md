@@ -92,7 +92,7 @@ In this order, because each step uses the previous one.
 | B15 | Warning about a subagent launched without `model` (portal P1) | done (`0.5.0`, `bdaef9d`) |
 | E19 | The check fails on a `TestCase` after `unittest.main()` (private-project-1 P2) | done (`0.5.0`, `a4ab81c`) |
 | — | What [`pending.md`](records/pending.md) marks `0.5` | split into D18-D31 and E17 |
-| E95 | Sweep of the open minors of `scripts/apply.py` in `pending.md` (D83 #5 and #9, D127, D87 #6, D7, D130 and "P6"), for the `0.10.1` patch (retro of `0.10`, P2; user 2026-11-29) | pending |
+| E95 | Sweep of the open minors of `scripts/apply.py` in `pending.md` (D83 #5 and #9, D127, D87 #6, D7, D130 and "P6"), for the `0.10.1` patch (retro of `0.10`, P2; user 2026-11-29) | done (2026-12-02) |
 | E98 | `review-scope.py --trivial` decides without a workflow copy (only `vendored` needs it) (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
 | E99 | `review-before-main.sh` also guards `push_files` and `create_or_update_file` on the protected branch (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
 | E100 | `gw-update` takes the tag with `git fetch origin --tags --prune` and `tag --sort=-v:refname` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
@@ -112,7 +112,7 @@ In this order, because each step uses the previous one.
 | E121 | Fixes from the `0.10.1` block's `/code-review`: 10 findings in `before-stop`, `push.sh`, `ci-status`, `handoff`, `apply`, `commit-message` and `gw.json` (`0.10.1`) | done (2026-12-02) |
 | E122 | Deal by default: every id with code goes to a `gw-worker`, and the main session plans, reviews the diff and commits (`gw-orchestrate-dealer`, `AGENTS.md`); `gw-opt-tokens` notes (`gw-opt-tokens` of the `0.10.1` block, P1 and P2; user 2026-12-02; `0.10.1`) | done (2026-12-02) |
 | E123 | `whole-read.py` denies `sed -i`/`perl -i` on a `roadmapFiles` file and points to `roadmap.py done`; key `roadmapEditGuard` (`gw-opt-tokens` of the `0.10.1` block, P3; user 2026-12-02; `0.10.1`) | done (2026-12-02) |
-| E125 | `roadmap.py list <version>` takes the rows that name the version in their task cell, and `version.py --release` fails on an open row of the version being released (retro of `0.10.1`, P1; user 2026-12-02; `0.10.1`) | pending |
+| E125 | `roadmap.py list <version>` takes the rows that name the version in their task cell, and `version.py --release` fails on an open row of the version being released (retro of `0.10.1`, P1; user 2026-12-02; `0.10.1`) | done (2026-12-02) |
 | E126 | `scope-guard.py`: `commit-warn` accepts the `## Files` of any id in `Refs:`; sweep of its minors C13 #7, 9 and 12 (retro of `0.10.1`, P2 and P3; user 2026-12-02; `0.10.2`) | pending |
 
 ## `0.5.1` — patch
