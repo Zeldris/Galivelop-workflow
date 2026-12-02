@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.0` en `main`** (`3baa570d`, 2026-11-29; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.0` sobre ese commit). Release de GitHub `v0.10.0` publicada (2026-11-29 10:44 UTC, por `release.yml`) |
-| Siguiente paso | `0.10.1` lista para `main`: tres fases, `reviewed.sh` en `f62b702b` y CI en verde (`461aaa8f`). Falta la subida, que exige la lista de nombres privados: `GW_LOCAL_JSON` está en el entorno Default (2026-12-02) y llega a una sesión nueva; en local, `.claude/gw.local.json`. 1) `git fetch origin main` (debe seguir en `3baa570d`); 2) `private-check.py --names-required --dest refs/heads/main` en 0; 3) `git push origin f62b702b:main` y `git ls-remote`; 4) `docs/records/release-v0.10.1.md` como `release-v0.4.0.md`, al usuario; 5) preguntarle: release a mano o etiqueta `v0.10.1` (`release.yml`). Marca en E121 (la cambia el usuario). Presupuesto de compactaciones: 2 (6 gastadas) |
+| Siguiente paso | `0.10.1`: versión subida en la rama (2026-12-02, sesión `ccr-d1e2d496-0vzck8`, que el usuario confirmó: «solo queda llevarlo a main»); falta `version.py --release` en verde, revisión del diff de la subida de versión, `reviewed.sh`, CI, `git push origin <commit>:main`, `docs/records/release-v0.10.1.md` y preguntar por la release. Presupuesto de compactaciones: 2 |
 
 ### Fases
 
