@@ -6,7 +6,7 @@ en la principal, 123k de contexto medio, 4 compactaciones (presupuesto 2) y 95M 
 bloque (E122-E124, en `.claude/gw/gw-opt-tokens.md`). Desviaciones (`task.py deviations`): 24 avisos recientes, casi
 todos de archivos de tareas nuevas (E115, E119, E122, E123) mientras la marca seguía en otra (E114, E118, E121).
 
-**Estado:** sin decisión del usuario todavía; se escribe aquí cuando conteste.
+**Estado:** aprobada (usuario, 2026-12-02): P1 aprobada y aplicada en la `0.10.1` como E125, con E95 hecha ahora en un `gw-worker` (opción a); P2 y P3 aprobadas y aplazadas a la `0.10.2` (E126); P4 y P5 aprobadas y aplazadas a la `0.11` (E127, E128).
 
 ## Propuestas
 

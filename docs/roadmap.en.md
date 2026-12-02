@@ -112,6 +112,8 @@ In this order, because each step uses the previous one.
 | E121 | Fixes from the `0.10.1` block's `/code-review`: 10 findings in `before-stop`, `push.sh`, `ci-status`, `handoff`, `apply`, `commit-message` and `gw.json` (`0.10.1`) | in progress |
 | E122 | Deal by default: every id with code goes to a `gw-worker`, and the main session plans, reviews the diff and commits (`gw-orchestrate-dealer`, `AGENTS.md`); `gw-opt-tokens` notes (`gw-opt-tokens` of the `0.10.1` block, P1 and P2; user 2026-12-02; `0.10.1`) | done (2026-12-02) |
 | E123 | `whole-read.py` denies `sed -i`/`perl -i` on a `roadmapFiles` file and points to `roadmap.py done`; key `roadmapEditGuard` (`gw-opt-tokens` of the `0.10.1` block, P3; user 2026-12-02; `0.10.1`) | pending |
+| E125 | `roadmap.py list <version>` takes the rows that name the version in their task cell, and `version.py --release` fails on an open row of the version being released (retro of `0.10.1`, P1; user 2026-12-02; `0.10.1`) | pending |
+| E126 | `scope-guard.py`: `commit-warn` accepts the `## Files` of any id in `Refs:`; sweep of its minors C13 #7, 9 and 12 (retro of `0.10.1`, P2 and P3; user 2026-12-02; `0.10.2`) | pending |
 
 ## `0.5.1` — patch
 
@@ -513,6 +515,8 @@ New features that do not fit `0.10` (fixes only): the next minor not in progress
 | E111 | `gw-media-content`: "What is not written" step and an extensible list of meta-text phrases in `check.py` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
 | E112 | branch `pre-push` runs Stylelint (`front.py`) when the diff touches `front.stylelintFiles` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
 | E124 | `config.py doc <key>`: one key's section of `docs/es/config.md` or `docs/en/config.md` without reading the file (`gw-opt-tokens` of the `0.10.1` block, P4; user 2026-12-02; `0.11`) | pending |
+| E127 | Metrics ledger outside the tree: new lines go to `<git common dir>/gw/` and `merge-main.py` or `before-stop.py` move them into the versioned ledger; a key for the path (retro of `0.10.1`, P4; user 2026-12-02; `0.11`) | pending |
+| E128 | `PreToolUse` warning when `push.sh` or `check.sh` run without `run_in_background`; the command list, a key (retro of `0.10.1`, P5; user 2026-12-02; `0.11`) | pending |
 
 ## `1.0` — MMC 1, read-only
 

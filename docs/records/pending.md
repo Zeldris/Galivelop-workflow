@@ -533,6 +533,7 @@ El importante se arregló en D172 (el aviso de D169 solo corre en el repo del fl
 ### Para la retro de la `0.9` (2026-11-23, el usuario pidió anotarlo)
 
 - [ ] `0.9` · **Fallo: no se pidió `/clear` al cerrar tareas.** `AGENTS.md` («Relevos») manda parar, informar y pedir `/clear`
+- [ ] `0.11` · (retro de la `0.10.1`, leve) `measure.py` no dice con qué orden se leyó cada archivo de `BY FILE`; hubo que buscarlo en el registro de la sesión.
   al cerrar cada tarea con la bitácora al día. En esta sesión se cerraron (D171, D172, D173, D174) seguidas, solo con
   preguntas sueltas («¿sigo con…?»), y fue el usuario quien lo echó en falta. Dos causas a mirar: (1) del agente: tomó el
   «Sí» ambiguo a una pregunta de dos opciones como orden de seguir y no trató cada cierre como parada obligatoria;
