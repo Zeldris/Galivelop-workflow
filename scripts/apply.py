@@ -149,7 +149,7 @@ IGNORED = {"__pycache__", ".DS_Store"}
 PROPOSAL = ".gw-new"
 OLD_PROPOSAL = ".gw-nuevo"  # A8 (0.x): the suffix before the rename; still recognized, with a warning
 PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
-BLOCK_MARK = re.compile(r"^\s*<!--\s*(/?)if(?:\s+(!?\w+))?\s*-->\s*$")  # a line of its own: <!-- if key --> ... <!-- /if -->
+BLOCK_MARK = re.compile(r"^\s*<!--\s*(/?)if(?:\s+(!?)\s*(\w*))?\s*-->\s*$")  # a line of its own: <!-- if key --> ... <!-- /if -->
 TEXT_KEYS = ("log", "protectedBranch", "reviewMark")
 LIST_KEYS = ("check", "install")
 DIFFED = ("REVIEW.md", "GLOSSARY.md")  # seeded files whose template diff is printed while unmarked or older
@@ -769,7 +769,7 @@ def rename_hook_scripts(settings):
                 if not isinstance(command, str) or ".claude/gw/scripts/" not in command:
                     continue
                 for old, new in OLD_SCRIPTS.items():
-                    fixed = re.sub(rf"(?<![\w.-]){re.escape(old)}(?![\w-])", new, command)
+                    fixed = re.sub(stale_pattern(old), new, command)  # E95 (D83 n.º 9): one regex for an old name
                     if fixed != command:
                         done.add(f"{old} -> {new}")
                         command = fixed
@@ -882,10 +882,13 @@ def plan_gitignore(plan, init=False):
     path = plan.root / ".gitignore"
     current = path.read_bytes() if path.is_file() else b""
     start, notes = current, []
-    stacks = detect_stacks(plan.root, plan.cfg) if init else []
-    if init and config.gitignore_common(plan.cfg):  # E28 (C4): .env, settings.local.json, even with no stack
+    # E95 (D127): --update (no --init) refreshes a block already there; it never adds one, that is --init's choice
+    has_block = any(line.strip().startswith(GITIGNORE_BEGIN_PREFIX.encode()) for line in current.splitlines())
+    managed = init or has_block
+    stacks = detect_stacks(plan.root, plan.cfg) if managed else []
+    if managed and config.gitignore_common(plan.cfg):  # E28 (C4): .env, settings.local.json, even with no stack
         stacks = [GITIGNORE_COMMON] + stacks
-    if stacks:
+    if stacks or has_block:  # E95 (D83 n.º 5): with no stack left the block goes
         try:
             try:
                 existing = current.decode("utf-8")
@@ -893,12 +896,12 @@ def plan_gitignore(plan, init=False):
                 raise ApplyError(f"apply: {path} is not UTF-8, so the .gitignore block is not written (it would "
                                  f"change the bytes of your patterns); convert it (e.g. iconv -f cp1252 -t utf-8 "
                                  f"{path}) and rerun: python3 {Path(__file__).resolve()} {plan.root} --init")
-            text = with_gitignore_block(existing, gitignore_block(stacks))
+            text = with_gitignore_block(existing, gitignore_block(stacks) if stacks else "")
         except ApplyError as exc:
             raise ApplyError(str(exc).replace("{root}", str(plan.root)))
         if text.encode() != current:
             current = text.encode()
-            notes.append(f".gitignore block for {', '.join(stacks)}")
+            notes.append(f".gitignore block for {', '.join(stacks)}" if stacks else ".gitignore block removed (no stack)")
     lines = {line.strip() for line in current.decode("utf-8", "replace").splitlines()}
     if not lines & LOCAL_IGNORE_LINES:
         sep = b"" if not current or current.endswith(b"\n") else b"\n"
@@ -967,12 +970,13 @@ def conditional_blocks(text, cfg, name):
                 raise ApplyError(f"apply: {where}: <!-- /if --> without an open <!-- if KEY -->; {fix}")
             dropped, key, keep = not keep, None, True
         else:
-            if not m.group(2):
-                raise ApplyError(f"apply: {where}: <!-- if --> needs a config key (<!-- if KEY -->); {fix}")
+            if not m.group(3):  # E95 (D87 n.º 6): `<!-- if -->` and `<!-- if ! -->` alike
+                raise ApplyError(f"apply: {where}: <!-- if{' ' + m.group(2) if m.group(2) else ''} --> needs a config "
+                                 f"key (<!-- if KEY --> or <!-- if !KEY -->); {fix}")
             if key is not None:
-                raise ApplyError(f"apply: {where}: <!-- if {m.group(2)} --> inside <!-- if {key} -->, blocks do not "
-                                 f"nest; {fix}")
-            key = m.group(2)
+                raise ApplyError(f"apply: {where}: <!-- if {m.group(2)}{m.group(3)} --> inside <!-- if {key} -->, "
+                                 f"blocks do not nest; {fix}")
+            key = m.group(2) + m.group(3)  # `! key` (with a space) is `!key`
             keep = cfg.get(key[1:]) is False if key.startswith("!") else cfg.get(key) is True
     if key is not None:
         raise ApplyError(f"apply: template {name}: <!-- if {key} --> is never closed with <!-- /if -->; "
@@ -1025,9 +1029,9 @@ def render(text, cfg, root, version, name):
 
 
 def migrated_config(plan, cfg):
-    """D130: `cfg` with the `check` and `install` lists of the gw.json the plan already migrates (the `merge` of
-    .claude/gw.json), so AGENTS.md.gw-new lists the check the project will have, not the old one. Without such a
-    merge, or when its content is not a JSON object, `cfg` as is."""
+    """D130: `cfg` with the text, list and boolean keys of the gw.json the plan already migrates (the `merge` of
+    .claude/gw.json; E95: not only `check` and `install`), so the templates (AGENTS.md.gw-new) show the config the
+    project will have, not the old one. Without such a merge, or when its content is not a JSON object, `cfg` as is."""
     for action in reversed(plan.actions):
         if action[0] == "merge" and Path(action[1]) == config.CONFIG_REL:
             try:
@@ -1036,7 +1040,7 @@ def migrated_config(plan, cfg):
                 return cfg
             if not isinstance(merged, dict):
                 return cfg
-            return dict(cfg, **{k: merged[k] for k in LIST_KEYS if isinstance(merged.get(k), list)})
+            return dict(cfg, **{k: v for k, v in merged.items() if isinstance(v, (str, list, bool))})
     return cfg
 
 
@@ -1405,16 +1409,10 @@ def plan_stale_refs(plan):
     value = base.get("staleRefs")
     if value is None:
         value = []
-    if isinstance(value, dict):
-        patterns = value.get("patterns")
-        if patterns is None:
-            patterns = []
-        if not isinstance(patterns, list):
-            return
-    elif isinstance(value, list):
-        patterns = value
-    else:
-        return
+    if not isinstance(value, (dict, list)) or (isinstance(value, dict)
+                                              and not isinstance(value.get("patterns") or [], list)):
+        return  # a malformed key is left to config.py's own error
+    patterns = config.stale_refs({"staleRefs": value})[0]  # E95 (D83 n.º 9): one reader of both forms
     known = {p for p in patterns if isinstance(p, str)}
     added = []
     for rename in plan.renames:
@@ -1603,13 +1601,14 @@ def keep_message(root, rel):
             f"or ignored files, so it is kept; commit or discard them and rerun, or delete it yourself: {remove}")
 
 
-def plan_old_skills(plan, wanted_skills):
-    """Remove the old skill folders (generated copies) of the skills that now have their gw- name."""
-    for old, new in OLD_SKILLS.items():
-        folder = plan.root / ".claude" / "skills" / old
+def plan_old_skills(plan, wanted_skills, bases=(Path(".claude/skills"),)):
+    """Remove the old skill folders (generated copies) of the skills that now have their gw- name, in every skills
+    folder the workflow fills (E95, D7: also the agentsSkillsDir copy)."""
+    for base, (old, new) in [(b, o) for b in bases for o in OLD_SKILLS.items()]:
+        folder = plan.root / base / old
         if new not in wanted_skills or not folder.is_dir() or folder.is_symlink():
             continue
-        rel = Path(".claude/skills") / old
+        rel = Path(base) / old
         if skill_version(folder / "SKILL.md") is None:
             plan.warnings.append(f"{rel} is not a workflow skill (no metadata.version in its SKILL.md), so it is kept "
                                  f"beside {new}; remove it if it is an old copy: git rm -r {rel}")
@@ -1617,8 +1616,8 @@ def plan_old_skills(plan, wanted_skills):
         if not clean_in_git(plan.root, rel):
             plan.warnings.append(keep_message(plan.root, rel))
             continue
-        plan.actions.append(("remove", rel, None, False, f"replaced by .claude/skills/{new}"))
-        plan.renames.append(f"{rel} -> .claude/skills/{new}")
+        plan.actions.append(("remove", rel, None, False, f"replaced by {Path(base) / new}"))
+        plan.renames.append(f"{rel} -> {Path(base) / new}")
 
 
 def plan_old_skill_files(plan, wanted_skills):
@@ -1644,7 +1643,7 @@ def mentions_script(data, old):
     the name counts (`bash old`, `./old`, `"$here"/old`, `$(dirname "$0")/old`) unless a literal path segment precedes
     it (`tools/qa/old`), in which case only `.claude/gw/scripts/old` counts."""
     text = data.decode("utf-8", "replace").replace("\\", "/")
-    for match in re.finditer(rf"(?<![\w.-]){re.escape(old)}(?![\w-])", text):
+    for match in re.finditer(stale_pattern(old), text):
         before = text[:match.start()]
         if not before.endswith("/"):
             return True
@@ -1884,9 +1883,15 @@ def build(root, version, update, extra_skills, cfg, personal=True, check=False, 
         for name in available:
             if name not in wanted_skills and skill_version(root / base / name / "SKILL.md") is not None:
                 plan.orphans.extend(base / name / f for f in files_under(root / base / name))
+    # E95 (D7): agentsSkillsDir changed or turned off: the workflow skills left in the default folder are orphans
+    default_agents = config.agents_skills_dir({})
+    if default_agents and Path(default_agents) not in skill_dirs:
+        for name in available:
+            if skill_version(root / default_agents / name / "SKILL.md") is not None:
+                plan.orphans.extend(Path(default_agents) / name / f for f in files_under(root / default_agents / name))
     # Skills adapted from Matt Pocock's say "license: MIT (see LICENSE-mattpocock-skills)": the file goes with them.
     if not self_apply:
-        plan_old_skills(plan, wanted_skills)
+        plan_old_skills(plan, wanted_skills, skill_dirs)
         plan_old_skill_files(plan, wanted_skills)
     if any(SKILL_LICENSE in (WORKFLOW / "skills" / n / "SKILL.md").read_text(encoding="utf-8") for n in wanted_skills):
         for base in skill_dirs:
