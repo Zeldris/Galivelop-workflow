@@ -323,15 +323,15 @@ class Version(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("no harvest for 9.8.7", r.stdout)
 
-    def release_with_docs(self, docs, readmes, key=True):
+    def release_with_docs(self, docs, readmes, key=True, version="9.8.7"):
         """A bumped, filled-in, harvested release (9.8.7) whose releaseDocs are `docs` (the key is left out with
         key=False) and whose files are `readmes` ({path: text}), all committed in HEAD."""
         tmp = self.tmp
         self.git("init", "-q")
         self.commit_all("released")
         self.git("tag", f"v{VERSION}")
-        self.assertEqual(run(tmp, "9.8.7").returncode, 0)
-        self.fill_entry("9.8.7")
+        self.assertEqual(run(tmp, version).returncode, 0)
+        self.fill_entry(version)
         self.harvest()
         if key:
             self.set_gw(releaseDocs=docs)
@@ -383,6 +383,20 @@ class Version(unittest.TestCase):
         self.assertIn("open roadmap row of 9.8.7: E95 (pendiente)", r.stdout)
         self.assertIn("python3 .claude/gw/scripts/roadmap.py list 9.8.7 --status pendiente", r.stdout)
         self.assertNotIn("E96", r.stdout)
+
+    def test_a_minor_release_also_checks_its_own_section(self):
+        """The 9.9.0 release owns the `9.9` section (roadmap headings carry X.Y), not only rows naming 9.9.0."""
+        (self.tmp / "docs").mkdir(exist_ok=True)
+        (self.tmp / "docs" / "roadmap.md").write_text(
+            "# Roadmap\n\n## `9.9` «X»\n\n| Id | Tarea | Estado |\n|---|---|---|\n"
+            "| Z7 | Algo de la sección | **En curso** |\n| — | — | — |\n| Z8 | Hecha | hecho (2026-12-02) |\n")
+        self.set_gw(roadmapFiles=[{"path": "docs/roadmap.md", "done": "hecho", "open": ["pendiente", "en curso"]}])
+        r = self.release_with_docs([], {}, version="9.9.0")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("open roadmap row of 9.9.0: Z7 (**En curso**) is still open", r.stdout)
+        self.assertIn("roadmap.py list 9.9.0 --status 'en curso'", r.stdout)
+        self.assertNotIn("Z8", r.stdout)
+        self.assertNotIn("— (", r.stdout)  # the filler row is not a task
 
     def test_release_passes_when_the_rows_of_the_version_are_done(self):
         r = self.release_with_roadmap("hecho (2026-12-02)")

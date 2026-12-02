@@ -242,13 +242,20 @@ def roadmap_check(version):
     if code != 0:
         return [f"missing roadmap: {path} (roadmapFiles) is not in HEAD, the tree being released; commit it or fix "
                 "roadmapFiles and retry: python3 scripts/version.py --release"]
-    try:
-        rows = roadmap.open_rows(ROOT, files, version, text=text, words=words)
-    except roadmap.RoadmapError:
+    minor = re.fullmatch(r"(\d+\.\d+)\.0", version)  # X.Y.0 also owns the `X.Y` section (headings are `## `0.11``)
+    rows, found = [], False
+    for name in dict.fromkeys([version] + ([minor.group(1)] if minor else [])):
+        try:
+            rows += [r for r in roadmap.open_rows(ROOT, files, name, text=text, words=words) if r not in rows]
+            found = True
+        except roadmap.RoadmapError:
+            continue
+    if not found:
         return []  # the version has no rows: nothing left open
     problems = []
     for rid, status, _desc in rows:
-        word = next(w for w in files[0].get("open", []) if status.lower().startswith(w.lower()))
+        shown = status.lstrip("*_`").lower()
+        word = next(w for w in files[0].get("open", []) if shown.startswith(w.lower()))
         problems.append(f"open roadmap row of {version}: {rid} ({status}) is still open; finish it or move it to "
                         f"another version, see them with: python3 .claude/gw/scripts/roadmap.py list {version} "
                         f"--status {shlex.quote(word)}")

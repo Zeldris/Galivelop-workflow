@@ -98,6 +98,9 @@ def status_of(line):
     return line[a:b].strip()
 
 
+FILLER_IDS = {"", "—", "–", "-"}  # an empty roadmap table has one filler row; its id is not a task
+
+
 def with_status(line, status):
     a, b = cells(line)[-1]
     return f"{line[:a]} {status} {line[b:]}"
@@ -139,10 +142,18 @@ def names_as_destination(task, version, words):
     """True when the task cell `task` names `version` as where the row goes (E125), not where it came from: one of
     `words` (roadmapDestinationWords) right before the backticked version, or the version closing the cell's
     trailing parenthesis (`(...; `0.10.1`)` or `(`0.10.1`)`). "retro de la `X`", "harvest of `X`" match neither."""
-    span = re.escape(f"`{version}`")
+    return version in destinations(task, words)
+
+
+def destinations(task, words):
+    """The versions (backticked spans) the task cell `task` names as where the row goes, in the senses of
+    names_as_destination (E125)."""
     alts = "|".join(re.escape(w.strip()) for w in words)
-    return bool(re.search(rf"(?:^|[\s(,;])(?:{alts})\s+{span}", task, re.IGNORECASE)
-                or re.search(rf"[(;]\s*{span}\)\s*$", task.strip()))
+    found = []
+    if alts:
+        found += re.findall(rf"(?:^|[\s(,;])(?:{alts})\s+`([^`]+)`", task, re.IGNORECASE)
+    found += re.findall(r"[(;]\s*`([^`]+)`\)\s*$", task.strip())
+    return found
 
 
 def list_rows(root, files, version, status=None, text=None, words=None):
@@ -172,8 +183,10 @@ def list_rows(root, files, version, status=None, text=None, words=None):
         # the table ended: its first row is the header when a `---` row follows
         if table and len(table) > 1 and all(set(c) <= set("-: ") for c in table[1][0]):
             table = table[2:]
-        out.extend(row for row, own in table
-                   if own or (len(row) >= 3 and names_as_destination(row[1], version, words)))
+        for row, own in table:
+            named = destinations(row[1], words) if len(row) >= 3 else []
+            if (own and not (named and version not in named)) or (not own and version in named):
+                out.append(row)  # an own row sent to another version belongs to that one
         table = []
     if not found and not out:
         raise RoadmapError(f"no section for version {version!r} in {entry['path']}, nor a row naming it as its "
@@ -187,7 +200,8 @@ def open_rows(root, files, version, text=None, words=None):
     there."""
     opened = [w.lower() for w in files[0].get("open", [])]
     return [r for r in list_rows(root, files, version, text=text, words=words)
-            if r[1].lower().startswith(tuple(opened))] if opened else []
+            if r[0].strip() not in FILLER_IDS and r[1].lstrip("*_`").lower().startswith(tuple(opened))
+            ] if opened else []
 
 
 def all_versions(root, files):

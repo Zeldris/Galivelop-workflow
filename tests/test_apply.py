@@ -690,6 +690,19 @@ class AgentsSkills(unittest.TestCase):  # D7: the skills are also plain copies i
             self.assertIn("  orphan  .agents/skills/gw-selector/SKILL.md  (no longer in the workflow, kept)", out)
         self.assertTrue((p.work / ".agents/skills/gw-selector/SKILL.md").is_file())  # reported, never removed
 
+    def test_changed_key_also_reports_the_license_and_old_named_skills_of_the_default_folder(self):
+        p = self.make()
+        self.applied()
+        cfg = json.loads(p.read(".claude/gw.json"))
+        p.write(".claude/gw.json", json.dumps(dict(cfg, agentsSkillsDir="tools/skills")) + "\n")
+        out = self.applied("--dry-run", "--summary")
+        self.assertIn("  orphan  .agents/skills/LICENSE-mattpocock-skills  (no longer in the workflow, kept)", out)
+        # an old-named skill left in the default folder is replaced there too
+        old = "selector"
+        p.write(f".agents/skills/{old}/SKILL.md", p.read(".agents/skills/gw-selector/SKILL.md"))
+        out = self.applied("--dry-run", "--summary")
+        self.assertIn(f".agents/skills/{old}", out)
+
     def test_empty_key_disables_the_second_copy(self):
         p = self.make({"agentsSkillsDir": ""})
         self.applied()
@@ -3215,6 +3228,19 @@ class GitignoreBlock(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("is not UTF-8", out)
         self.assertEqual((p.work / ".gitignore").read_bytes(), raw)
+
+    def test_update_warns_and_goes_on_when_the_block_cannot_be_refreshed(self):
+        p = self.p
+        p.write("package.json", "{}\n")
+        for content, text in ((self.PREFIX + "\nx\n", "but not its end line"), ((self.PREFIX + "\nA\xf1o/\n").encode("latin-1"), "is not UTF-8")):
+            (p.work / ".gitignore").write_bytes(content.encode() if isinstance(content, str) else content)
+            code, out = p.run_apply("--update")
+            self.assertEqual(code, 0, out)
+            self.assertIn("WARNING: ", out)
+            self.assertIn(text, out)
+            self.assertIn("--init", out)  # the fixing command
+            self.assertEqual((p.work / ".gitignore").read_bytes(),
+                             content.encode() if isinstance(content, str) else content)
 
     def test_bad_gitignore_stacks_values_are_refused_with_the_fix(self):
         import sys

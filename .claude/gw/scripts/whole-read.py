@@ -609,9 +609,21 @@ def perl_in_place(args):
             return False
         if not arg.startswith("-") or arg.startswith("--") or len(arg) < 2:
             continue
-        for char in arg[1:]:
+        group, k = arg[1:], 0
+        while k < len(group):
+            char = group[k]
+            k += 1
             if char == "i":
                 return True
+            if char in "0l":  # -0[octal/hex] and -l[octal] take only optional digits, not the rest of the group
+                if char == "0" and group[k:k + 1] in ("x", "X"):
+                    k += 1
+                    while k < len(group) and group[k] in "0123456789abcdefABCDEF":
+                        k += 1
+                else:
+                    while k < len(group) and group[k] in "01234567":
+                        k += 1
+                continue
             if char in PERL_VALUE:
                 break
     return False
