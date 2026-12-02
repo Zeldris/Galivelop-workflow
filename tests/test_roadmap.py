@@ -159,6 +159,15 @@ class Roadmap(unittest.TestCase):
         code, out, _err = self.run_cli("list", "0.6.2")
         self.assertEqual((code, out.split()[:1]), (0, ["E98"]))
 
+    def test_list_destination_words_come_from_the_config(self):
+        """E125: roadmapDestinationWords replaces the default phrases."""
+        self.write(".claude/gw.json", json.dumps(dict(BASE_CONFIG, roadmapFiles=FILES,
+                                                      roadmapDestinationWords=["pour le correctif"])) + "\n")
+        self.write("docs/roadmap.md", ES + "| E95 | Balayage, pour le correctif `0.6.1` | pendiente |\n"
+                   "| E96 | Barrido, para el parche `0.6.1` | pendiente |\n")
+        code, out, err = self.run_cli("list", "0.6.1")
+        self.assertEqual((code, [line.split()[0] for line in out.splitlines()]), (0, ["E95"]), err)
+
     def test_list_takes_english_destination_rows_too(self):
         self.write("docs/roadmap.md", ES + "| E95 | Sweep, for patch `0.6.1` (retro of `0.6`) | pending |\n"
                    "| E98 | From (harvest of `0.6.1`) | pending |\n")

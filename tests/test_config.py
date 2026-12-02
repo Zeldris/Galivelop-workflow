@@ -544,6 +544,16 @@ class Config(unittest.TestCase):
             self.assertEqual(template[key], schema[key]["default"], key)
             self.assertIn(key, template["fullCheckSkipKeys"], key)
 
+    def test_roadmap_destination_words_default_custom_and_bad_value(self):  # E125
+        default = ["para el parche", "para la", "for patch", "for the patch"]
+        self.assertEqual(config.roadmap_destination_words({}), default)
+        self.assertEqual(config.roadmap_destination_words({"roadmapDestinationWords": ["pour"]}), ["pour"])
+        for bad in ([], "para", None, [""], [1], ["ok", 2]):
+            self.assertEqual(config.roadmap_destination_words({"roadmapDestinationWords": bad}), default, bad)
+        template = json.loads((ROOT / "templates" / "gw.json").read_text())
+        self.assertEqual(template["roadmapDestinationWords"], default)
+        self.assertIn("roadmapDestinationWords", template["fullCheckSkipKeys"])
+
     def test_roadmap_edit_guard_default_values_and_bad_value(self):  # E123
         self.assertEqual(config.roadmap_edit_guard({}), "deny")
         for mode in ("deny", "warn", "off"):

@@ -127,26 +127,32 @@ def cmd_show(loaded):
         print(lines[n].rstrip("\n"))
 
 
-# E125: a task cell names VERSION as its destination with one of these before the code span (ES and EN), or with the
-# span closing the cell's trailing parenthesis (`(...; `0.10.1`)` or `(`0.10.1`)`); "retro de la `X`", "recogida de la
-# `X`", "harvest of `X`" cite X as the origin and match neither.
-DESTINATION_WORDS = ("para el parche", "para la", "for patch", "for the patch")
+def destination_words(root):
+    """`roadmapDestinationWords` of the project (E125); the schema default when the config cannot be read."""
+    try:
+        return config.roadmap_destination_words(config.load(root))
+    except (config.ConfigError, OSError):
+        return config.roadmap_destination_words({})
 
 
-def names_as_destination(task, version):
-    """True when the task cell `task` names `version` as where the row goes (E125), not where it came from."""
+def names_as_destination(task, version, words):
+    """True when the task cell `task` names `version` as where the row goes (E125), not where it came from: one of
+    `words` (roadmapDestinationWords) right before the backticked version, or the version closing the cell's
+    trailing parenthesis (`(...; `0.10.1`)` or `(`0.10.1`)`). "retro de la `X`", "harvest of `X`" match neither."""
     span = re.escape(f"`{version}`")
-    words = "|".join(re.escape(w) for w in DESTINATION_WORDS)
-    return bool(re.search(rf"(?:^|[\s(,;])(?:{words})\s+{span}", task, re.IGNORECASE)
+    alts = "|".join(re.escape(w.strip()) for w in words)
+    return bool(re.search(rf"(?:^|[\s(,;])(?:{alts})\s+{span}", task, re.IGNORECASE)
                 or re.search(rf"[(;]\s*{span}\)\s*$", task.strip()))
 
 
-def list_rows(root, files, version, status=None, text=None):
+def list_rows(root, files, version, status=None, text=None, words=None):
     """[(ID, status, description[:80])] for each table row in the section(s) of `version` in the first file, plus the
     rows of any other table whose task cell names `version` as its destination (E125: a patch has no section); what
     `list` prints. `text` is the first file's content when the caller read it (version.py reads HEAD). RoadmapError
-    when the file is missing, or when there is neither a section nor a destination row. D166: recover.py reuses it."""
+    when the file is missing, or when there is neither a section nor a destination row. `words`: the destination
+    phrases (roadmapDestinationWords), read from the config when None. D166: recover.py reuses it."""
     entry = files[0]
+    words = destination_words(root) if words is None else words
     if text is None:
         try:
             text = (root / entry["path"]).read_text(encoding="utf-8")
@@ -167,7 +173,7 @@ def list_rows(root, files, version, status=None, text=None):
         if table and len(table) > 1 and all(set(c) <= set("-: ") for c in table[1][0]):
             table = table[2:]
         out.extend(row for row, own in table
-                   if own or (len(row) >= 3 and names_as_destination(row[1], version)))
+                   if own or (len(row) >= 3 and names_as_destination(row[1], version, words)))
         table = []
     if not found and not out:
         raise RoadmapError(f"no section for version {version!r} in {entry['path']}, nor a row naming it as its "
@@ -176,11 +182,12 @@ def list_rows(root, files, version, status=None, text=None):
             if len(row) >= 3 and (not status or status.lower() in row[-1].lower())]
 
 
-def open_rows(root, files, version, text=None):
-    """list_rows of `version` whose status starts with an `open` word of the first file (D166); `text` as there."""
-    words = [w.lower() for w in files[0].get("open", [])]
-    return [r for r in list_rows(root, files, version, text=text)
-            if r[1].lower().startswith(tuple(words))] if words else []
+def open_rows(root, files, version, text=None, words=None):
+    """list_rows of `version` whose status starts with an `open` word of the first file (D166); `text`, `words` as
+    there."""
+    opened = [w.lower() for w in files[0].get("open", [])]
+    return [r for r in list_rows(root, files, version, text=text, words=words)
+            if r[1].lower().startswith(tuple(opened))] if opened else []
 
 
 def all_versions(root, files):
