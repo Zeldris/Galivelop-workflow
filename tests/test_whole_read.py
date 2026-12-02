@@ -688,6 +688,76 @@ class Deny(Base):  # E70: wholeReadDenyPaths rejects the whole read instead of w
             self.assertEqual(self.read(self.put("docs/plan.md", 10)), "", bad)
 
 
+class RoadmapEdits(Base):  # E123: an in-place edit (sed -i, perl -i) of a roadmapFiles file is denied or warned about
+    ROADMAPS = Ranges.ROADMAPS
+    cfg = {"wholeReadWarnBytes": LIMIT, "wholeReadRepeatOnly": False, "roadmapFiles": ROADMAPS}
+    EDITS = ("sed -i 's/| pendiente |/| hecho |/' docs/roadmap.md", "sed -i.bak 's/a/b/' docs/roadmap.md",
+             "sed --in-place 's/a/b/' docs/roadmap.md", "sed --in-place=.bak -e 's/a/b/' docs/roadmap.md",
+             "sed -Ei 's/a/b/' docs/roadmap.md", "perl -pi -e 's/a/b/' docs/roadmap.md",
+             "perl -i -pe 's/a/b/' docs/roadmap.md", "perl -i.bak -pe 's/a/b/' docs/roadmap.md",
+             "cd docs && sed -i 's/a/b/' roadmap.md", "sed -i 's/a/b/' docs/roadmap.*",
+             "git status; sudo sed -i 's/a/b/' docs/roadmap.en.md")
+    KEEP = ("sed -n 1,10p docs/roadmap.md", "grep -n E123 docs/roadmap.md", "sed -i 's/a/b/' docs/other.md",
+            "perl -pi -e 's/a/b/' docs/other.md", "perl -pe 's/a/b/' docs/roadmap.md > /dev/null",
+            "sed 's/a/b/' docs/roadmap.md > out.md", "sed -n -e 's/a/b/p' docs/roadmap.md | head -n 3")
+
+    def setUp(self):
+        super().setUp()
+        self.put("docs/roadmap.md", 10)  # small: the guard does not depend on wholeReadWarnBytes
+        self.put("docs/roadmap.en.md", 10)
+        self.put("docs/other.md", 10)
+
+    def denial(self, out):
+        spec = json.loads(out)["hookSpecificOutput"]
+        self.assertEqual(spec["permissionDecision"], "deny", out)
+        return spec["permissionDecisionReason"]
+
+    def test_deny_by_default_names_roadmap_done(self):
+        self.write_config(self.cfg)
+        for command in self.EDITS:
+            reason = self.denial(self.bash(command))
+            for part in ("is a roadmapFiles file", "edits it in place", 'roadmapEditGuard "deny"', "so it is denied",
+                         "python3 .claude/gw/scripts/roadmap.py done <id>", "roadmap.py show <id>"):
+                self.assertIn(part, reason, command)
+        self.assertIn("docs/roadmap.en.md", self.denial(self.bash("sed -i 's/a/b/' docs/roadmap.en.md")))
+        self.assertIn("this `perl`", self.denial(self.bash("perl -pi -e 's/a/b/' docs/roadmap.md")))
+
+    def test_deny_explicit_value(self):
+        self.write_config(dict(self.cfg, roadmapEditGuard="deny"))
+        self.assertIn("docs/roadmap.md is a roadmapFiles file",
+                      self.denial(self.bash("sed -i 's/a/b/' docs/roadmap.md")))
+
+    def test_warn_advises_and_lets_it_run(self):
+        for limit in (LIMIT, 0):  # also with wholeReadWarnBytes 0 (the read warnings off)
+            self.write_config(dict(self.cfg, roadmapEditGuard="warn", wholeReadWarnBytes=limit))
+            text = self.warning(self.bash("sed -i 's/a/b/' docs/roadmap.md"))
+            for part in ("docs/roadmap.md is a roadmapFiles file", 'roadmapEditGuard "warn"', "it runs, but next time",
+                         "python3 .claude/gw/scripts/roadmap.py done <id>"):
+                self.assertIn(part, text, limit)
+
+    def test_off_and_a_bad_value(self):
+        self.write_config(dict(self.cfg, roadmapEditGuard="off"))
+        for command in self.EDITS:
+            self.assertEqual(self.bash(command), "", command)
+        # invalid: config.load rejects the whole config, so roadmapFiles is unknown and the hook fails open
+        self.write_config(dict(self.cfg, roadmapEditGuard="block"))
+        self.assertEqual(self.bash("sed -i 's/a/b/' docs/roadmap.md"), "")
+
+    def test_reads_and_other_files_do_not_change(self):
+        for mode in ("deny", "warn"):
+            self.write_config(dict(self.cfg, roadmapEditGuard=mode))
+            for command in self.KEEP:
+                self.assertEqual(self.bash(command), "", (mode, command))
+
+    def test_without_roadmap_files_nothing_is_guarded(self):
+        self.write_config({"wholeReadWarnBytes": LIMIT, "wholeReadRepeatOnly": False})
+        self.assertEqual(self.bash("sed -i 's/a/b/' docs/roadmap.md"), "")
+
+    def test_a_command_it_cannot_split_passes(self):
+        self.write_config(self.cfg)
+        self.assertEqual(self.bash("sed -i 's/a/b docs/roadmap.md"), "")
+
+
 class Screenshots(Base):  # E50: loose screenshots read one by one get the advice to mount them in one sheet
     cfg = {"wholeReadWarnBytes": LIMIT, "wholeReadRepeatOnly": False,
            "screenshotSheet": {"command": "npm run sheet -- <images>"}}

@@ -544,6 +544,16 @@ class Config(unittest.TestCase):
             self.assertEqual(template[key], schema[key]["default"], key)
             self.assertIn(key, template["fullCheckSkipKeys"], key)
 
+    def test_roadmap_edit_guard_default_values_and_bad_value(self):  # E123
+        self.assertEqual(config.roadmap_edit_guard({}), "deny")
+        for mode in ("deny", "warn", "off"):
+            self.assertEqual(config.roadmap_edit_guard({"roadmapEditGuard": mode}), mode)
+        for bad in ("block", "", None, True, 1, ["off"]):
+            self.assertEqual(config.roadmap_edit_guard({"roadmapEditGuard": bad}), "deny", bad)
+        template = json.loads((ROOT / "templates" / "gw.json").read_text())
+        self.assertEqual(template["roadmapEditGuard"], "deny")
+        self.assertIn("roadmapEditGuard", template["fullCheckSkipKeys"])
+
     def test_test_unit_timeout_default_value_and_bad_value(self):  # B42
         self.assertEqual(config.test_unit_timeout({}), 1800)
         self.assertEqual(config.test_unit_timeout({"testUnitTimeout": 0}), 0)

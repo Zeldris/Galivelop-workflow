@@ -498,6 +498,7 @@
         "wholeReadRepeatOnly",
         "wholeReadStaleDays",
         "wholeReadShortLines",
+        "roadmapEditGuard",
         "screenshotSheet",
         "scoutMaxAgeDays",
         "harvest",
@@ -1674,6 +1675,12 @@
       "minimum": 0,
       "default": 40,
       "description": "Lines above which a Bash range read (sed -n A,Bp, head -n N) of the hand-off log or a roadmapFiles file bigger than wholeReadWarnBytes counts as a whole read for whole-read.py (E85); a shorter range says nothing. 0 = every range warns."
+    },
+    "roadmapEditGuard": {
+      "type": "string",
+      "enum": ["deny", "warn", "off"],
+      "default": "deny",
+      "description": "What whole-read.py does with a Bash command that edits a roadmapFiles file in place (sed -i, sed --in-place, perl -i) (E123): deny it, warn and let it run, or off. The fix it names: roadmap.py done <id>, which marks the row in every language."
     },
     "screenshotSheet": {
       "type": "object",
