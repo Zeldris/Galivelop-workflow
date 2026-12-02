@@ -1155,6 +1155,15 @@ def roadmap_edit_guard(config):
     return given if given in prop["enum"] else prop["default"]
 
 
+def roadmap_destination_words(config):
+    """The `roadmapDestinationWords` key (E125): the phrases that, right before a backticked version in a roadmap task
+    cell, name it as the row's destination (roadmap.py list); the schema default when absent or invalid."""
+    given = config.get("roadmapDestinationWords")
+    if isinstance(given, list) and given and all(isinstance(w, str) and w.strip() for w in given):
+        return given
+    return list(_schema()["properties"]["roadmapDestinationWords"]["default"])
+
+
 def hook_stdin_wait(root=None):
     """The `hookStdinWait` key (A13): seconds a hook waits for its event JSON on stdin. A hook reads stdin before it
     knows whether the config is usable, so a missing, unreadable or invalid config (or value) gives the schema

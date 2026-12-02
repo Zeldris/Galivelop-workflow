@@ -499,6 +499,7 @@
         "wholeReadStaleDays",
         "wholeReadShortLines",
         "roadmapEditGuard",
+        "roadmapDestinationWords",
         "screenshotSheet",
         "scoutMaxAgeDays",
         "harvest",
@@ -1681,6 +1682,13 @@
       "enum": ["deny", "warn", "off"],
       "default": "deny",
       "description": "What whole-read.py does with a Bash command that edits a roadmapFiles file in place (sed -i, sed --in-place, perl -i) (E123): deny it, warn and let it run, or off. The fix it names: roadmap.py done <id>, which marks the row in every language."
+    },
+    "roadmapDestinationWords": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "default": ["para el parche", "para la", "for patch", "for the patch"],
+      "description": "Phrases that, right before a backticked version in a roadmap task cell, name it as the row's destination (E125): roadmap.py list <version> and version.py --release take those rows of any table, besides the version's own section. A version closing the cell's final parenthesis (; `X`) also counts; origin phrases (retro de la `X`) match none."
     },
     "screenshotSheet": {
       "type": "object",
