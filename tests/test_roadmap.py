@@ -142,6 +142,29 @@ class Roadmap(unittest.TestCase):
             "0.6  D55  pendiente  `roadmap.py show` con `a | b` en código y \\| escapado",
             "0.6  D5  en curso  Corta", "0.7  Q1  pendiente  fuera"])
 
+    def test_list_takes_rows_of_other_sections_that_name_the_version_as_destination(self):
+        """E125: a patch has no `## ` section; its rows live in another table and name it as their destination."""
+        self.write("docs/roadmap.md", ES + "\n## `0.7` «Otra»\n\n| Id | Tarea | Estado |\n|---|---|---|\n"
+                   "| E95 | Barrido, para el parche `0.6.1` (retro de la `0.6`, P2) | pendiente |\n"
+                   "| E96 | Arreglo (recogida de la `0.6`; usuario 2026-11-29; `0.6.1`) | hecho (2026-11-30) |\n"
+                   "| E97 | Solo (`0.6.1`) | en curso |\n"
+                   "| E98 | Origen (retro de la `0.6.1`, P2; usuario; `0.6.2`) | pendiente |\n"
+                   "| E99 | Origen (recogida de la `0.6.1`) | pendiente |\n")
+        code, out, err = self.run_cli("list", "0.6.1")
+        self.assertEqual(code, 0, err)
+        self.assertEqual([line.split()[0] for line in out.splitlines()], ["E95", "E96", "E97"])
+        code, out, err = self.run_cli("list", "0.6.1", "--status", "pendiente")
+        self.assertEqual((code, out.split()[:2]), (0, ["E95", "pendiente"]), err)
+        self.assertEqual(len(out.splitlines()), 1)
+        code, out, _err = self.run_cli("list", "0.6.2")
+        self.assertEqual((code, out.split()[:1]), (0, ["E98"]))
+
+    def test_list_takes_english_destination_rows_too(self):
+        self.write("docs/roadmap.md", ES + "| E95 | Sweep, for patch `0.6.1` (retro of `0.6`) | pending |\n"
+                   "| E98 | From (harvest of `0.6.1`) | pending |\n")
+        code, out, err = self.run_cli("list", "0.6.1")
+        self.assertEqual((code, [line.split()[0] for line in out.splitlines()]), (0, ["E95"]), err)
+
     def test_list_unknown_version_says_how_to_find_the_sections(self):
         code, out, err = self.run_cli("list", "9.9")
         self.assertEqual((code, out), (1, ""))

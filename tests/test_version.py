@@ -25,6 +25,7 @@ class Version(unittest.TestCase):
         (self.tmp / ".claude").mkdir()
         shutil.copy(ROOT / ".claude" / "gw.json", self.tmp / ".claude" / "gw.json")
         self.set_gw(releaseDocs=None)  # this repo's own releaseDocs would need its READMEs in every temp repo
+        self.set_gw(roadmapFiles=None)  # nor its roadmap (E125)
         shutil.copy(ROOT / "CHANGELOG.md", self.tmp / "CHANGELOG.md")
         self.git("init", "-q")  # the config (changelogFragments, D68) is read inside a git repository
 
@@ -365,6 +366,27 @@ class Version(unittest.TestCase):
         self.commit_all("config only")
         (self.tmp / "LATE.md").write_text("`9.8.7`\n")  # only in the working tree
         self.assertIn("missing release doc: LATE.md", run(self.tmp, "--release").stdout)
+
+    def release_with_roadmap(self, status):
+        """E125: a release of 9.8.7 whose roadmap has a destination row of 9.8.7 with `status`."""
+        (self.tmp / "docs").mkdir(exist_ok=True)
+        (self.tmp / "docs" / "roadmap.md").write_text(
+            "# Roadmap\n\n## `9.8` «X»\n\n| Id | Tarea | Estado |\n|---|---|---|\n"
+            f"| E95 | Barrido, para el parche `9.8.7` (retro de la `9.8`) | {status} |\n"
+            "| E96 | Otra (retro de la `9.8.7`; `9.8.8`) | pendiente |\n")
+        self.set_gw(roadmapFiles=[{"path": "docs/roadmap.md", "done": "hecho", "open": ["pendiente", "en curso"]}])
+        return self.release_with_docs([], {})
+
+    def test_release_fails_with_an_open_row_of_the_version(self):
+        r = self.release_with_roadmap("pendiente")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("open roadmap row of 9.8.7: E95 (pendiente)", r.stdout)
+        self.assertIn("python3 .claude/gw/scripts/roadmap.py list 9.8.7 --status pendiente", r.stdout)
+        self.assertNotIn("E96", r.stdout)
+
+    def test_release_passes_when_the_rows_of_the_version_are_done(self):
+        r = self.release_with_roadmap("hecho (2026-12-02)")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_no_release_docs_means_no_check(self):
         r = self.release_with_docs([], {"README.md": f"`{VERSION}`\n"})

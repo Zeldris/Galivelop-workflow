@@ -40,6 +40,7 @@ and left alone.
 """
 import json
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -190,7 +191,8 @@ def release_check(version):
         return ["no earlier vX.Y.Z tag in this clone, so the version cannot be compared with the last release; "
                 "fetch the tags and retry: git fetch --tags origin && python3 scripts/version.py --release"]
     if tag[1:] != version:
-        return changelog_check(version) + harvest_check(version, tag) + release_docs_check(version)
+        return (changelog_check(version) + harvest_check(version, tag) + release_docs_check(version)
+                + roadmap_check(version))
     code, changed = git("diff", "--name-only", tag, "HEAD", "--", *SCOPES, SKILL_LICENSE)
     if code != 0:
         return [f"cannot diff against {tag}; fetch it and retry: git fetch --tags origin && "
@@ -220,6 +222,35 @@ def release_docs_check(version):
         elif f"`{version}`" not in text:
             problems.append(f"stale release doc: {doc} does not name `{version}`; update its status/what's new "
                             "against the CHANGELOG entry and retry: python3 scripts/version.py --release")
+    return problems
+
+
+def roadmap_check(version):
+    """Problems for releasing `version` (E125): a row of it in the first file of `roadmapFiles` (as HEAD has it; its
+    `## ` section or a row naming it as destination, roadmap.list_rows) whose status starts with an `open` word. No
+    roadmapFiles, or neither section nor row of the version, is no problem; an unreadable roadmap is one."""
+    import roadmap  # noqa: E402  (same directory; only the release needs it)
+    try:
+        files = config.roadmap_files(config.load(ROOT, rev="HEAD"))
+    except config.ConfigError as exc:
+        return [f"cannot read roadmapFiles: {exc}"]
+    if not files:
+        return []
+    path = files[0]["path"]
+    code, text = git_raw("show", f"HEAD:{path}")
+    if code != 0:
+        return [f"missing roadmap: {path} (roadmapFiles) is not in HEAD, the tree being released; commit it or fix "
+                "roadmapFiles and retry: python3 scripts/version.py --release"]
+    try:
+        rows = roadmap.open_rows(ROOT, files, version, text=text)
+    except roadmap.RoadmapError:
+        return []  # the version has no rows: nothing left open
+    problems = []
+    for rid, status, _desc in rows:
+        word = next(w for w in files[0].get("open", []) if status.lower().startswith(w.lower()))
+        problems.append(f"open roadmap row of {version}: {rid} ({status}) is still open; finish it or move it to "
+                        f"another version, see them with: python3 .claude/gw/scripts/roadmap.py list {version} "
+                        f"--status {shlex.quote(word)}")
     return problems
 
 
