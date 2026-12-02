@@ -610,3 +610,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: b) cerrar la 0.10 con lo hecho (E8, E28-E31 y los barridos) y pasar G2, E34, E36, E37, E32 y los 82 leves abiertos de pending.md a la 0.11 salvo los que sean arreglos
 - Answer: b
 - Answered: 2026-11-29
+
+## Q-69
+- Refs: E29
+- Status: open
+- Asked: 2026-12-02
+- Question: docs/proposals/state.json:2-3 publica la cuenta de GitHub de la autora junto a private-project-1, y private-check.py --all falla con la lista de gw.local.json; ¿cómo se arregla?
+- Recommendation: cambiar esas claves por el alias sin la cuenta y que harvest.py las guarde ya anonimizadas (tarea nueva)
+
+## Q-70
+- Refs: E29
+- Status: open
+- Asked: 2026-12-02
+- Question: El nombre real de private-project-1 sigue en 25 mensajes de commit y en archivos de ramas subidas (claude/galivelop-workflow-inicio, que es la rama por defecto, version/1.0.0, ccr-05edcf12-0gntze, ccr-6dfbc880-ddr41g, ccr-76251061-b1yiwq); ¿qué se hace?
+- Recommendation: como mínimo, borrar las ramas viejas que ya no sirven y poner main como rama por defecto; reescribir el historial solo si lo decides tú

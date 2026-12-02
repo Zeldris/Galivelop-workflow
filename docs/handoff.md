@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.0` en `main`** (`3baa570`, 2026-11-29; las tres fases hechas: fase 1 con `Findings: 0`, retro aprobada E95-E97, `reviewed.sh`; CI de `3baa570` en verde). Etiqueta `v0.10.0` sobre `3baa570`, release publicada (2026-11-29, `release.yml` y cuerpo con `gh release edit`); textos en `docs/records/release-v0.10.0.md` |
-| Siguiente paso | La `0.10.1` (E98-E105 y los leves `0.10` de `pending.md`), luego la `0.11` (E87-E92, E106-E112). Pendientes de una sesión local: recogida de los privados y de los proyectos nuevos («Para la próxima recogida» en `pending.md`). `task.py current` sigue en E86 (solo lo cambia el usuario). Presupuesto de compactaciones: 2 |
+| Siguiente paso | Decidir **Q-69 y Q-70** (datos privados ya publicados: `state.json` y el historial; `.claude/gw.local.json` creado en local y en `GW_LOCAL_JSON` de la nube, 2026-12-02). Luego la `0.10.1` (E98-E105 y los leves `0.10` de `pending.md`), luego la `0.11` (E87-E92, E106-E112). Pendientes de una sesión local: recogida de los privados y de los proyectos nuevos («Para la próxima recogida» en `pending.md`). `task.py current` sigue en E86 (solo lo cambia el usuario). Presupuesto de compactaciones: 2 |
 
 ### Fases
 
