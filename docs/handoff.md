@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.0` en `main`** (`3baa570d`, 2026-11-29; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.0` sobre ese commit). Release de GitHub `v0.10.0` publicada (2026-11-29 10:44 UTC, por `release.yml`) |
-| Siguiente paso | `0.10.1`: las tres fases hechas (fase 3: `/code-review` de E122/E123/E95/E125 con `Findings: 7`, arreglados en `a784a5ff`; `check.sh` en verde sobre la fusión con `main`). Queda `reviewed.sh` y la subida a `main` (confirmada por el usuario con el CI en verde, 2026-12-02); luego `docs/records/release-v0.10.1.md` y preguntar cómo se crea la release. Marca de tarea en E121: la cambia el usuario. Presupuesto de compactaciones: 2 (6 gastadas) |
+| Siguiente paso | `0.10.1`: las tres fases hechas y `reviewed.sh` en `f62b702b` (revisa `b645b277`; CI en verde). **Subida a `main` bloqueada**: el `pre-push` exige la lista de nombres privados (`privateCheck.requireNames`) y el contenedor no tiene `.claude/gw.local.json` ni `GW_LOCAL_JSON`; preguntado al usuario (a: variable en el entorno de la nube, b: archivo local, c: subida desde una sesión local). Con ella: `git push origin f62b702b:main`; luego `docs/records/release-v0.10.1.md` y preguntar cómo se crea la release. Marca de tarea en E121: la cambia el usuario. Presupuesto de compactaciones: 2 (6 gastadas) |
 
 ### Fases
 
