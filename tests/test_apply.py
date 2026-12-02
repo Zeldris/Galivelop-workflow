@@ -12,6 +12,7 @@ import stat
 import subprocess
 import tempfile
 import time
+import types
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -679,6 +680,16 @@ class AgentsSkills(unittest.TestCase):  # D7: the skills are also plain copies i
         self.applied()
         self.assertNotIn("decide  ", self.applied("--update", "--dry-run", "--summary"))
 
+    def test_changed_key_reports_the_skills_left_in_the_default_folder(self):  # E95 (D7)
+        p = self.make()
+        self.applied()
+        cfg = json.loads(p.read(".claude/gw.json"))
+        for value in ("tools/skills", ""):
+            p.write(".claude/gw.json", json.dumps(dict(cfg, agentsSkillsDir=value)) + "\n")
+            out = self.applied("--dry-run", "--summary")
+            self.assertIn("  orphan  .agents/skills/gw-selector/SKILL.md  (no longer in the workflow, kept)", out)
+        self.assertTrue((p.work / ".agents/skills/gw-selector/SKILL.md").is_file())  # reported, never removed
+
     def test_empty_key_disables_the_second_copy(self):
         p = self.make({"agentsSkillsDir": ""})
         self.applied()
@@ -1120,6 +1131,17 @@ class Migrate(unittest.TestCase):
         self.assertTrue(self.exists(".claude/skills/gw-opt-ai/SKILL.md"))  # the old optional skill was installed: kept
         self.assertFalse(self.exists(".claude/skills/gw-scout-updates"))
         self.assertIn("nothing to do", self.applied())  # rerun: no-op
+
+    def test_old_skill_folder_in_agents_skills_dir_is_replaced_too(self):  # E95 (D7)
+        p = self.p
+        p.write(".claude/skills/selector/SKILL.md", SKILL_MD.format(n="selector"))
+        p.write(".agents/skills/selector/SKILL.md", SKILL_MD.format(n="selector"))
+        self.commit()
+        out = self.applied()
+        self.assertFalse(self.exists(".agents/skills/selector"), out)
+        self.assertIn("remove  .agents/skills/selector", out)
+        self.assertIn("replaced by .agents/skills/gw-selector", out)
+        self.assertTrue(self.exists(".agents/skills/gw-selector/SKILL.md"))
 
     def test_old_optional_skill_not_installed_stays_out(self):
         self.applied()
@@ -2570,6 +2592,16 @@ class ConditionalBlocks(unittest.TestCase):
         for cfg in ({"agentSignatures": True}, {}):  # absent is the default, true
             self.assertEqual(self.blocks(text, cfg), "a\nb\n", cfg)
 
+    def test_negation_with_a_space_is_the_same_key(self):  # E95 (D87 n.º 6): not left as text in the output
+        text = "a\n<!-- if ! agentSignatures -->\nx\n<!-- /if -->\nb\n"
+        self.assertEqual(self.blocks(text, {"agentSignatures": False}), "a\nx\nb\n")
+        for cfg in ({"agentSignatures": True}, {}):
+            self.assertEqual(self.blocks(text, cfg), "a\nb\n", cfg)
+
+    def test_negation_without_a_key_is_an_error(self):  # E95 (D87 n.º 6)
+        for mark in ("<!-- if ! -->", "<!-- if !-->"):
+            self.expect_error(f"a\n{mark}\nb\n<!-- /if -->\n", "<!-- if ! --> needs a config key")
+
     def test_any_boolean_key_and_odd_spacing(self):
         text = "a\n  <!--   if   otherKey-->  \nb\n<!--/if-->\nc\n"
         self.assertEqual(self.blocks(text, {"otherKey": True}), "a\nb\nc\n")
@@ -2907,6 +2939,28 @@ class StaleRefsMigration(unittest.TestCase):
         self.assertIn(r"(?<![\w.-])docs/traspaso\.md(?![\w-])", self.refs(p)["patterns"])
 
 
+class MigratedConfig(unittest.TestCase):
+    """E95 (D130): the templates see every text, list and boolean key the planned gw.json migration leaves."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("apply_migrated", APPLY_SCRIPT)
+        self.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.mod)
+
+    def plan(self, merged):
+        plan = types.SimpleNamespace(actions=[("merge", self.mod.config.CONFIG_REL, merged, False, "")])
+        return self.mod.migrated_config(plan, {"log": "docs/old.md", "check": ["old"], "logRows": False, "n": 1})
+
+    def test_a_migrated_text_key_reaches_the_templates_not_only_check(self):
+        cfg = self.plan(json.dumps({"log": "docs/new.md", "check": ["new"], "logRows": True, "staleRefs": {}}).encode())
+        self.assertEqual((cfg["log"], cfg["check"], cfg["logRows"], cfg["n"]), ("docs/new.md", ["new"], True, 1))
+        self.assertNotIn("staleRefs", cfg)  # an object is not a template value
+
+    def test_an_unreadable_merge_keeps_the_config(self):
+        for data in (b"not json", b"[1]"):
+            self.assertEqual(self.plan(data)["log"], "docs/old.md", data)
+
+
 class GitignoreBlock(unittest.TestCase):
     """D127: --init writes a marked per-stack block in .gitignore without touching the rest; a rerun replaces it."""
 
@@ -3021,6 +3075,34 @@ class GitignoreBlock(unittest.TestCase):
         code, out = self.init("--task-id-from", "R.md", "--task-id", "X-\\d+")
         self.assertEqual(code, 0, out)
         self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], "X-\\d+")
+
+    def test_update_refreshes_a_block_already_there(self):  # E95 (D127)
+        p = self.p
+        p.write("package.json", "{}\n")
+        self.assertEqual(self.init()[0], 0)
+        self.assertNotIn("__pycache__/", p.read(".gitignore"))
+        p.write("setup.cfg", "\n")
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 0, out)
+        self.assertIn(".gitignore block for common, python, node", out)
+        lines, a, b = self.block(p.read(".gitignore"))
+        self.assertIn("__pycache__/", lines[a:b])
+        self.assertIn("node_modules/", lines[a:b])
+
+    def test_with_no_stack_left_the_block_is_removed(self):  # E95 (D83 n.º 5)
+        p = self.p
+        p.write("package.json", "{}\n")
+        self.assertEqual(self.init()[0], 0)
+        (p.work / "package.json").unlink()
+        cfg = json.loads(p.read(".claude/gw.json"))
+        p.write(".claude/gw.json", json.dumps(dict(cfg, gitignoreCommon=False, gitignoreStacks=[])) + "\n")
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 0, out)
+        self.assertIn(".gitignore block removed (no stack)", out)
+        text = p.read(".gitignore")
+        self.assertNotIn("gitignore begin", text)
+        self.assertNotIn("node_modules/", text)
+        self.assertIn(".claude/gw.local.json", text)
 
     def test_without_init_or_stack_there_is_no_block(self):
         p = self.p
