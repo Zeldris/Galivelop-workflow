@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.0` en `main`** (`3baa570d`, 2026-11-29; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.0` sobre ese commit). Release de GitHub `v0.10.0` publicada (2026-11-29 10:44 UTC, por `release.yml`) |
-| Siguiente paso | `0.10.1`: versión subida en la rama (2026-12-02, sesión `ccr-d1e2d496-0vzck8`, que el usuario confirmó: «solo queda llevarlo a main»); falta `version.py --release` en verde, revisión del diff de la subida de versión, `reviewed.sh`, CI, `git push origin <commit>:main`, `docs/records/release-v0.10.1.md` y preguntar por la release. Presupuesto de compactaciones: 2 |
+| Siguiente paso | `0.10.1`: versión subida en la rama (`b16b4fec`, 2026-12-02, sesión `ccr-d1e2d496-0vzck8`; el usuario confirmó la subida a `main`). El check del `pre-push` falló en local por el aviso de Flatpak en `test_doctor.py` (arreglado con `GW_FLATPAK_INFO`). Falta: subir la rama con el check en verde, `reviewed.sh`, CI, `git push origin <commit>:main`, `docs/records/release-v0.10.1.md` y preguntar por la release. Presupuesto de compactaciones: 2 |
 
 ### Fases
 

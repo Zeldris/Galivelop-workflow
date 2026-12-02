@@ -1260,12 +1260,14 @@ def imagemagick_webp(timeout=30):
     return None
 
 
-FLATPAK_INFO = Path("/.flatpak-info")  # tests point it elsewhere
+FLATPAK_INFO = Path("/.flatpak-info")  # tests point it elsewhere with GW_FLATPAK_INFO
 
 
 def check_flatpak(rep, info=None):
     """Warns when the session runs inside Flatpak: its sandbox hides the host's git, node and credentials."""
-    info = FLATPAK_INFO if info is None else Path(info)
+    if info is None:
+        info = os.environ.get("GW_FLATPAK_INFO") or FLATPAK_INFO  # a test runs on a host that may be Flatpak
+    info = Path(info)
     if info.exists():
         rep.warn("flatpak", f"running inside a Flatpak sandbox ({info} exists): git, node and the SSH or gh "
                  "credentials of the host may be missing or behave differently",

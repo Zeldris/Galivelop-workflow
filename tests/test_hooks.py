@@ -48,7 +48,8 @@ class Project:
         self.env = {k: v for k, v in os.environ.items()
                     if not k.startswith("GIT_") and k not in ("CLAUDECODE", "CLAUDE_PROJECT_DIR", "GW_LOCAL_JSON")}
         self.env.update(GIT_CONFIG_GLOBAL=str(gitconfig), GIT_CONFIG_NOSYSTEM="1", TMPDIR=str(tmp),
-                        GW_CHECK_CACHE="0")  # the cache is off except in the classes that test it
+                        GW_CHECK_CACHE="0",  # the cache is off except in the classes that test it
+                        GW_FLATPAK_INFO=str(tmp / "no-flatpak-info"))  # doctor.py: the host may run in Flatpak
         self.git("init", "-q", "--bare", str(self.bare), cwd=tmp)
         self.git("init", "-q", str(self.work), cwd=tmp)
         self.git("remote", "add", "origin", str(self.bare))

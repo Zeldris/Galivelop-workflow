@@ -1959,6 +1959,19 @@ class FlatpakWarning(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(self.run_check(Path(tmp) / ".flatpak-info"), [])
 
+    def test_gw_flatpak_info_replaces_the_default_path(self):
+        import os
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            info = Path(tmp) / "marker"
+            info.write_text("[Application]\n")
+            with mock.patch.dict(os.environ, {"GW_FLATPAK_INFO": str(info)}):
+                items = self.run_check(None)
+            self.assertEqual([i["check"] for i in items], ["flatpak"])
+            self.assertIn(str(info), items[0]["message"])
+            with mock.patch.dict(os.environ, {"GW_FLATPAK_INFO": str(Path(tmp) / "absent")}):
+                self.assertEqual(self.run_check(None), [])
+
 
 if __name__ == "__main__":
     unittest.main()
