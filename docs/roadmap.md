@@ -111,6 +111,8 @@ En este orden, porque cada paso usa el anterior.
 | E119 | Barrido de menores: nombres heredados que son herramientas del proyecto y `gw-opt-tokens` (notas a `AGENTS.md`, desconectar conectores en el cliente) (recogida de la `0.10.1`, P8; usuario 2026-11-30; `0.10.1`) | hecho |
 | E120 | CI de este repo: macOS solo en PR y etiquetas, `ci-local.py` tolera un `include` por expresión (usuario 2026-11-30; `0.10.1`) | hecho (2026-11-30) |
 | E121 | Arreglos de la `/code-review` del bloque `0.10.1`: 10 hallazgos de `before-stop`, `push.sh`, `ci-status`, `handoff`, `apply`, `commit-message` y `gw.json` (`0.10.1`) | en curso |
+| E122 | Reparto por defecto: cada id con código va a un `gw-worker` y la sesión principal planea, revisa el diff y hace el commit (`gw-orchestrate-dealer`, `AGENTS.md`); notas de `gw-opt-tokens` (`gw-opt-tokens` del bloque `0.10.1`, P1 y P2; usuario 2026-12-02; `0.10.1`) | en curso |
+| E123 | `whole-read.py` rechaza `sed -i`/`perl -i` sobre un archivo de `roadmapFiles` y remite a `roadmap.py done`; clave `roadmapEditGuard` (`gw-opt-tokens` del bloque `0.10.1`, P3; usuario 2026-12-02; `0.10.1`) | pendiente |
 
 ## `0.5.1` — parche
 
@@ -511,6 +513,7 @@ Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente men
 | E110 | `doctor.py` compara las órdenes citadas en `AGENTS.md` con `check`; plantillas renderizadas de `check`; `ci-local.py` recorre los Python locales de `ciPython` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
 | E111 | `gw-media-content`: paso «Qué no se escribe» y lista ampliable de frases de metatexto en `check.py` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
 | E112 | `pre-push` de una rama corre Stylelint (`front.py`) cuando el diff toca `front.stylelintFiles` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E124 | `config.py doc <clave>`: la sección de una clave en `docs/es/config.md` o `docs/en/config.md` sin leer el archivo (`gw-opt-tokens` del bloque `0.10.1`, P4; usuario 2026-12-02; `0.11`) | pendiente |
 
 ## `1.0` — MMC 1, solo lectura
 
