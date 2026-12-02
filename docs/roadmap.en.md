@@ -111,7 +111,7 @@ In this order, because each step uses the previous one.
 | E120 | This repo's CI: macOS only on PRs and tags, `ci-local.py` tolerates an expression `include` (user 2026-11-30; `0.10.1`) | done (2026-11-30) |
 | E121 | Fixes from the `0.10.1` block's `/code-review`: 10 findings in `before-stop`, `push.sh`, `ci-status`, `handoff`, `apply`, `commit-message` and `gw.json` (`0.10.1`) | in progress |
 | E122 | Deal by default: every id with code goes to a `gw-worker`, and the main session plans, reviews the diff and commits (`gw-orchestrate-dealer`, `AGENTS.md`); `gw-opt-tokens` notes (`gw-opt-tokens` of the `0.10.1` block, P1 and P2; user 2026-12-02; `0.10.1`) | done (2026-12-02) |
-| E123 | `whole-read.py` denies `sed -i`/`perl -i` on a `roadmapFiles` file and points to `roadmap.py done`; key `roadmapEditGuard` (`gw-opt-tokens` of the `0.10.1` block, P3; user 2026-12-02; `0.10.1`) | pending |
+| E123 | `whole-read.py` denies `sed -i`/`perl -i` on a `roadmapFiles` file and points to `roadmap.py done`; key `roadmapEditGuard` (`gw-opt-tokens` of the `0.10.1` block, P3; user 2026-12-02; `0.10.1`) | done (2026-12-02) |
 | E125 | `roadmap.py list <version>` takes the rows that name the version in their task cell, and `version.py --release` fails on an open row of the version being released (retro of `0.10.1`, P1; user 2026-12-02; `0.10.1`) | pending |
 | E126 | `scope-guard.py`: `commit-warn` accepts the `## Files` of any id in `Refs:`; sweep of its minors C13 #7, 9 and 12 (retro of `0.10.1`, P2 and P3; user 2026-12-02; `0.10.2`) | pending |
 
