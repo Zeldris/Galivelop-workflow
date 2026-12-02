@@ -29,7 +29,7 @@ Config values used below come from `.claude/gw.json`: `check`, `log` (handover f
 | Review what returns: `git log`, `git diff --stat`; the whole diff only when in doubt | Commit and push its work, log update in the same commit |
 | `/code-review`, `/gw-opt-tokens`, `/retro`, PR and merge | none |
 
-A read of more than ~200 lines, or a long output, in the main session is a chunk that was not dealt out.
+A read of more than ~200 lines, or a long output, in the main session is a chunk that was not dealt out. **Each task id with code is a chunk by default** (`gw-worker` where it exists): the main session plans, reviews the diff and commits; it implements only the one-file fixes of step 1 (`0.10.1`: 773 main calls at 123k against 86 worker calls at 63k).
 
 ## Steps
 

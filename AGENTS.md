@@ -123,7 +123,8 @@ Los comprueba el `commit-msg` (`commitFormat`, `commitRefs`, `commitNext` y `age
 - **Mapa para agentes:** [`docs/agent-map.md`](docs/agent-map.md) dice dónde está cada contrato, qué lo implementa
   y qué no leer; los encargos a subagentes apuntan a él en vez de a varios documentos.
 - **Reparto a subagentes autorizado:** el trabajo de más de un paso se reparte con la skill `gw-orchestrate-dealer`
-  sin preguntar cada vez; la sesión principal planea, decide y revisa.
+  sin preguntar cada vez; la sesión principal planea, decide y revisa. Cada id con código va por defecto a un
+  `gw-worker`; en la principal, solo el arreglo de un archivo (E122).
 - **Lo comprobable lo hace un script**, no un agente; las skills y guías solo deciden lo que exige criterio. Este
   archivo tiene tope de líneas (`instructionLines` de `.claude/gw.json`, `doctor.py`).
 - **Preguntas al usuario** (C2, C10): una lista numerada, cada punto con su recomendación; el usuario responde por

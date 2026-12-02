@@ -35,6 +35,8 @@ las crea una vez; desde entonces son del proyecto.
 - Cualquier push (retro de la `0.8.1`, P3; E77): un `pre-push` con check completo (sello, cambio de entorno) pasa de
   20 min; se lanza siempre en segundo plano con `timeout` de 90 min (5400000 ms), no con el tope por defecto ni uno de
   20 min, que lo cortan.
+- `whole-read.py` rechaza `sed -i`/`perl -i` sobre `roadmapFiles` y remite a `roadmap.py done` (`roadmapEditGuard`,
+  E123, `gw-opt-tokens` del bloque `0.10.1`, P3). `config.py doc <clave>` (P4), aplazado a la `0.11` (E124).
 
 ## Costes conocidos
 
@@ -56,6 +58,9 @@ las crea una vez; desde entonces son del proyecto.
   modelo en guardas costaría calidad).
 - Contexto fijo en la nube (medida del 2026-11-19, retro de la `0.8.1`, P4): ~79k de sistema y herramientas MCP
   (GitHub, Docs, nube), el 91 % del suelo. Quitar del entorno de este repo los conectores que no se usan aquí.
+- Implementación en la sesión principal (bloque `0.10.1`, P1): 773 llamadas a 123k frente a 86 de `gw-worker` a 63k;
+  cada id con código va por defecto a un `gw-worker` (E122). Conectores sin uso (P2, otra vez la T1): los quita el
+  usuario en el entorno de la nube.
 
 ## Ajustes en vigor
 
@@ -96,3 +101,7 @@ las crea una vez; desde entonces son del proyecto.
   llamadas, 18M; A13 C7 con 64 llamadas y arranque de 82k). Arrastre mayor: `docs/handoff.md` 33 lecturas (1,7M;
   «Pendiente» es el 80 % de la bitácora) y `docs/roadmap.md` 44 (816k, antes de `roadmap.py list`). Cambios: retro
   `0.6.1` T1, R1-R3 y T3 (D104-D108); T2 (tope de subagente con gancho) aplazada.
+- 2026-12-02, bloque `0.10.1` (nube, desde `3baa570`): principal 773 llamadas, 123k de media, suelo 101k y techo
+  162k, 4 compactaciones (presupuesto 2), 95M; arranque fijo 88k (71 %); subagentes 3 `gw-worker` (86 llamadas, 5,2M,
+  arranque 14k). Arrastre mayor: `docs/roadmap.md` 62 lecturas (1,5M), `docs/es/config.md` 32 (0,9M),
+  `docs/handoff.md` 61 (0,8M). Cambios: E122, E123; E124 a la `0.11`.
