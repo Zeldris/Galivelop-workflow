@@ -3,7 +3,7 @@
 - **Etiqueta:** `v0.10.1`, sobre `1698d96b`, el commit de `main` de la subida del 2026-12-02.
 - **Título:** el bloque de abajo.
 - **Cuerpo:** el segundo bloque. La entrada completa está en el CHANGELOG.
-- **Publicada:** pendiente (a mano o con la etiqueta, `release.yml`).
+- **Publicada:** 2026-12-02 22:49 UTC, por `release.yml` al subir la etiqueta; luego se le puso el cuerpo de abajo con `gh release edit`.
 
 ```text
 Galivelop-workflow v0.10.1

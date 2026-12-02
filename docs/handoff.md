@@ -11,8 +11,8 @@
 | Rama | **`ccr-96d7a385-yx2p8o`** (sesión 2026-11-26), sacada de `ccr-d1e2d496-0vzck8` (`7cb0d10`); `main` = `664c0dd` = **`0.9.1`** |
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
-| Último punto estable | **`0.10.0` en `main`** (`3baa570d`, 2026-11-29; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.0` sobre ese commit). Release de GitHub `v0.10.0` publicada (2026-11-29 10:44 UTC, por `release.yml`) |
-| Siguiente paso | `0.10.1` subiéndose a `main` en `1698d96b` (marca de revisión, CI en verde; 2026-12-02). Textos de la release en `docs/records/release-v0.10.1.md`; preguntar al usuario si la crea a mano o con la etiqueta `v0.10.1` (`release.yml`). Pendiente leve: en un `pre-push`, `tests-for.py` contó 3219 de 3227 tests («a -k pattern missed», sin fallos); no se repitió. Presupuesto de compactaciones: 2 |
+| Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
+| Siguiente paso | En `ccr-d1e2d496-0vzck8`: E129 pasa de `0.10.1` a `0.10.2` (roadmap es/en y `pending.md`; respuesta 3 del usuario) y se fusiona `main` allí. Luego, las tareas de la `0.10.2`/`0.11`. Pendiente leve: en un `pre-push`, `tests-for.py` contó 3219 de 3227 tests («a -k pattern missed», sin fallos); no se repitió. Presupuesto de compactaciones: 2 |
 
 ### Fases
 
