@@ -4,7 +4,8 @@
 
   scope-guard.py                     PreToolUse hook on Edit, Write, MultiEdit and NotebookEdit (event JSON on stdin)
   scope-guard.py --staged [--root P] [--message F]
-                                     the pre-commit backup: the staged files (outside Claude Code too)
+                                     the git backup: the staged files (outside Claude Code too); the commit-msg hook
+                                     calls it with the message (E126), so `Refs:` counts
 
 Which project, file and task: the same as questions-guard.py (it reuses its helpers): the edited file (symlinks
 resolved, a relative path against the event's `cwd`, backslashes as `/`) belongs to the project when its worktree shares
@@ -160,16 +161,21 @@ def forget(top, key):
     """Drop the once-only `key` after its cause is gone, so that the next breakage is said again (C13 n.7)."""
     mark = mark_path(top)
     try:
-        seen = mark.read_text(encoding="utf-8").splitlines() if mark and mark.is_file() else []
-        if key in seen:
-            mark.write_text("".join(line + "\n" for line in seen if line != key), encoding="utf-8")
+        if not (mark and mark.is_file()) or key not in mark.read_text(encoding="utf-8").splitlines():
+            return
+        # Read again right before writing, and replace the file whole: a key that warn_once (another subagent in this
+        # worktree) appended after the first read stays, and a reader never sees a half-written mark.
+        seen = mark.read_text(encoding="utf-8").splitlines()
+        tmp = mark.with_name(f"{mark.name}.{os.getpid()}.tmp")
+        tmp.write_text("".join(line + "\n" for line in seen if line != key), encoding="utf-8")
+        os.replace(str(tmp), str(mark))
     except (OSError, UnicodeDecodeError):
         pass  # the worst case is the warning staying silent, as before
 
 
 def vendored_lookup(top):
     """B44: (files, why): the files the project holds as unchanged copies of the workflow (`apply.py --vendored`, through
-    review-scope.py), written by `apply.py` and not by the task. Only the pre-commit uses it: before an edit a copy is
+    review-scope.py), written by `apply.py` and not by the task. Only --staged (the commit-msg hook) uses it: before an edit a copy is
     always unchanged, so the hook cannot tell it from a file the task is about to change. Empty when the workflow repo or
     the answer is not available (a timeout included): then they count as before (the safe side). WHY (D150) is the
     one-line notice naming the fix (`workflowClone` when no clone was found, the by-hand command when apply failed), else None."""
@@ -225,6 +231,7 @@ def stamp_only_edit(event, rel=None):
     return True
 
 
+HOOK = ["pre-commit"]  # --staged: the git hook it speaks for (commit-msg when given --message)
 STATE = {}  # the edited file's worktree, for the crash handler
 
 
@@ -272,7 +279,11 @@ def hook():
         qg.emit({"permissionDecision": "deny", "permissionDecisionReason":
                  f"{NAME} (block mode): `{rel}` is outside the scope of task {task_id} (`## Files` of {record}); {way}."})
         return 0
-    if qg.would_deny(top, rel, path, cfg, task_id):
+    try:
+        denied = qg.would_deny(top, rel, path, cfg, task_id)
+    except Exception:  # noqa: BLE001 (it cannot tell: the edit may happen, so it is recorded and warned, warn mode's side)
+        denied = False
+    if denied:
         return 0  # the edit will not happen: no deviation yet, and the once-only warning is kept for when it does
     task.log_deviation(top, task_id, rel, "warn")
     if warn_once(top, f"{task_id}: {rel}"):
@@ -315,7 +326,8 @@ def refs_of(top, cfg, msgfile):
 
 
 def staged(root_arg, msgfile=None):
-    """The pre-commit backup: staged files outside Files. Exit 1 only in block mode."""
+    """The git backup (commit-msg, with the message): staged files outside Files. Exit 1 only in block mode."""
+    HOOK[0] = "commit-msg" if msgfile else "pre-commit"  # the hook that calls it, to start each line with
     top = Path(root_arg) if root_arg else config.git_toplevel(os.getcwd())
     if top is None:
         print(f"{NAME}: not inside a git work tree; run it in the project: python3 {__file__} --staged", file=sys.stderr)
@@ -336,9 +348,9 @@ def staged(root_arg, msgfile=None):
     except Exception as exc:  # noqa: BLE001 (warn mode never blocks a commit on the guard's own failure)
         why = f"it failed ({type(exc).__name__}: {exc}); check it: python3 {os.path.join(HERE, 'scope-guard.py')} --staged"
     if mode == "block":
-        print(f"pre-commit: {NAME} (block mode): {why}", file=sys.stderr)
+        print(f"{HOOK[0]}: {NAME} (block mode): {why}", file=sys.stderr)
         return 1
-    print(f"pre-commit: {NAME}: WARNING: {why}", file=sys.stderr)
+    print(f"{HOOK[0]}: {NAME}: WARNING: {why}", file=sys.stderr)
     return 0
 
 
@@ -392,22 +404,22 @@ def staged_check(top, cfg, mode, msgfile=None):
     if outside:
         listed = "\n".join(f"  {p}" for p in outside)
         lines.append(f"these staged files are outside the scope of {whose} (`## Files` of {', '.join(records)}):\n{listed}\n"
-                     f"pre-commit: {how_on(task_id, record, outside[0], task_cmd(top))}")
+                     f"{HOOK[0]}: {how_on(task_id, record, outside[0], task_cmd(top))}")
     for grew in dict.fromkeys(r_ for r_, _ in grown):
         paths = [f for r_, f in grown if r_ == grew]
         listed = "\n".join(f"  {p}" for p in paths)
         lines.append(f"{grew} adds to `## Files` without naming them in its `## Change log`:\n{listed}\n"
-                     f"pre-commit: write why in `## Change log` (one line naming `{paths[0]}`), then: git add {grew}")
+                     f"{HOOK[0]}: write why in `## Change log` (one line naming `{paths[0]}`), then: git add {grew}")
     if mode == "block":
-        text = "\npre-commit: ".join(lines)
-        print(f"pre-commit: {NAME} (block mode): {text}" + (f"\npre-commit: or unstage them: git restore --staged -- "
+        text = f"\n{HOOK[0]}: ".join(lines)
+        print(f"{HOOK[0]}: {NAME} (block mode): {text}" + (f"\n{HOOK[0]}: or unstage them: git restore --staged -- "
               f"'{outside[0]}'" if outside else ""), file=sys.stderr)
         return 1
     for p in outside:
         task.log_deviation(top, task_id, p, "commit-warn")
     for grew, p in grown:
         task.log_deviation(top, Path(grew).stem, p, "files-unlogged")
-    print(f"pre-commit: {NAME}: WARNING: " + "\npre-commit: ".join(lines), file=sys.stderr)
+    print(f"{HOOK[0]}: {NAME}: WARNING: " + f"\n{HOOK[0]}: ".join(lines), file=sys.stderr)
     return 0
 
 
