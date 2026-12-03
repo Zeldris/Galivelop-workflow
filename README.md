@@ -81,8 +81,8 @@ skills and guides are left for what needs judgement. If a rule keeps being broke
   log) is required for code changes and checked by `commit-msg`; domain modelling where there is a domain; tests first
   where behaviour can be tested; and exploration only on `spike/<topic>` branches, which `pre-push` and
   `merge-branch.sh` won't let into a working branch.
-- **Frozen scope** (`scopeGuard`): touching a file outside the record's `Files` warns or blocks (`pre-commit` backs it
-  up); a new requirement is a new task.
+- **Frozen scope** (`scopeGuard`): touching a file outside the record's `Files` warns or blocks (`commit-msg` backs it
+  up, with the `Files` of the message's `Refs:`); a new requirement is a new task.
 
 ### Token spend is measured, not assumed
 
