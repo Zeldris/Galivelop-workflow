@@ -699,9 +699,8 @@ class Harvest(unittest.TestCase):
         self.assertIn("harvest.py --diff grilling", out)
 
 
-class Anonymized(unittest.TestCase):
-    """E3: with `anonymize` in the workflow repo's .claude/gw.local.json, private projects come out as their alias.
-    Made-up names only (secret-app, Jane Roe)."""
+class AnonymizedProject(unittest.TestCase):
+    """A workflow copy and a project whose name is private (no tests of its own)."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -738,6 +737,11 @@ class Anonymized(unittest.TestCase):
             run_env.update(env)
         return subprocess.run(["python3", self.script, "--state", str(self.state), *args, str(self.repo)],
                               capture_output=True, text=True, env=run_env)
+
+
+class Anonymized(AnonymizedProject):
+    """E3: with `anonymize` in the workflow repo's .claude/gw.local.json, private projects come out as their alias.
+    Made-up names only (secret-app, Jane Roe)."""
 
     def test_everything_printed_carries_the_alias(self):
         self.local({"anonymize": {"Secret App": "private-project-1"}})
@@ -842,6 +846,77 @@ class Anonymized(unittest.TestCase):
         r = self.harvest("--json", env={})
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout)[0]["repo"], "someone/secret-app")
+
+class PrivateOwner(AnonymizedProject):
+    """E129: an aliased project of an account that is itself private is published as the alias alone. Made-up names."""
+
+    NAMES = {"privateNames": ["jane-roe"], "anonymize": {"secret-app": "private-project-1"}}
+
+    def setUp(self):
+        super().setUp()
+        git(self.repo, "remote", "set-url", "origin", "https://github.com/Jane-Roe/Secret-App.git")
+
+    def update(self):
+        r = self.harvest("--update-state")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(self.state.read_text())
+
+    def found(self):
+        r = self.harvest("--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotRegex(r.stdout, r"(?i)jane|secret")
+        report = json.loads(r.stdout)[0]
+        self.assertEqual(report["repo"], "private-project-1")
+        return report
+
+    def test_the_report_and_a_new_state_carry_the_alias_without_the_account(self):
+        self.local(self.NAMES)
+        self.assertIsNone(self.found()["last"])
+        self.assertEqual(self.update(), {"private-project-1": self.head})
+        self.assertEqual(self.found()["history"], "nothing new since the last harvest")
+
+    def test_every_earlier_key_is_found_and_replaced(self):
+        self.local(self.NAMES)
+        for old in ("jane-roe/secret-app", "jane-roe/private-project-1", "private-project-1"):
+            with self.subTest(old=old.count("/")):
+                self.state.write_text(json.dumps({old: self.head, "other/x": "0" * 40}))
+                self.assertEqual(self.found()["last"], self.head)
+                self.assertEqual(self.update(), {"private-project-1": self.head, "other/x": "0" * 40})
+
+    def test_with_several_keys_the_alias_alone_wins_and_the_others_go(self):
+        self.local(self.NAMES)
+        self.state.write_text(json.dumps({"jane-roe/secret-app": "1" * 40, "jane-roe/private-project-1": "2" * 40,
+                                          "private-project-1": self.head}))
+        self.assertEqual(self.found()["last"], self.head)
+        self.assertEqual(self.update(), {"private-project-1": self.head})
+
+    def test_a_list_without_the_account_does_not_bring_it_back(self):
+        self.local({"anonymize": {"secret-app": "private-project-1"}})
+        self.state.write_text(json.dumps({"private-project-1": self.head}))
+        self.assertEqual(self.found()["last"], self.head)
+        self.assertEqual(self.update(), {"private-project-1": self.head})
+
+    def test_an_owner_with_its_own_alias_keeps_it(self):
+        self.local({"anonymize": {"secret-app": "private-project-1", "jane-roe": "private-project-2"}})
+        self.assertEqual(self.update(), {"private-project-2/private-project-1": self.head})
+
+    def test_a_partly_aliased_repo_name_drops_the_account_too(self):
+        git(self.repo, "remote", "set-url", "origin", "git@github.com:jane-roe/secret-app-docs.git")
+        self.local(self.NAMES)
+        self.assertEqual(self.update(), {"private-project-1-docs": self.head})
+
+    def test_without_origin_the_folder_name_is_the_alias(self):
+        git(self.repo, "remote", "remove", "origin")
+        self.local(self.NAMES)
+        self.assertEqual(self.update(), {"private-project-1": self.head})
+
+    def test_a_private_account_with_a_repo_without_alias_is_still_refused(self):
+        git(self.repo, "remote", "set-url", "origin", "git@github.com:jane-roe/open-tool.git")
+        self.local(self.NAMES)
+        r = self.harvest("--update-state")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("mentions private names with no alias (jane-roe)", r.stderr)
+        self.assertFalse(self.state.exists())
 
 
 class SkillText(unittest.TestCase):

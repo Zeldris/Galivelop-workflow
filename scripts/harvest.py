@@ -28,8 +28,10 @@ Projects are read-only: this script only runs read-only git commands in them.
 Private projects (E3): with `anonymize` in this repo's .claude/gw.local.json ({"<name>": "private-project-N"}),
 everything printed, and the project id recorded in the state file, carries the alias instead of the name (any case,
 `-`, `_` and space alike: the matching of private-check.py). A name of privateNames still in a project's report (no
-alias for it) -> that project is not printed and the exit code is 1, saying to add the alias. The state is looked up
-under the alias and, during 0.x, under the old real id, which --update-state replaces with the alias.
+alias for it) -> that project is not printed and the exit code is 1, saying to add the alias. When the repo name is
+aliased and its owner is itself a private name, the project id is the alias alone, without the owner (E129). The state
+is looked up under that id, under owner/alias and, during 0.x, under the old real id; --update-state replaces the
+earlier forms.
 The local list is the file or, when it is absent (cloud containers), the environment variable privateCheck.localEnv
 (GW_LOCAL_JSON). With neither it fails closed (E29: exit 2, nothing printed, since the text would carry the real names)
 unless privateCheck.requireNames is "never".
@@ -48,6 +50,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "scripts"))
 import config  # noqa: E402  (the only reader of .claude/gw.json)
 from apply import OLD_SCRIPTS, OLD_SKILLS, skill_version_span  # noqa: E402  (the one parser of skill versions, and the A8 old names)
+ALIAS = re.compile(r"private-project-\d+")  # the shape config.py demands of an anonymize alias
 IDEAS_HEADING = re.compile(r"^#{2,4}\s*(?:For|Para)\s+Galivelop-workflow\b.*$", re.I | re.M)
 IDEAS_LINE = re.compile(r"^([ \t]*)(?:[-*+]\s+|\d+\.\s+)?[*_]{0,2}(?:Propuestas?\s+para\s+el\s+flujo|Proposals?\s+for\s+the\s+workflow)\b",
                         re.I | re.M)
@@ -338,11 +341,22 @@ def not_old(ideas, old, same=()):
     return kept
 
 
-def state_key(state, rid, anonymize):
-    """The key of this project in the state: its public id (the alias in it), or during 0.x the old real id when only
-    that one was recorded."""
+def public_id(rid, state, anonymize):
+    """The id a project is published and recorded under: its anonymized id; the alias alone, without the owner, when the
+    repo name is an alias and the owner is itself a private name (E129) or the state already holds the alias alone (so a
+    list that lacks the owner does not bring it back)."""
     public = anonymize(rid)
-    return rid if public not in state and rid in state else public
+    owner, slash, name = public.rpartition("/")
+    if not slash or not ALIAS.search(name):
+        return public
+    leaks = getattr(anonymize, "leaks", lambda _text: [])
+    return name if name in state or leaks(owner) else public
+
+
+def state_keys(rid, state, anonymize):
+    """Every key this project may have in the state, the current one first: public_id, then the earlier forms (owner
+    with the alias, and during 0.x the real id)."""
+    return list(dict.fromkeys([public_id(rid, state, anonymize), anonymize(rid), rid]))
 
 
 def harvest(repo, state, anonymize=lambda text: text):
@@ -352,7 +366,7 @@ def harvest(repo, state, anonymize=lambda text: text):
     if head is None:
         raise SystemExit(f"{repo}: not a git repository (clone it first)")
     rid = repo_id(repo)
-    last = state.get(state_key(state, rid, anonymize))
+    last = next((state[k] for k in state_keys(rid, state, anonymize) if k in state), None)
     renames = {}
     report = {"repo": rid, "path": str(repo), "head": head, "last": last,
               "uses_gw_json": (repo / ".claude" / "gw.json").is_file(),
@@ -562,20 +576,21 @@ def main():
     for n, project in enumerate(args.projects, 1):
         report = harvest(project, state, anonymize)
         public = anonymize(report)
+        public["repo"] = public_id(report["repo"], state, anonymize)
         # --update-state publishes only the project id (in the state file); a report publishes all of it.
         leaks = anonymize.leaks(public["repo"] if args.update_state else public)
         if leaks:
             print(refuse(f"project {n} ({project})", leaks), file=sys.stderr)
             refused = True
             continue
-        reports.append((report["repo"], public))
+        reports.append((state_keys(report["repo"], state, anonymize), public))
     if args.update_state:
         if refused:
             print("harvest: state not updated", file=sys.stderr)
             return 1
-        for rid, r in reports:
-            if rid != r["repo"]:
-                state.pop(rid, None)  # 0.x: the old real id becomes the alias
+        for keys, r in reports:
+            for old in keys:
+                state.pop(old, None)  # an earlier form of the key (0.x real id, owner with the alias) is replaced
             state[r["repo"]] = r["head"]
         args.state.parent.mkdir(parents=True, exist_ok=True)
         if legacy:
