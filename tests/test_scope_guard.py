@@ -49,7 +49,7 @@ Guard the scope.
 
 class ScopeBase(Base):
     config = {"taskId": "[A-H]\\d+"}
-    hooks = ("pre-commit",)
+    hooks = ("pre-commit", "commit-msg")  # E126: the staged check runs in commit-msg
 
     def build(self):
         super().build()
@@ -685,7 +685,10 @@ class RefsScope(ScopeBase):
         f.write_text("fix: x\n\nRefs: C15\n")
         for args in (["--root", str(self.p.work), "--message", str(f)], ["--message", str(f), "--root", str(self.p.work)]):
             self.assertEqual(self.staged(args=args), (0, ""), args)
-        self.assertEqual(self.staged()[0], 1)  # without the message, as before
+        code, out = self.staged()  # without the message, as before
+        self.assertEqual(code, 1, out)
+        self.assertIn("outside the scope of task C13", out)
+        self.assertIn("  src/b.py", out)
 
     def test_incomplete_or_unknown_argument_names_the_usage(self):
         for args in (["--message"], ["--other", "x"]):
@@ -693,6 +696,51 @@ class RefsScope(ScopeBase):
             self.assertEqual(code, 1, out)
             self.assertIn("unknown or incomplete argument", out)
             self.assertIn("--staged [--root <path>] [--message <file>]", out)
+
+    # E126 (Q-71): the real hooks, commit-msg passing the message
+
+    def block_mode(self):
+        self.set_config(scopeGuard={"mode": "block"})
+        self.p.git("add", "-A")
+        self.p.git("commit", "-q", "--no-verify", "-m", "block config")
+
+    def test_commit_msg_passes_the_message_so_refs_count(self):
+        self.block_mode()
+        self.stage(b="b = 2\n")
+        r = self.p.git("commit", "-q", "-m", "fix: x\n\nRefs: C15", ok=False)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("scope-guard", r.stdout + r.stderr)
+
+    def test_commit_msg_refuses_what_no_refs_record_names_in_block_mode(self):
+        self.block_mode()
+        self.stage(c="c = 1\n")
+        r = self.p.git("commit", "-q", "-m", "fix: x\n\nRefs: C15", ok=False)
+        err = r.stdout + r.stderr
+        self.assertNotEqual(r.returncode, 0, err)
+        self.assertIn("commit-msg: scope-guard (block mode): these staged files are outside the scope of task C13 and of "
+                      "C15 (`Refs:`)", err)
+        self.assertIn("  src/c.py", err)
+        self.assertIn("git restore --staged -- 'src/c.py'", err)
+
+    def test_pre_commit_no_longer_runs_the_scope_guard(self):
+        self.block_mode()
+        (self.p.work / ".githooks/commit-msg").unlink()
+        self.stage(c="c = 1\n")
+        r = self.p.git("commit", "-q", "-m", "fix: x", ok=False)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("scope-guard", r.stdout + r.stderr)
+
+    def test_commit_msg_fails_closed_without_the_scope_guard(self):
+        (self.p.work / ".githooks/pre-commit").unlink()  # it checks the same scripts first
+        self.stage(a="a = 2\n")
+        for name in ("scope-guard.py", "questions-guard.py", "task.py"):
+            path = self.p.work / ".claude/gw/scripts" / name
+            saved = path.read_bytes()
+            path.unlink()
+            r = self.p.git("commit", "-q", "-m", "fix: x", ok=False)
+            self.assertNotEqual(r.returncode, 0, name)
+            self.assertIn(f"commit-msg: {path} is missing; reinstall the workflow scripts: /gw-update", r.stdout + r.stderr)
+            path.write_bytes(saved)
 
     def test_a_refs_record_growing_without_its_change_log_is_reported(self):
         path = self.p.work / "docs/tasks/C15.md"
@@ -738,6 +786,39 @@ class Sweep(ScopeBase):
         self.set_config()
         self.assertEqual(self.hook("src/b.py"), "")  # its own once-only warning is kept
         self.assertNotIn("broken-config", (self.p.work / ".git/gw/scope-warned").read_text())
+
+    def test_forget_keeps_a_key_added_after_its_first_read(self):
+        mod = self.load_guard()
+        mark = self.p.work / ".git/gw/scope-warned"
+        mark.parent.mkdir(parents=True, exist_ok=True)
+        mark.write_text("broken-config\n")
+        reads = []
+
+        class Racing(type(mark)):  # another subagent's warn_once appends right after forget's first read
+            def read_text(self, *a, **k):
+                text = super().read_text(*a, **k)
+                if not reads:
+                    with open(self, "a", encoding="utf-8") as f:
+                        f.write("C13: src/x.py\n")
+                reads.append(1)
+                return text
+        with mock.patch.object(mod, "mark_path", return_value=Racing(str(mark))):
+            mod.forget(self.p.work, "broken-config")
+        self.assertEqual(mark.read_text(), "C13: src/x.py\n")
+        self.assertEqual(sorted(p.name for p in mark.parent.iterdir()), ["scope-warned"])  # no temp file left
+
+    def test_a_failing_questions_guard_check_still_records_and_warns(self):
+        import contextlib
+        import io
+        mod = self.load_guard()
+        event = {"tool_name": "Edit", "cwd": str(self.p.work), "tool_input": {"file_path": "src/b.py"}}
+        out = io.StringIO()
+        with mock.patch.object(mod.qg, "would_deny", side_effect=OSError("boom")), \
+                mock.patch.object(mod.qg, "read_event", return_value=event), \
+                mock.patch.object(mod.qg, "home_root", return_value=self.p.work), contextlib.redirect_stdout(out):
+            mod.hook()
+        self.assertIn("`src/b.py` is outside the scope of task C13", out.getvalue())
+        self.assertEqual([(d["path"], d["action"]) for d in self.deviations()], [("src/b.py", "warn")])
 
     def test_git_stuck_is_said_again_after_git_answers(self):
         import contextlib
