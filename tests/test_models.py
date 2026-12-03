@@ -201,7 +201,8 @@ class SessionCheck(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp, True)
         subprocess.run(["git", "init", "-q", str(tmp)], check=True)
         (tmp / ".claude").mkdir()
-        (tmp / ".claude" / "gw.json").write_text(json.dumps(dict(BASE_CONFIG, subagentTranscriptBytes=1024)))
+        (tmp / ".claude" / "gw.json").write_text(json.dumps(dict(BASE_CONFIG, subagentTranscriptBytes=1024,
+                                                                    models={"sessionSearchBytes": 1024})))
         filler = json.dumps({"type": "user", "message": {"content": "x" * 300}}) + "\n"
 
         def run(*rows):
@@ -213,11 +214,34 @@ class SessionCheck(unittest.TestCase):
         r = run(selector, *[filler] * 10)  # the line is older than the 1024 bytes read
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("check did not run: no `Session:` line in the last 1024 bytes", r.stdout)
-        self.assertIn("subagentTranscriptBytes", r.stdout)
+        self.assertIn("models.sessionSearchBytes", r.stdout)
         self.assertEqual(run(*[filler] * 10).stdout, "")  # long, but no `Session:` text anywhere: nothing to say
         self.assertEqual(run(*[filler] * 2).stdout, "")  # a short transcript with no line: nothing to say
         self.assertIn("recommends opus", run(*[filler] * 10, selector).stdout)  # the line is inside the tail
         self.assertEqual(run(selector, *[filler] * 10).returncode, 0)
+
+    def test_e103_the_selector_line_is_searched_further_back_up_to_the_limit(self):
+        tmp = Path(tempfile.mkdtemp(prefix="gw-models-")).resolve()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        subprocess.run(["git", "init", "-q", str(tmp)], check=True)
+        (tmp / ".claude").mkdir()
+        filler = json.dumps({"type": "user", "message": {"content": "x" * 300}}) + "\n"
+        selector = json.dumps(said("Session: large high")) + "\n"
+        path = tmp / "t.jsonl"
+        path.write_text(selector + filler * 30)  # about 10 KB of rows after the line
+
+        def run(limit):
+            (tmp / ".claude" / "gw.json").write_text(json.dumps(dict(BASE_CONFIG, subagentTranscriptBytes=1024,
+                                                                      models={"sessionSearchBytes": limit})))
+            return subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "models.py"), "--root", str(tmp),
+                                   "session-check", "--transcript", str(path)], capture_output=True, text=True)
+        r = run(1 << 20)  # the window doubles from 1024 bytes until it holds the line: the check runs
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("recommends opus", r.stdout)
+        self.assertNotIn("did not run", r.stdout)
+        r = run(4096)  # too short a limit: the note names the key that reaches further back
+        self.assertIn("did not run: no `Session:` line in the last 4096 bytes", r.stdout)
+        self.assertIn("models.sessionSearchBytes", r.stdout)
 
 
 if __name__ == "__main__":

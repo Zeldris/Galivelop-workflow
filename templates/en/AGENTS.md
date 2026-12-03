@@ -1,4 +1,4 @@
-<!-- galivelop-workflow v0.10.0 -->
+<!-- galivelop-workflow v0.10.1 -->
 # {{project}} — instructions for agents
 
 This project is worked on in hand-offs: a session can end at any moment (tokens, container, account switch) and the
@@ -28,9 +28,8 @@ Each session may run in a throwaway container: **what is not pushed does not exi
 
 - Commit + push at every stable point (check green). **Never more than 30-45 minutes of work without pushing.** Big tasks are
   split into small steps, each with its own commit.
-- **The log is updated in the same commit** as the work it describes, not at the end of the session.
-- **The state lives in the files, not in the conversation**: the plan says what is implemented, the log what is being done. A
-  half-done task says what is done and what is missing.
+- **The log is updated in the same commit** as the work it describes, not at the end of the session. **The state lives in
+  the files, not in the conversation**; a half-done task says what is done and what is missing.
 - If you have to stop with something half-done or red: commit anyway with `WIP:` at the start of the message and, in the log,
   what fails and why. Never leave work only on the local machine.
 - Push with `bash .claude/gw/scripts/push.sh <branch>` (retries network failures, `pushRetryDelays`; pushed is only what
@@ -44,7 +43,7 @@ Each session may run in a throwaway container: **what is not pushed does not exi
 - **When each task or PR closes** (and each phase), with everything pushed and the log up to date, ask for a `/clear` in one
   line, saying why (a long context is almost all the spend); a "next" after a close gets the same answer.
 - **When each block or phase closes, look at the CI of the last push** with `python3 .claude/gw/scripts/ci-status.py` (read a
-  red with `--failed`, not with the whole job log). A CI that does not start (no quota, no runners) counts as red: tell the
+  red with `--failed`, not with the whole job log; if it is still pending, `--wait` in the background waits for its result). A CI that does not start (no quota, no runners) counts as red: tell the
   person and treat nothing as checked by CI. Then the check passed locally on the same commit (the one `.githooks/pre-push`
   runs) counts **only if the person confirms it**, and it is said and logged as "checked only locally". A CI that started and
   failed is never replaced this way.
@@ -105,7 +104,6 @@ Each session may run in a throwaway container: **what is not pushed does not exi
 ## Before going to `{{protectedBranch}}`: three phases
 
 Never on work that is already merged.
-
 1. **Code:** `git fetch origin {{protectedBranch}}`, then a review of the diff against `origin/{{protectedBranch}}` with every
    finding (in Claude Code, `/code-review --max-findings all`), with the criteria of `REVIEW.md`. Fixes committed and pushed:
    what is serious or medium, and what the fix itself breaks; minor findings are logged as pending and not reviewed again in
@@ -135,13 +133,12 @@ Never on work that is already merged.
 `gw-orchestrate-dealer` skill (and the models the `gw-selector` skill picks) without asking each time; the main session
 plans, decides and reviews. This line is the authorisation the agent's own instructions ask for.
 
-- Each subagent gets a brief: goal, paths, constraints, the check to run and what to report back.
-- Other repositories are read through a subagent that returns a summary with paths, never modified from here.
+- Each subagent gets a brief: goal, paths, constraints, the check to run and what to report back. Other repositories are
+  read through a subagent that returns a summary with paths; never modified from here.
 
 ## Project rules
 
-<!-- The project fills this in: stack, how to run it, what must never be done, domain rules, where each thing lives.
-     Keep it short; a rule that can be checked becomes a script. -->
+<!-- The project fills this in: stack, how to run it, what must never be done, domain rules, where each thing lives. Keep it short. -->
 
 - Install: {{install}}.
 - _(to fill in)_

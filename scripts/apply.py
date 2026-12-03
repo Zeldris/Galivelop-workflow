@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# galivelop-workflow v0.10.0
+# galivelop-workflow v0.10.1
 """Apply or update the workflow in a project: the deterministic core of /gw-init and /gw-update (plan §5.4).
 
   python3 <workflow>/scripts/apply.py [PROJECT] [--update] [--check] [--dry-run [--summary]] [--with SKILL ...]
@@ -149,7 +149,7 @@ IGNORED = {"__pycache__", ".DS_Store"}
 PROPOSAL = ".gw-new"
 OLD_PROPOSAL = ".gw-nuevo"  # A8 (0.x): the suffix before the rename; still recognized, with a warning
 PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
-BLOCK_MARK = re.compile(r"^\s*<!--\s*(/?)if(?:\s+(!?\w+))?\s*-->\s*$")  # a line of its own: <!-- if key --> ... <!-- /if -->
+BLOCK_MARK = re.compile(r"^\s*<!--\s*(/?)if(?:\s+(!?)\s*(\w*))?\s*-->\s*$")  # a line of its own: <!-- if key --> ... <!-- /if -->
 TEXT_KEYS = ("log", "protectedBranch", "reviewMark")
 LIST_KEYS = ("check", "install")
 DIFFED = ("REVIEW.md", "GLOSSARY.md")  # seeded files whose template diff is printed while unmarked or older
@@ -346,8 +346,12 @@ def is_exec(path):
     return bool(path.stat().st_mode & stat.S_IXUSR)
 
 
-def git(root, *args):
-    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+def git(root, *args, timeout=None):
+    """(exit code, stdout); with `timeout` seconds (None or 0 = no limit) a call that takes longer is stopped: (124, "")."""
+    try:
+        r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=timeout or None)
+    except subprocess.TimeoutExpired:
+        return 124, ""
     return r.returncode, r.stdout.strip()
 
 
@@ -447,7 +451,20 @@ class Plan:
                    f"diff {rel} {rel}{PROPOSAL} (rerun with --update to replace it)")
         self.propose(rel, data, want_exec, why)
 
+    def only_whitespace(self, rel, data):
+        """E113: True when the project's `rel` and the template `data` have the same words and differ only in how
+        the lines and paragraphs are split (whitespace), so the .gw-new needs no merge of content."""
+        try:
+            mine = (self.root / rel).read_bytes().decode("utf-8").split()
+            theirs = data.decode("utf-8").split()
+        except (OSError, UnicodeDecodeError):
+            return False
+        return mine == theirs
+
     def propose(self, rel, data, want_exec, why):
+        if self.only_whitespace(rel, data):
+            why += (f"; it only differs in line and paragraph breaks (same words): see it with diff -w {rel} "
+                    f"{rel}{PROPOSAL}, and if you prefer the template's layout, mv {rel}{PROPOSAL} {rel}")
         proposal = Path(str(rel) + PROPOSAL)
         pdest = self.root / proposal
         old = self.root / (str(rel) + OLD_PROPOSAL)
@@ -503,9 +520,29 @@ class Plan:
         if message not in self.warnings:
             self.warnings.append(message)
 
+    def fetch_tag(self, found):
+        """E113: a shallow clone of the workflow (a cloud session's) has no tag for the installed version; fetch just
+        that tag, once per version. A repository with its history, or a tag already there, is left alone."""
+        tried = self.__dict__.setdefault("tags_fetched", set())
+        if found in tried:
+            return
+        tried.add(found)
+        if git(WORKFLOW, "rev-parse", "-q", "--verify", f"refs/tags/v{found}")[0] == 0:
+            return
+        if git(WORKFLOW, "rev-parse", "--is-shallow-repository")[1] != "true":
+            return
+        limit = config.apply_fetch_timeout(self.cfg)  # applyFetchTimeout (E121); the schema default for an empty cfg
+        code = git(WORKFLOW, "fetch", "--depth", "1", "origin", "tag", f"v{found}", timeout=limit)[0]
+        if code != 0:
+            why = f"took over {limit}s (applyFetchTimeout in .claude/gw.json)" if code == 124 else f"failed (exit {code})"
+            self.warnings.append(f"could not fetch the tag v{found} of the workflow clone ({why}), so the template diff "
+                                 f"of that version is not shown; fetch it and run again: git -C {WORKFLOW} fetch --depth 1 "
+                                 f"origin tag v{found}")
+
     def template_at(self, rel, found):
         """The rendered template of `rel` as it was at workflow version `found` (git tag v<found>), or None."""
         lang = docs_language(self.cfg)
+        self.fetch_tag(found)
         code, text = git(WORKFLOW, "show", f"v{found}:templates/{lang}/{rel}")
         if code != 0 and lang != "en":  # A12 (Q-15): only a language with no folder at all in that tag used the English ones
             tree = git(WORKFLOW, "ls-tree", "--name-only", f"v{found}", f"templates/{lang}")
@@ -732,7 +769,7 @@ def rename_hook_scripts(settings):
                 if not isinstance(command, str) or ".claude/gw/scripts/" not in command:
                     continue
                 for old, new in OLD_SCRIPTS.items():
-                    fixed = re.sub(rf"(?<![\w.-]){re.escape(old)}(?![\w-])", new, command)
+                    fixed = re.sub(stale_pattern(old), new, command)  # E95 (D83 n.º 9): one regex for an old name
                     if fixed != command:
                         done.add(f"{old} -> {new}")
                         command = fixed
@@ -845,23 +882,35 @@ def plan_gitignore(plan, init=False):
     path = plan.root / ".gitignore"
     current = path.read_bytes() if path.is_file() else b""
     start, notes = current, []
-    stacks = detect_stacks(plan.root, plan.cfg) if init else []
-    if init and config.gitignore_common(plan.cfg):  # E28 (C4): .env, settings.local.json, even with no stack
+    # E95 (D127): --update (no --init) refreshes a block already there; it never adds one, that is --init's choice
+    has_block = any(line.strip().startswith(GITIGNORE_BEGIN_PREFIX.encode()) for line in current.splitlines())
+    managed = init or has_block
+    stacks = detect_stacks(plan.root, plan.cfg) if managed else []
+    if managed and config.gitignore_common(plan.cfg):  # E28 (C4): .env, settings.local.json, even with no stack
         stacks = [GITIGNORE_COMMON] + stacks
-    if stacks:
+    if stacks or has_block:  # E95 (D83 n.º 5): with no stack left the block goes
         try:
             try:
                 existing = current.decode("utf-8")
             except UnicodeDecodeError:
+                if not init:  # --update warns and goes on; --init stays strict
+                    plan.warnings.append(f"{path} is not UTF-8, so the .gitignore block is not refreshed; convert it "
+                                         f"(e.g. iconv -f cp1252 -t utf-8 {path}) and rerun: python3 "
+                                         f"{Path(__file__).resolve()} {plan.root} --init")
+                    return
                 raise ApplyError(f"apply: {path} is not UTF-8, so the .gitignore block is not written (it would "
                                  f"change the bytes of your patterns); convert it (e.g. iconv -f cp1252 -t utf-8 "
                                  f"{path}) and rerun: python3 {Path(__file__).resolve()} {plan.root} --init")
-            text = with_gitignore_block(existing, gitignore_block(stacks))
+            text = with_gitignore_block(existing, gitignore_block(stacks) if stacks else "")
         except ApplyError as exc:
-            raise ApplyError(str(exc).replace("{root}", str(plan.root)))
+            message = str(exc).replace("{root}", str(plan.root))
+            if not init:  # --update warns and goes on without the block
+                plan.warnings.append(message.removeprefix("apply: "))
+                return
+            raise ApplyError(message)
         if text.encode() != current:
             current = text.encode()
-            notes.append(f".gitignore block for {', '.join(stacks)}")
+            notes.append(f".gitignore block for {', '.join(stacks)}" if stacks else ".gitignore block removed (no stack)")
     lines = {line.strip() for line in current.decode("utf-8", "replace").splitlines()}
     if not lines & LOCAL_IGNORE_LINES:
         sep = b"" if not current or current.endswith(b"\n") else b"\n"
@@ -930,12 +979,13 @@ def conditional_blocks(text, cfg, name):
                 raise ApplyError(f"apply: {where}: <!-- /if --> without an open <!-- if KEY -->; {fix}")
             dropped, key, keep = not keep, None, True
         else:
-            if not m.group(2):
-                raise ApplyError(f"apply: {where}: <!-- if --> needs a config key (<!-- if KEY -->); {fix}")
+            if not m.group(3):  # E95 (D87 n.º 6): `<!-- if -->` and `<!-- if ! -->` alike
+                raise ApplyError(f"apply: {where}: <!-- if{' ' + m.group(2) if m.group(2) else ''} --> needs a config "
+                                 f"key (<!-- if KEY --> or <!-- if !KEY -->); {fix}")
             if key is not None:
-                raise ApplyError(f"apply: {where}: <!-- if {m.group(2)} --> inside <!-- if {key} -->, blocks do not "
-                                 f"nest; {fix}")
-            key = m.group(2)
+                raise ApplyError(f"apply: {where}: <!-- if {m.group(2)}{m.group(3)} --> inside <!-- if {key} -->, "
+                                 f"blocks do not nest; {fix}")
+            key = m.group(2) + m.group(3)  # `! key` (with a space) is `!key`
             keep = cfg.get(key[1:]) is False if key.startswith("!") else cfg.get(key) is True
     if key is not None:
         raise ApplyError(f"apply: template {name}: <!-- if {key} --> is never closed with <!-- /if -->; "
@@ -988,9 +1038,9 @@ def render(text, cfg, root, version, name):
 
 
 def migrated_config(plan, cfg):
-    """D130: `cfg` with the `check` and `install` lists of the gw.json the plan already migrates (the `merge` of
-    .claude/gw.json), so AGENTS.md.gw-new lists the check the project will have, not the old one. Without such a
-    merge, or when its content is not a JSON object, `cfg` as is."""
+    """D130: `cfg` with the text, list and boolean keys of the gw.json the plan already migrates (the `merge` of
+    .claude/gw.json; E95: not only `check` and `install`), so the templates (AGENTS.md.gw-new) show the config the
+    project will have, not the old one. Without such a merge, or when its content is not a JSON object, `cfg` as is."""
     for action in reversed(plan.actions):
         if action[0] == "merge" and Path(action[1]) == config.CONFIG_REL:
             try:
@@ -999,7 +1049,7 @@ def migrated_config(plan, cfg):
                 return cfg
             if not isinstance(merged, dict):
                 return cfg
-            return dict(cfg, **{k: merged[k] for k in LIST_KEYS if isinstance(merged.get(k), list)})
+            return dict(cfg, **{k: v for k, v in merged.items() if isinstance(v, (str, list, bool))})
     return cfg
 
 
@@ -1368,16 +1418,10 @@ def plan_stale_refs(plan):
     value = base.get("staleRefs")
     if value is None:
         value = []
-    if isinstance(value, dict):
-        patterns = value.get("patterns")
-        if patterns is None:
-            patterns = []
-        if not isinstance(patterns, list):
-            return
-    elif isinstance(value, list):
-        patterns = value
-    else:
-        return
+    if not isinstance(value, (dict, list)) or (isinstance(value, dict)
+                                              and not isinstance(value.get("patterns") or [], list)):
+        return  # a malformed key is left to config.py's own error
+    patterns = config.stale_refs({"staleRefs": value})[0]  # E95 (D83 n.º 9): one reader of both forms
     known = {p for p in patterns if isinstance(p, str)}
     added = []
     for rename in plan.renames:
@@ -1566,13 +1610,14 @@ def keep_message(root, rel):
             f"or ignored files, so it is kept; commit or discard them and rerun, or delete it yourself: {remove}")
 
 
-def plan_old_skills(plan, wanted_skills):
-    """Remove the old skill folders (generated copies) of the skills that now have their gw- name."""
-    for old, new in OLD_SKILLS.items():
-        folder = plan.root / ".claude" / "skills" / old
+def plan_old_skills(plan, wanted_skills, bases=(Path(".claude/skills"),)):
+    """Remove the old skill folders (generated copies) of the skills that now have their gw- name, in every skills
+    folder the workflow fills (E95, D7: also the agentsSkillsDir copy)."""
+    for base, (old, new) in [(b, o) for b in bases for o in OLD_SKILLS.items()]:
+        folder = plan.root / base / old
         if new not in wanted_skills or not folder.is_dir() or folder.is_symlink():
             continue
-        rel = Path(".claude/skills") / old
+        rel = Path(base) / old
         if skill_version(folder / "SKILL.md") is None:
             plan.warnings.append(f"{rel} is not a workflow skill (no metadata.version in its SKILL.md), so it is kept "
                                  f"beside {new}; remove it if it is an old copy: git rm -r {rel}")
@@ -1580,8 +1625,8 @@ def plan_old_skills(plan, wanted_skills):
         if not clean_in_git(plan.root, rel):
             plan.warnings.append(keep_message(plan.root, rel))
             continue
-        plan.actions.append(("remove", rel, None, False, f"replaced by .claude/skills/{new}"))
-        plan.renames.append(f"{rel} -> .claude/skills/{new}")
+        plan.actions.append(("remove", rel, None, False, f"replaced by {Path(base) / new}"))
+        plan.renames.append(f"{rel} -> {Path(base) / new}")
 
 
 def plan_old_skill_files(plan, wanted_skills):
@@ -1607,7 +1652,7 @@ def mentions_script(data, old):
     the name counts (`bash old`, `./old`, `"$here"/old`, `$(dirname "$0")/old`) unless a literal path segment precedes
     it (`tools/qa/old`), in which case only `.claude/gw/scripts/old` counts."""
     text = data.decode("utf-8", "replace").replace("\\", "/")
-    for match in re.finditer(rf"(?<![\w.-]){re.escape(old)}(?![\w-])", text):
+    for match in re.finditer(stale_pattern(old), text):
         before = text[:match.start()]
         if not before.endswith("/"):
             return True
@@ -1847,10 +1892,19 @@ def build(root, version, update, extra_skills, cfg, personal=True, check=False, 
         for name in available:
             if name not in wanted_skills and skill_version(root / base / name / "SKILL.md") is not None:
                 plan.orphans.extend(base / name / f for f in files_under(root / base / name))
+    # E95 (D7): agentsSkillsDir changed or turned off: the workflow skills left in the default folder are orphans
+    default_agents = config.agents_skills_dir({})
+    if default_agents and Path(default_agents) not in skill_dirs:
+        for name in available:
+            if skill_version(root / default_agents / name / "SKILL.md") is not None:
+                plan.orphans.extend(Path(default_agents) / name / f for f in files_under(root / default_agents / name))
     # Skills adapted from Matt Pocock's say "license: MIT (see LICENSE-mattpocock-skills)": the file goes with them.
     if not self_apply:
-        plan_old_skills(plan, wanted_skills)
+        plan_old_skills(plan, wanted_skills, skill_dirs + ([Path(default_agents)] if default_agents
+                                                           and Path(default_agents) not in skill_dirs else []))
         plan_old_skill_files(plan, wanted_skills)
+    if default_agents and Path(default_agents) not in skill_dirs and (root / default_agents / SKILL_LICENSE).is_file():
+        plan.orphans.append(Path(default_agents) / SKILL_LICENSE)  # its skills are orphans above; so is their license
     if any(SKILL_LICENSE in (WORKFLOW / "skills" / n / "SKILL.md").read_text(encoding="utf-8") for n in wanted_skills):
         for base in skill_dirs:
             plan.file(WORKFLOW / SKILL_LICENSE, base / SKILL_LICENSE)
@@ -2024,7 +2078,25 @@ def apply(plan):
             print("apply: could not set core.hooksPath; set it by hand: git config core.hooksPath .githooks")
 
 
-def init_config(args, version):
+ROADMAP_ID = re.compile(r"^\s*([-*]|\|)\s*(?:\[[ xX]\]\s*)?(?:~~)?\s*(?:\*\*)?`?([A-Z]{1,5})(-?)(\d+)[a-z]?\b", re.M)
+
+
+def derive_task_id(text):
+    """The `taskId` regex for the ids that open the rows or list items of a roadmap (`| D12 |`, `- [ ] AB-3`), or None
+    when it has none. One prefix: `D\\d+[a-z]?`; several: `(?:A|B)\\d+[a-z]?`; the hyphen only when every id has it."""
+    # E121: a table row (`| X |`) may open with any prefix; a list item only with an id-shaped one (`AB-3`, `D12`), so
+    # `- HTTP2 support` is no prefix.
+    found = [f[1:] for f in ROADMAP_ID.findall(text) if f[0] == "|" or f[2] == "-" or len(f[1]) == 1]
+    if not found:
+        return None
+    prefixes = sorted({f[0] for f in found})
+    hyphens = {f[1] for f in found}
+    body = prefixes[0] if len(prefixes) == 1 else "(?:" + "|".join(prefixes) + ")"
+    sep = "-" if hyphens == {"-"} else ("-?" if len(hyphens) > 1 else "")
+    return body + sep + r"\d+[a-z]?"
+
+
+def init_config(args, version, root=None):
     """The new .claude/gw.json: templates/gw.json with the flags on top. Raises ApplyError when invalid."""
     if not args.check_commands:
         raise ApplyError("apply: --init needs the project's check, at least one --check-command \"<command>\" "
@@ -2057,6 +2129,20 @@ def init_config(args, version):
         new["agentSignatures"] = args.agent_signatures == "true"
     if args.project_skill_prefix is not None:
         new["projectSkillPrefix"] = args.project_skill_prefix
+    if args.task_id_from and not args.task_id:  # --task-id wins: a missing roadmap then aborts nothing
+        src = Path(args.task_id_from)
+        if root is not None and not src.is_absolute():
+            src = root / src
+        try:
+            derived = derive_task_id(src.read_text(encoding="utf-8"))
+        except OSError as exc:
+            raise ApplyError(f"apply: --task-id-from {src}: {exc}; give the project's roadmap file")
+        if derived is None:
+            raise ApplyError(f"apply: --task-id-from {src} has no task ids (rows like `| D12 |` or items like "
+                             "`- AB-3`); give --task-id <regex> by hand")
+        new["taskId"] = derived
+    if args.task_id:
+        new["taskId"] = args.task_id
     schema = json.loads((WORKFLOW / "schema" / "gw.schema.json").read_text(encoding="utf-8"))
     errors = config.validate(new, schema) or config.semantic_errors(new)
     if errors:
@@ -2106,6 +2192,9 @@ def main(argv=None):
     init.add_argument("--project-skill-prefix", metavar="PREFIX",
                       help="prefix of the project's own skills, e.g. gvg- (never gw-; doctor.py warns of those "
                            "without it, E73)")
+    init.add_argument("--task-id", metavar="REGEX", help="the `taskId` regex (default: the template's)")
+    init.add_argument("--task-id-from", metavar="FILE",
+                      help="derive `taskId` from the ids that open the rows or items of this roadmap file (--task-id wins)")
     init.add_argument("--visible-language", dest="visible_languages", action="append", default=[], metavar="LANG",
                       help="a language every user-visible text must exist in (repeatable)")
     init.add_argument("--design-reference", dest="design_references", action="append", default=[], metavar="REF",
@@ -2166,7 +2255,7 @@ def main(argv=None):
             print(f"apply: {root / config.CONFIG_REL} already exists; left as is (the --init flags are ignored)")
         else:
             try:
-                new, schema = init_config(args, version)
+                new, schema = init_config(args, version, root)
             except ApplyError as exc:
                 print(exc, file=sys.stderr)
                 return 2

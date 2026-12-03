@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# galivelop-workflow v0.10.0
+# galivelop-workflow v0.10.1
 """Deterministic part of the gw-harvest skill: what changed in projects that use the workflow.
 
 For each project repository it reports, without judging anything:
@@ -525,8 +525,9 @@ def main():
         local = config.load_local(ROOT, settings.get("localEnv"))
         if local is None and settings.get("requireNames", "protected") != "never":
             print(f"harvest: no local list, so the real names of private projects would be printed; create "
-                  f"{config.LOCAL_REL.as_posix()} in {ROOT} or set the environment variable "
-                  f"{settings.get('localEnv', 'GW_LOCAL_JSON')} to the same JSON object "
+                  f"{config.LOCAL_REL.as_posix()} in {ROOT} (python3 {Path(__file__).resolve().parent / 'private-check.py'} --root {ROOT} "
+                  f"--init-local starts it) or set the environment variable "
+                  f"{settings.get('localEnv', 'GW_LOCAL_JSON')} to the JSON text itself, not a path to a file "
                   f"({{\"anonymize\": {{\"<name>\": \"private-project-N\"}}}}); or set privateCheck.requireNames "
                   f"to \"never\" in .claude/gw.json", file=sys.stderr)
             return 2

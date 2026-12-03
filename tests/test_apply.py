@@ -11,6 +11,8 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import time
+import types
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -150,6 +152,19 @@ class Apply(unittest.TestCase):
         self.assertIn(f"update  {rel}", out)
         self.assertEqual(p.read(rel), original)
         self.assertFalse((p.work / (rel + ".gw-new")).exists())
+
+    def test_proposal_that_only_changes_line_breaks_says_so(self):  # E113
+        p = self.p
+        self.applied()
+        rel = ".claude/gw/scripts/reviewed.sh"
+        original = p.read(rel)
+        p.write(rel, original.replace("\n", "\n\n", 3))  # same words, other paragraph layout
+        out = self.applied()
+        self.assertIn(f"propose {rel}.gw-new", out)
+        self.assertIn("only differs in line and paragraph breaks", out)
+        self.assertIn(f"diff -w {rel} {rel}.gw-new", out)
+        p.write(rel, original + "# local edit\n")
+        self.assertNotIn("only differs in line and paragraph breaks", self.applied())
 
     def test_same_version_local_edits_give_a_proposal_unless_update(self):
         p = self.p
@@ -665,6 +680,29 @@ class AgentsSkills(unittest.TestCase):  # D7: the skills are also plain copies i
         self.applied()
         self.assertNotIn("decide  ", self.applied("--update", "--dry-run", "--summary"))
 
+    def test_changed_key_reports_the_skills_left_in_the_default_folder(self):  # E95 (D7)
+        p = self.make()
+        self.applied()
+        cfg = json.loads(p.read(".claude/gw.json"))
+        for value in ("tools/skills", ""):
+            p.write(".claude/gw.json", json.dumps(dict(cfg, agentsSkillsDir=value)) + "\n")
+            out = self.applied("--dry-run", "--summary")
+            self.assertIn("  orphan  .agents/skills/gw-selector/SKILL.md  (no longer in the workflow, kept)", out)
+        self.assertTrue((p.work / ".agents/skills/gw-selector/SKILL.md").is_file())  # reported, never removed
+
+    def test_changed_key_also_reports_the_license_and_old_named_skills_of_the_default_folder(self):
+        p = self.make()
+        self.applied()
+        cfg = json.loads(p.read(".claude/gw.json"))
+        p.write(".claude/gw.json", json.dumps(dict(cfg, agentsSkillsDir="tools/skills")) + "\n")
+        out = self.applied("--dry-run", "--summary")
+        self.assertIn("  orphan  .agents/skills/LICENSE-mattpocock-skills  (no longer in the workflow, kept)", out)
+        # an old-named skill left in the default folder is replaced there too
+        old = "selector"
+        p.write(f".agents/skills/{old}/SKILL.md", p.read(".agents/skills/gw-selector/SKILL.md"))
+        out = self.applied("--dry-run", "--summary")
+        self.assertIn(f".agents/skills/{old}", out)
+
     def test_empty_key_disables_the_second_copy(self):
         p = self.make({"agentsSkillsDir": ""})
         self.applied()
@@ -1106,6 +1144,17 @@ class Migrate(unittest.TestCase):
         self.assertTrue(self.exists(".claude/skills/gw-opt-ai/SKILL.md"))  # the old optional skill was installed: kept
         self.assertFalse(self.exists(".claude/skills/gw-scout-updates"))
         self.assertIn("nothing to do", self.applied())  # rerun: no-op
+
+    def test_old_skill_folder_in_agents_skills_dir_is_replaced_too(self):  # E95 (D7)
+        p = self.p
+        p.write(".claude/skills/selector/SKILL.md", SKILL_MD.format(n="selector"))
+        p.write(".agents/skills/selector/SKILL.md", SKILL_MD.format(n="selector"))
+        self.commit()
+        out = self.applied()
+        self.assertFalse(self.exists(".agents/skills/selector"), out)
+        self.assertIn("remove  .agents/skills/selector", out)
+        self.assertIn("replaced by .agents/skills/gw-selector", out)
+        self.assertTrue(self.exists(".agents/skills/gw-selector/SKILL.md"))
 
     def test_old_optional_skill_not_installed_stays_out(self):
         self.applied()
@@ -2556,6 +2605,16 @@ class ConditionalBlocks(unittest.TestCase):
         for cfg in ({"agentSignatures": True}, {}):  # absent is the default, true
             self.assertEqual(self.blocks(text, cfg), "a\nb\n", cfg)
 
+    def test_negation_with_a_space_is_the_same_key(self):  # E95 (D87 n.º 6): not left as text in the output
+        text = "a\n<!-- if ! agentSignatures -->\nx\n<!-- /if -->\nb\n"
+        self.assertEqual(self.blocks(text, {"agentSignatures": False}), "a\nx\nb\n")
+        for cfg in ({"agentSignatures": True}, {}):
+            self.assertEqual(self.blocks(text, cfg), "a\nb\n", cfg)
+
+    def test_negation_without_a_key_is_an_error(self):  # E95 (D87 n.º 6)
+        for mark in ("<!-- if ! -->", "<!-- if !-->"):
+            self.expect_error(f"a\n{mark}\nb\n<!-- /if -->\n", "<!-- if ! --> needs a config key")
+
     def test_any_boolean_key_and_odd_spacing(self):
         text = "a\n  <!--   if   otherKey-->  \nb\n<!--/if-->\nc\n"
         self.assertEqual(self.blocks(text, {"otherKey": True}), "a\nb\nc\n")
@@ -2893,6 +2952,28 @@ class StaleRefsMigration(unittest.TestCase):
         self.assertIn(r"(?<![\w.-])docs/traspaso\.md(?![\w-])", self.refs(p)["patterns"])
 
 
+class MigratedConfig(unittest.TestCase):
+    """E95 (D130): the templates see every text, list and boolean key the planned gw.json migration leaves."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("apply_migrated", APPLY_SCRIPT)
+        self.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.mod)
+
+    def plan(self, merged):
+        plan = types.SimpleNamespace(actions=[("merge", self.mod.config.CONFIG_REL, merged, False, "")])
+        return self.mod.migrated_config(plan, {"log": "docs/old.md", "check": ["old"], "logRows": False, "n": 1})
+
+    def test_a_migrated_text_key_reaches_the_templates_not_only_check(self):
+        cfg = self.plan(json.dumps({"log": "docs/new.md", "check": ["new"], "logRows": True, "staleRefs": {}}).encode())
+        self.assertEqual((cfg["log"], cfg["check"], cfg["logRows"], cfg["n"]), ("docs/new.md", ["new"], True, 1))
+        self.assertNotIn("staleRefs", cfg)  # an object is not a template value
+
+    def test_an_unreadable_merge_keeps_the_config(self):
+        for data in (b"not json", b"[1]"):
+            self.assertEqual(self.plan(data)["log"], "docs/old.md", data)
+
+
 class GitignoreBlock(unittest.TestCase):
     """D127: --init writes a marked per-stack block in .gitignore without touching the rest; a rerun replaces it."""
 
@@ -2966,6 +3047,75 @@ class GitignoreBlock(unittest.TestCase):
         code, out = self.init("--project-skill-prefix", "gw-")
         self.assertNotEqual(code, 0, out)
         self.assertIn("projectSkillPrefix", out)
+
+    def test_init_derives_task_id_from_the_roadmap(self):
+        # E104: --task-id-from reads the ids that open the roadmap's rows and items; --task-id wins
+        self.p.write("ROADMAP.md", "| INS-1 | a |\n| FLU-2 | b |\n- [ ] INS-10 c\n")
+        code, out = self.init("--task-id-from", "ROADMAP.md")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], r"(?:FLU|INS)-\d+[a-z]?")
+
+    def test_init_task_id_from_one_prefix_and_failures_say_why(self):
+        self.p.write("R.md", "| D1 | a |\n| D2b | b |\n")
+        code, out = self.init("--task-id-from", "R.md")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], r"D\d+[a-z]?")
+        code, out = self.init("--task-id-from", "missing.md")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("--task-id-from", out)
+        self.p.write("E.md", "nothing here\n")
+        code, out = self.init("--task-id-from", "E.md")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("has no task ids", out)
+
+    def test_init_task_id_from_ignores_list_items_that_are_not_ids(self):  # E121
+        self.p.write("R.md", "- HTTP2 support\n- NASA launch\n| INS-1 | a |\n- [ ] INS-2 b\n- D12 c\n")
+        code, out = self.init("--task-id-from", "R.md")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], r"(?:D|INS)-?\d+[a-z]?")
+        self.p.write("S.md", "- HTTP2 support\n")
+        code, out = self.init("--task-id-from", "S.md")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("has no task ids", out)
+
+    def test_init_task_id_flag_skips_a_missing_roadmap(self):  # E121: --task-id wins, so --task-id-from is not read
+        code, out = self.init("--task-id-from", "missing.md", "--task-id", "X-\\d+")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], "X-\\d+")
+
+    def test_init_task_id_flag_beats_the_derived_one(self):
+        self.p.write("R.md", "| D1 | a |\n")
+        code, out = self.init("--task-id-from", "R.md", "--task-id", "X-\\d+")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], "X-\\d+")
+
+    def test_update_refreshes_a_block_already_there(self):  # E95 (D127)
+        p = self.p
+        p.write("package.json", "{}\n")
+        self.assertEqual(self.init()[0], 0)
+        self.assertNotIn("__pycache__/", p.read(".gitignore"))
+        p.write("setup.cfg", "\n")
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 0, out)
+        self.assertIn(".gitignore block for common, python, node", out)
+        lines, a, b = self.block(p.read(".gitignore"))
+        self.assertIn("__pycache__/", lines[a:b])
+        self.assertIn("node_modules/", lines[a:b])
+
+    def test_with_no_stack_left_the_block_is_removed(self):  # E95 (D83 n.º 5)
+        p = self.p
+        p.write("package.json", "{}\n")
+        self.assertEqual(self.init()[0], 0)
+        (p.work / "package.json").unlink()
+        cfg = json.loads(p.read(".claude/gw.json"))
+        p.write(".claude/gw.json", json.dumps(dict(cfg, gitignoreCommon=False, gitignoreStacks=[])) + "\n")
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 0, out)
+        self.assertIn(".gitignore block removed (no stack)", out)
+        text = p.read(".gitignore")
+        self.assertNotIn("gitignore begin", text)
+        self.assertNotIn("node_modules/", text)
+        self.assertIn(".claude/gw.local.json", text)
 
     def test_without_init_or_stack_there_is_no_block(self):
         p = self.p
@@ -3078,6 +3228,19 @@ class GitignoreBlock(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("is not UTF-8", out)
         self.assertEqual((p.work / ".gitignore").read_bytes(), raw)
+
+    def test_update_warns_and_goes_on_when_the_block_cannot_be_refreshed(self):
+        p = self.p
+        p.write("package.json", "{}\n")
+        for content, text in ((self.PREFIX + "\nx\n", "but not its end line"), ((self.PREFIX + "\nA\xf1o/\n").encode("latin-1"), "is not UTF-8")):
+            (p.work / ".gitignore").write_bytes(content.encode() if isinstance(content, str) else content)
+            code, out = p.run_apply("--update")
+            self.assertEqual(code, 0, out)
+            self.assertIn("WARNING: ", out)
+            self.assertIn(text, out)
+            self.assertIn("--init", out)  # the fixing command
+            self.assertEqual((p.work / ".gitignore").read_bytes(),
+                             content.encode() if isinstance(content, str) else content)
 
     def test_bad_gitignore_stacks_values_are_refused_with_the_fix(self):
         import sys
@@ -3276,6 +3439,45 @@ class TemplateAtFallback(unittest.TestCase):
         plan = self.apply.Plan(self.tmp / "proj", "0.2.0", True)
         plan.cfg = {"languages": {"docs": {"primary": primary}}}
         return plan
+
+    def test_shallow_clone_without_the_installed_tag_fetches_it(self):  # E113
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@e", GIT_COMMITTER_NAME="t",
+                   GIT_COMMITTER_EMAIL="t@e")
+
+        def run(*args):
+            subprocess.run(["git", *args], check=True, env=env, capture_output=True)
+
+        path = self.flow / "templates/es/a.md"
+        path.write_text("es a v2\n")
+        run("-C", str(self.flow), "commit", "-qam", "two")
+        run("-C", str(self.flow), "tag", "v0.2.0")
+        old = self.flow  # v0.1.0 is one commit behind the tip; the shallow clone below only gets the tip
+        clone = self.tmp / "shallow"
+        run("clone", "-q", "--depth", "1", "--no-tags", f"file://{old}", str(clone))
+        self.assertNotEqual(subprocess.run(["git", "-C", str(clone), "rev-parse", "-q", "--verify", "refs/tags/v0.1.0"],
+                                           capture_output=True).returncode, 0)
+        self.apply.WORKFLOW = clone
+        self.assertEqual(self.plan("es").template_at("a.md", "0.1.0"), b"es a")
+
+    def test_a_failed_tag_fetch_warns_and_a_slow_git_is_stopped(self):  # E121
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@e", GIT_COMMITTER_NAME="t",
+                   GIT_COMMITTER_EMAIL="t@e")
+        clone = self.tmp / "shallow"
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "--no-tags", f"file://{self.flow}", str(clone)],
+                       check=True, env=env, capture_output=True)
+        subprocess.run(["git", "-C", str(clone), "remote", "set-url", "origin", str(self.tmp / "gone")], check=True)
+        self.apply.WORKFLOW = clone
+        plan = self.plan("es")
+        self.assertIsNone(plan.template_at("a.md", "0.1.0"))
+        self.assertEqual(len(plan.warnings), 1, plan.warnings)
+        self.assertIn("could not fetch the tag v0.1.0", plan.warnings[0])
+        self.assertIn("failed (exit", plan.warnings[0])
+        self.assertIn("git -C", plan.warnings[0])
+        # the timeout: a git that outlasts it is stopped and reported as 124
+        started = time.monotonic()
+        code, _ = self.apply.git(self.flow, "-c", "alias.slp=!sleep 20", "slp", timeout=1)  # not a wait: the limit under test
+        self.assertEqual(code, 124)
+        self.assertLess(time.monotonic() - started, 10)
 
     def test_a_language_with_a_folder_never_takes_an_english_file(self):
         self.assertEqual(self.plan("es").template_at("a.md", "0.1.0"), b"es a")

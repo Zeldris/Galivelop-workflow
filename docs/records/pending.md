@@ -221,7 +221,7 @@ Propuestas en [`retro-2026-11-22-patch-0.8.2.md`](retro-2026-11-22-patch-0.8.2.m
   por encima de `wholeReadWarnBytes`, con la orden que da lo mismo (cabecera de `scripts/whole-read.py`, tests de `test_whole_read.py`).
 - [x] `0.9` · **P4:** (E86; comprobado en D175) `gw-orchestrate-dealer` reparte la revisión de la fase 1 de un diff grande (clave nueva) en
   revisores por grupos de archivos más uno que cruce los contratos.
-- [ ] `0.10` · **P6:** barrido de los leves abiertos de `apply.py` (una tarea B).
+- [x] `0.10` · **P6:** barrido de los leves abiertos de `apply.py` (una tarea B). Hecho en E95: los siete, abajo.
 
 ### Hallazgos de la fase 1 (2026-11-22)
 
@@ -462,11 +462,11 @@ Menores de la revisión del diff entero contra `main`; no se revisan otra vez en
 - [x] `0.8` · (D62, 2026-11-17: ruta absoluta) D62 (revisión n.º 8): la orden del aviso de CI del `pre-push` usa una ruta relativa a la raíz; desde un subdirectorio no se encuentra: dar la ruta absoluta.
 - [x] `0.8` · (D62, 2026-11-17: línea con la clave y `config.py validate`) D62 (revisión n.º 9): si `config.py` no lee `prepushCiWarn` o su timeout, el aviso de CI se apaga sin decir nada; sacar una línea con `config.py validate`.
 - [x] `0.8` · (B31, 2026-11-17: una línea por transcript, `contextGuard.warnedMax`, cerrojo) **Revisión B31 n.º 5**: el marcador del aviso de contexto (`<git dir>/gw-context-warn`) es uno por git dir y guarda solo el último tramo: dos sesiones en el mismo worktree, ambas cerca del corte, se lo pisan y avisan en cada turno (candidato: varias claves, una por transcript, o un archivo por sesión).
-- [ ] `0.10` · **Revisión D83 n.º 5** (leve): `apply.py --init --stack` con la lista vacía no quita un bloque `.gitignore` que ya existe.
-- [ ] `0.10` · **Revisión D83 n.º 9** (leve): el análisis y la unión de `staleRefs` están duplicados en `apply.py`, y `stale_pattern` repite lo de `rename_hook_scripts`.
-- [ ] `0.10` · **(D127) seguimiento**: `apply.py --update` no refresca el bloque `.gitignore` de un proyecto ya iniciado (solo lo escribe el `--init` que crea `gw.json`).
+- [x] `0.10` · **Revisión D83 n.º 5** (leve): `apply.py --init --stack` con la lista vacía no quita un bloque `.gitignore` que ya existe. E95: sin pila (ni `common`) el bloque se quita; test `test_with_no_stack_left_the_block_is_removed`.
+- [x] `0.10` · **Revisión D83 n.º 9** (leve): el análisis y la unión de `staleRefs` están duplicados en `apply.py`, y `stale_pattern` repite lo de `rename_hook_scripts`. E95: `rename_hook_scripts` y `mentions_script` usan `stale_pattern`, y `plan_stale_refs` lee las dos formas con `config.stale_refs`; sin cambio de conducta, lo cubren los tests de `StaleRefsMigration`.
+- [x] `0.10` · **(D127) seguimiento**: `apply.py --update` no refresca el bloque `.gitignore` de un proyecto ya iniciado (solo lo escribe el `--init` que crea `gw.json`). E95: sin `--init` se refresca el bloque que ya está (nunca se añade uno); test `test_update_refreshes_a_block_already_there`.
 - [x] `0.8` · (B42, 2026-11-17: una sesión por unidad, salida a archivo, `testUnitTimeout`) Herramienta: `tests-for.py --run` se quedó colgado en `test_hooks` (`PrePush`, `CheckCache`) con varios subagentes a la vez (oleada 2; ver el ítem de `pgrep`).
-- [ ] `0.10` · **Revisión D87 n.º 6** (leve): `tests/test_apply.py` cubre `<!-- if !clave -->` con false, true y ausente, pero no `! clave` con espacio ni `if !` sin clave.
+- [x] `0.10` · **Revisión D87 n.º 6** (leve): `tests/test_apply.py` cubre `<!-- if !clave -->` con false, true y ausente, pero no `! clave` con espacio ni `if !` sin clave. E95: era un fallo, no solo un test: las dos marcas no casaban y pasaban como texto; ahora `! clave` es `!clave` y `if !` sin clave da error; tests en `ConditionalBlocks`.
 - [ ] `0.10` · **Revisión D94 n.º 1** (leve): `test_reviewed.py` no ejecuta la orden que imprime el consejo de `reviewed.sh` (escribe la ruta de `push.sh` a mano, raíz sin espacios): una cita `%q` rota seguiría en verde.
 - [x] `0.10` · **Revisión D14 n.º 2** (B43, 2026-11-26) (leve): `trace.py` pliega las filas con `first[key]` (la última fila con ese id); una traducción cuyo texto de celda difiere no se pliega.
 - [ ] `0.10` · **Revisión B42 n.º 7** (leve): `tests-for.py` duplica `run_unit` de `test-run.py`.
@@ -484,7 +484,7 @@ Menores de la revisión del diff entero contra `main`; no se revisan otra vez en
 - [ ] `0.10` · **Revisión C11 n.º 5** (leve): `task.py` fija `Acceptance` en la plantilla y su enlace supone `path` a un nivel bajo `docs/`.
 - [ ] `0.10` · **Revisión C11 n.º 6** (leve): `task.py resolve` lanza un `git log` por entrada; uno solo con `--diff-filter=A --name-only` basta.
 - [ ] `0.10` · **Revisión C11** (limitación): con `git commit --amend` la entrada nueva de la ficha no se distingue de la del commit corregido; documentado en `I-lifecycle.md`.
-- [ ] `0.10` · Herramienta (D62): `test_hooks.PrePushCiWarn.test_an_interrupted_push_kills_ci_status_and_its_children` («SIGTERM to the group») falló una vez en el `pre-push` con 4 tareas a la vez (2026-11-18: `ci-status.py` y su `gh` vivos tras la señal); aislado pasa 6 de 6. Hipótesis no probada: un segundo TERM del `cleanup` del gancho llega mientras el python del aviso sale y corta el `finally` antes del `killpg` (un caso con dos TERM no lo reprodujo).
+- [ ] `0.10` · Herramienta (D62): `test_hooks.PrePushCiWarn.test_an_interrupted_push_kills_ci_status_and_its_children` («SIGTERM to the group») falló una vez en el `pre-push` con 4 tareas a la vez (2026-11-18: `ci-status.py` y su `gh` vivos tras la señal); aislado pasa 6 de 6. Hipótesis no probada: un segundo TERM del `cleanup` del gancho llega mientras el python del aviso sale y corta el `finally` antes del `killpg` (un caso con dos TERM no lo reprodujo). Otra vez el 2026-12-03 con SIGINT («ci-status already ended»), en la pasada del Python más antiguo del check completo; aislado, 6 de 6 con 3.11 y 3.13.
 - [x] `0.10` · **Revisión C11-trace n.º 3** (B43, 2026-11-26) (leve): en `trace.py`, las entradas del mismo día se ordenan por agente y hex, no por hora.
 - [x] `0.10` · **Revisión C11-trace n.º 4** (B43, 2026-11-26) (leve): `trace.py` fija el nombre `Acceptance` en vez de leer `taskRecord.sections`.
 - [x] `0.10` · **Revisión C11-trace n.º 5** (B43, 2026-11-26) (leve): `trace.py` cuenta las casillas `- [x]` también dentro de bloques de código.
@@ -514,9 +514,9 @@ Menores de la revisión del diff entero contra `main`; no se revisan otra vez en
 - [ ] `0.10` · (D68, leve) `docs/proposals/2026-11-08-notes-and-references.md:145` dice que `merge-branch.sh` pliega los fragmentos; lo hace `version.py` (decisión de D68).
 - [ ] `0.10` · (E35, revisión) `tests-for.py --run` (el `pre-push` con `branchCheck`) no reintenta: una prueba inestable rompe la subida aunque el check pase; otra tarea con `Related: E35`.
 - [ ] `0.10` · (E35, revisión, leve) `flaky.jsonl` crece sin poda (como `checkLogKeep`); dos `test-run` a la vez en worktrees que comparten el dir común pueden contar mal; `test-times.json` guarda la suma de pasadas de una unidad inestable.
-- [ ] `0.10` · (D7, revisión) Cambiar el valor de `agentsSkillsDir` deja la carpeta vieja sin aviso de huérfanos; `plan_old_skills` y el mapa de nombres viejos solo conocen `.claude/skills` (un renombrado futuro dejaría la copia vieja en `.agents/skills`); el test de `@` en `AGENTS.md` solo mira inicios de línea.
+- [x] `0.10` · (D7, revisión) Cambiar el valor de `agentsSkillsDir` deja la carpeta vieja sin aviso de huérfanos; `plan_old_skills` y el mapa de nombres viejos solo conocen `.claude/skills` (un renombrado futuro dejaría la copia vieja en `.agents/skills`); el test de `@` en `AGENTS.md` solo mira inicios de línea. E95: las skills del flujo que quedan en `.agents/skills` (el valor por defecto) con otro valor o apagado salen como huérfanas, y `plan_old_skills` recorre también `agentsSkillsDir` (tests en `AgentsSkills` y `test_old_skill_folder_in_agents_skills_dir_is_replaced_too`); de un valor propio anterior no se avisa (`apply.py` no guarda el valor viejo). Lo del `@`: descartado, es la sintaxis de importación de `CLAUDE.md`, que solo cuenta a inicio de línea.
 - [ ] `0.10` · (D135, revisión) `handoff.py check` compara siempre con HEAD: quitar en un `git commit --amend` una fila que añadió el commit enmendado, o renombrar la rama (`git branch -m`) y su fila, da «row … is gone»; el rechazo no tiene clave propia en `gw.json` (solo se apaga sin `logRows`).
-- [ ] `0.10` · (D130, revisión, leve) `migrated_config` en `apply.py` solo toma `check` e `install` del merge: si una migración futura cambia `log` u otra clave de texto, las plantillas se renderizan con el valor viejo.
+- [x] `0.10` · (D130, revisión, leve) `migrated_config` en `apply.py` solo toma `check` e `install` del merge: si una migración futura cambia `log` u otra clave de texto, las plantillas se renderizan con el valor viejo. E95: toma toda clave de texto, lista o booleana del merge; tests en `MigratedConfig`.
 - [ ] `0.10` · (D137, revisión, leve) `doctor.py` copia la condición de `config.push_scope` en vez de llamarla; su aviso sale en todo proyecto recién instalado (la plantilla trae `relatedTests` vacío).
 - [ ] `0.10` · (D135, revisión, leve) Una fila cerrada con `close-row --text <propio>` no se reconoce como cerrada: borrarla sigue dando «row … is gone».
 - [ ] `0.10` · (D141, revisión, leve) `commit-msg` no corre `check_measured` al concluir un merge: un `Findings:` fuera del último párrafo de un merge pasa sin aviso y no cierra el bloque ni cuenta en `quality`.
@@ -543,6 +543,7 @@ El importante se arregló en D172 (el aviso de D169 solo corre en el repo del fl
 ### Para la retro de la `0.9` (2026-11-23, el usuario pidió anotarlo)
 
 - [ ] `0.9` · **Fallo: no se pidió `/clear` al cerrar tareas.** `AGENTS.md` («Relevos») manda parar, informar y pedir `/clear`
+- [ ] `0.11` · (retro de la `0.10.1`, leve) `measure.py` no dice con qué orden se leyó cada archivo de `BY FILE`; hubo que buscarlo en el registro de la sesión.
   al cerrar cada tarea con la bitácora al día. En esta sesión se cerraron (D171, D172, D173, D174) seguidas, solo con
   preguntas sueltas («¿sigo con…?»), y fue el usuario quien lo echó en falta. Dos causas a mirar: (1) del agente: tomó el
   «Sí» ambiguo a una pregunta de dos opciones como orden de seguir y no trató cada cierre como parada obligatoria;

@@ -126,6 +126,11 @@ class Matrix(unittest.TestCase):
         with self.assertRaisesRegex(ci.Unknown, "expression"):
             ci.matrix_combos({"matrix": "${{ fromJSON(needs.a.outputs.m) }}"}, None)
 
+    def test_include_from_an_expression_leaves_the_static_axes(self):
+        combos = ci.matrix_combos({"matrix": {"os": ["ubuntu-latest"],
+                                              "include": "${{ fromJSON(github.event_name) }}"}}, None)
+        self.assertEqual(combos, [{"os": "ubuntu-latest"}])
+
     def test_runs_on(self):
         self.assertTrue(ci.runs_here("ubuntu-22.04", "Linux"))
         self.assertTrue(ci.runs_here(["self-hosted", "linux"], "Linux"))

@@ -1586,6 +1586,7 @@ class SessionLog(Base):
         p.git("config", "user.email", "NoReply@Anthropic.com")
         code, out = p.session_start()
         self.assertNotIn("noreply@anthropic.com", out, "agentSignatures is true here: no warning")
+        self.assertNotIn("agentSignatures is false: ignore the attribution lines", out)
         cfg = json.loads((p.work / ".claude" / "gw.json").read_text())
         cfg["agentSignatures"] = False
         p.write(".claude/gw.json", json.dumps(cfg))
@@ -1596,6 +1597,8 @@ class SessionLog(Base):
         p.git("config", "user.email", "me@example.com")
         code, out = p.session_start()
         self.assertNotIn("noreply@anthropic.com", out)
+        # E103: the attribution lines the environment asks for are said to be ignored, whoever the author is
+        self.assertIn("agentSignatures is false: ignore the attribution lines the environment asks for (Co-Authored-By", out)
 
     def test_spend_alert_from_the_ledger(self):
         p = self.p

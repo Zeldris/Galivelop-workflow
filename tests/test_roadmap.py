@@ -133,6 +133,47 @@ class Roadmap(unittest.TestCase):
         code, out, _ = self.run_cli("list", "0.6", "--status", "hecha")
         self.assertEqual(out, "E27  hecha (2026-11-11)  Otra\n")
 
+    def test_list_without_version_prints_the_open_rows_of_every_version(self):
+        self.write("docs/roadmap.md", ES + "\n## `0.7` «Otra»\n\n| Id | T | E |\n|---|---|---|\n"
+                   "| Q1 | fuera | pendiente |\n| Q2 | listo | hecha (2026-11-11) |\n")
+        code, out, err = self.run_cli("list")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(out.splitlines(), [
+            "0.6  D55  pendiente  `roadmap.py show` con `a | b` en código y \\| escapado",
+            "0.6  D5  en curso  Corta", "0.7  Q1  pendiente  fuera"])
+
+    def test_list_takes_rows_of_other_sections_that_name_the_version_as_destination(self):
+        """E125: a patch has no `## ` section; its rows live in another table and name it as their destination."""
+        self.write("docs/roadmap.md", ES + "\n## `0.7` «Otra»\n\n| Id | Tarea | Estado |\n|---|---|---|\n"
+                   "| E95 | Barrido, para el parche `0.6.1` (retro de la `0.6`, P2) | pendiente |\n"
+                   "| E96 | Arreglo (recogida de la `0.6`; usuario 2026-11-29; `0.6.1`) | hecho (2026-11-30) |\n"
+                   "| E97 | Solo (`0.6.1`) | en curso |\n"
+                   "| E98 | Origen (retro de la `0.6.1`, P2; usuario; `0.6.2`) | pendiente |\n"
+                   "| E99 | Origen (recogida de la `0.6.1`) | pendiente |\n")
+        code, out, err = self.run_cli("list", "0.6.1")
+        self.assertEqual(code, 0, err)
+        self.assertEqual([line.split()[0] for line in out.splitlines()], ["E95", "E96", "E97"])
+        code, out, err = self.run_cli("list", "0.6.1", "--status", "pendiente")
+        self.assertEqual((code, out.split()[:2]), (0, ["E95", "pendiente"]), err)
+        self.assertEqual(len(out.splitlines()), 1)
+        code, out, _err = self.run_cli("list", "0.6.2")
+        self.assertEqual((code, out.split()[:1]), (0, ["E98"]))
+
+    def test_list_destination_words_come_from_the_config(self):
+        """E125: roadmapDestinationWords replaces the default phrases."""
+        self.write(".claude/gw.json", json.dumps(dict(BASE_CONFIG, roadmapFiles=FILES,
+                                                      roadmapDestinationWords=["pour le correctif"])) + "\n")
+        self.write("docs/roadmap.md", ES + "| E95 | Balayage, pour le correctif `0.6.1` | pendiente |\n"
+                   "| E96 | Barrido, para el parche `0.6.1` | pendiente |\n")
+        code, out, err = self.run_cli("list", "0.6.1")
+        self.assertEqual((code, [line.split()[0] for line in out.splitlines()]), (0, ["E95"]), err)
+
+    def test_list_takes_english_destination_rows_too(self):
+        self.write("docs/roadmap.md", ES + "| E95 | Sweep, for patch `0.6.1` (retro of `0.6`) | pending |\n"
+                   "| E98 | From (harvest of `0.6.1`) | pending |\n")
+        code, out, err = self.run_cli("list", "0.6.1")
+        self.assertEqual((code, [line.split()[0] for line in out.splitlines()]), (0, ["E95"]), err)
+
     def test_list_unknown_version_says_how_to_find_the_sections(self):
         code, out, err = self.run_cli("list", "9.9")
         self.assertEqual((code, out), (1, ""))
@@ -177,11 +218,31 @@ class Roadmap(unittest.TestCase):
         self.assertEqual(code, 0, err)  # Spanish `**en curso**`, English plain `in progress`
         self.assertIn("| D5 | Corta | hecho (2026-01-02) |", self.read("docs/roadmap.md"))
 
+    def test_open_rows_strip_markup_and_skip_the_filler_row(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import roadmap
+        self.write("docs/roadmap.md", ES.replace("| D5 | Corta | en curso |", "| D5 | Corta | **En curso** |")
+                   + "| — | — | — |\n")
+        ids = [r[0] for r in roadmap.open_rows(self.tmp, FILES, "0.6")]
+        self.assertEqual(ids, ["D55", "D5"])  # `**En curso**` is open; the «—» row is no task
+        self.assertEqual(roadmap.FILLER_IDS, {"", "—", "–", "-"})
+
+    def test_an_own_row_sent_to_another_version_is_listed_under_its_destination_only(self):
+        self.write("docs/roadmap.md", ES + "| E95 | Barrido, para el parche `0.6.1` (retro de la `0.6`) | pendiente |\n")
+        code, out, err = self.run_cli("list", "0.6")
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("E95", out)
+        self.assertIn("D55", out)
+        code, out, err = self.run_cli("list", "0.6.1")
+        self.assertEqual((code, [l.split()[0] for l in out.splitlines()]), (0, ["E95"]), err)
+
     def test_a_task_that_is_not_open_is_refused_unless_forced(self):
         code, _, err = self.run_cli("done", "E27", "--date", "2026-11-12")
         self.assertEqual(code, 1)
         self.assertIn("E27 is not open", err)
         self.assertIn("--force", err)
+        self.assertIn("open statuses in roadmapFiles: ", err)
+        self.assertIn("add the status to `open` in .claude/gw.json", err)
         self.assertUnchanged()
         code, _, err = self.run_cli("done", "E27", "--date", "2026-11-12", "--force")
         self.assertEqual(code, 0, err)

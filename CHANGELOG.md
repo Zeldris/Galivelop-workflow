@@ -13,6 +13,47 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versions: [S
 entry has `### ES` and `### EN`. The version lives only in `.claude-plugin/plugin.json`; CI checks it has an entry
 here.
 
+## [0.10.1] - 2026-12-02
+
+### ES
+
+- **Otros repos desde la nube (E105):** `gw-harvest`, `gw-init`, `apply.md`, `troubleshooting.md` y `agent-map.md` dicen que el otro repo lo clona un subagente en el scratchpad; `add_repo` en la sesión principal la saca de la carpeta del repo y le quita `.claude/settings.json`.
+- **`ci-status.py --wait` (E108):** espera a un CI pendiente (cada `ciWaitInterval` s, hasta `ciWaitTimeout` s; `--wait-timeout` para una llamada) y sale con su resultado; un rojo corta la espera. Claves nuevas `ciWaitTimeout` (5400) y `ciWaitInterval` (30).
+- **`gw-update`: cuatro tropiezos (E113):** `handoff.py set-row --create` añade la fila de la rama que falta; `apply.py` avisa de que un `.gw-new` solo cambia el reparto de líneas y párrafos (`diff -w`), y en un clon superficial del flujo trae él `git fetch --depth 1 origin tag vX`; la skill dice cómo apartar el ledger al crear la rama de la actualización y que se limpie la marca de tarea antes del commit.
+- **Lista local de nombres privados (E114):** `doctor.py` y el inicio de sesión avisan de que falta (`requireNames`) antes del primer push a `main`; `private-check.py --init-local` la crea con los nombres que parecen privados y no están ya en un archivo versionado; el mensaje de `harvest.py` dice que `GW_LOCAL_JSON` lleva el texto JSON, no una ruta.
+- **Lo abierto de todas las versiones (E115):** `roadmap.py list` sin versión imprime las filas abiertas de todas, con su versión delante; `questions.py answer` con un número que no está abierto dice cuáles lo están.
+- **Calidad de la revisión (E116):** `reviewed.sh` rechaza un retro que propone un barrido sin listar sus leves (`retro.sweepHeading`, `sweepMinItems`, `sweepNone`); `gw-reviewer` no lanza subagentes anidados; `subagent-cap.py` recuerda una vez por sesión los archivos de proyecto de `gw-orchestrate-dealer` y `gw-selector` (`subagentProjectNote`).
+- **CI de la última subida (E117):** tras una subida correcta, `push.sh` imprime el estado del CI del commit que tenía `origin` antes, para que un rojo no pase varias subidas sin verse; solo informa, y `pushShowCi: false` lo apaga.
+- **Plantilla de `AGENTS.md` más corta (E118):** la renderizada queda en 145 líneas (antes 154; aviso `instructionLines` a 150) al fundir puntos de estado y subagentes y acortar frases.
+- **Barrido de menores (E119):** `gw-update` no renombra un nombre heredado que es también una herramienta propia del proyecto fuera de `.claude/gw/`; `gw-opt-tokens` manda a `AGENTS.md` o a un script una nota de costes que debe cambiar cómo lee la sesión, y propone desconectar en el cliente un conector, porque denegarlo no lo quita del arranque.
+- **CI de este repo (E120):** macOS corre solo en PR y etiquetas, no en cada push a rama; `ci-local.py` ya no se atasca con un `include`/`exclude` de la matriz hecho por expresión.
+
+- **Arreglos de la recogida de la `0.10` (E98-E104):** `review-scope.py --trivial` decide sin copia del flujo; `review-before-main.sh` vigila también `push_files` y `create_or_update_file` sobre la rama protegida; `gw-update` trae la etiqueta con `git fetch origin --tags --prune` y la elige con `tag --sort=-v:refname`; el gancho `Stop` no pide CI si el último commit solo toca los `paths-ignore` de `check.yml` o el ledger; `scope-guard.py` y `task.py deviations` leen el `## Files` de una ficha que entra en el mismo commit; `session-start.sh` y `models.py` buscan `Session:` hacia atrás e ignoran los pies de atribución con `agentSignatures: false`; y un barrido de mejoras pequeñas (bloque de trailers en `commit-message.py`, `roadmap.py done`, `taskId` en `gw-init`, `</dev/null` en `check.yml`, Flatpak en `doctor.py` y otras).
+- **Barrido de `apply.py` (E95):** los leves abiertos de `pending.md` (D83 n.º 5 y 9, D127, D87 n.º 6, D7, D130 y P6).
+- **Revisión del bloque (E121):** 10 hallazgos arreglados en `before-stop`, `push.sh`, `ci-status`, `handoff`, `apply`, `commit-message` y `gw.json`.
+- **Reparto por defecto (E122):** cada id con código va a un `gw-worker`; la sesión principal planea, revisa el diff y hace el commit (`gw-orchestrate-dealer`, `AGENTS.md`).
+- **Guarda del roadmap (E123):** `whole-read.py` deniega `sed -i`/`perl -i` sobre un archivo de `roadmapFiles` y remite a `roadmap.py done`; clave `roadmapEditGuard`.
+- **Filas de la versión (E125):** `roadmap.py list <versión>` toma las filas que nombran la versión en su celda, y `version.py --release` falla si alguna de la versión que se publica sigue abierta; clave `roadmapDestinationWords`.
+
+### EN
+
+- **Other repos from the cloud (E105):** `gw-harvest`, `gw-init`, `apply.md`, `troubleshooting.md` and `agent-map.md` say a subagent clones the other repo in the scratchpad; `add_repo` in the main session moves it out of the repo's folder and drops its `.claude/settings.json`.
+- **`ci-status.py --wait` (E108):** waits for a pending CI (every `ciWaitInterval` s, up to `ciWaitTimeout` s; `--wait-timeout` for one call) and exits with its result; a red stops the wait. New keys `ciWaitTimeout` (5400) and `ciWaitInterval` (30).
+- **`gw-update`: four recurring snags (E113):** `handoff.py set-row --create` adds the missing branch row; `apply.py` says when a `.gw-new` only changes line and paragraph breaks (`diff -w`), and in a shallow workflow clone fetches `git fetch --depth 1 origin tag vX` itself; the skill says how to set the ledger aside when creating the update branch and to clear the task mark before the commit.
+- **Local list of private names (E114):** `doctor.py` and the session start warn that it is missing (`requireNames`) before the first push to `main`; `private-check.py --init-local` creates it with the names that look private and are not already in a tracked file; the `harvest.py` message says `GW_LOCAL_JSON` holds the JSON text, not a path.
+- **Open rows of every version (E115):** `roadmap.py list` with no version prints the open rows of all of them, the version first; `questions.py answer` with a number that is not open says which ones are.
+- **Review quality (E116):** `reviewed.sh` refuses a retro that proposes a sweep without listing its minors (`retro.sweepHeading`, `sweepMinItems`, `sweepNone`); `gw-reviewer` launches no nested subagents; `subagent-cap.py` reminds once per session of the project files of `gw-orchestrate-dealer` and `gw-selector` (`subagentProjectNote`).
+- **CI of the last push (E117):** after a successful push, `push.sh` prints the CI state of the commit `origin` had before it, so a red does not go unseen for several pushes; it only informs, and `pushShowCi: false` turns it off.
+- **Shorter `AGENTS.md` template (E118):** the rendered file is 145 lines (was 154; `instructionLines` warns at 150) by merging the state and subagent bullets and tightening sentences.
+- **Minor sweep (E119):** `gw-update` does not rename a legacy name that is also a tool of the project's own outside `.claude/gw/`; `gw-opt-tokens` sends a cost note that must change how the session reads to `AGENTS.md` or a script, and proposes disconnecting a connector in the client, since denying it does not remove it from startup.
+- **This repo's CI (E120):** macOS runs only on PRs and tags, not on every branch push; `ci-local.py` no longer stalls on a matrix `include`/`exclude` built by an expression.
+- **Fixes from the `0.10` harvest (E98-E104):** `review-scope.py --trivial` decides without a workflow copy; `review-before-main.sh` also guards `push_files` and `create_or_update_file` on the protected branch; `gw-update` fetches the tag with `git fetch origin --tags --prune` and picks it with `tag --sort=-v:refname`; the `Stop` hook does not ask for CI when the last commit only touches `check.yml` `paths-ignore` or the ledger; `scope-guard.py` and `task.py deviations` read `## Files` of a record that enters in the same commit; `session-start.sh` and `models.py` search `Session:` backwards and ignore attribution footers with `agentSignatures: false`; and a sweep of small improvements (trailer block in `commit-message.py`, `roadmap.py done`, `taskId` in `gw-init`, `</dev/null` in `check.yml`, Flatpak in `doctor.py` and others).
+- **`apply.py` sweep (E95):** the open minors in `pending.md` (D83 #5 and #9, D127, D87 #6, D7, D130 and P6).
+- **Block review (E121):** 10 findings fixed in `before-stop`, `push.sh`, `ci-status`, `handoff`, `apply`, `commit-message` and `gw.json`.
+- **Deal by default (E122):** every id with code goes to a `gw-worker`; the main session plans, reviews the diff and commits (`gw-orchestrate-dealer`, `AGENTS.md`).
+- **Roadmap guard (E123):** `whole-read.py` denies `sed -i`/`perl -i` on a `roadmapFiles` file and points to `roadmap.py done`; key `roadmapEditGuard`.
+- **Version rows (E125):** `roadmap.py list <version>` takes the rows that name the version in their cell, and `version.py --release` fails if any row of the version being released is still open; key `roadmapDestinationWords`.
+
 ## [0.10.0] - 2026-11-29
 
 Versión «Estable»: solo correcciones y revisiones (filas de la `0.10` en `docs/roadmap.md`). / "Stable" release: fixes

@@ -920,6 +920,19 @@ class Hook(Snapshot):
         self.assertBlocked(self.bash("curl https://api.github.com/repos/o/r/pulls -d @pr.json"),
                            "sends a body this hook cannot read")
 
+    def test_mcp_file_writes_to_the_protected_branch_blocked(self):
+        for tool in ("push_files", "create_or_update_file", "delete_file"):
+            for branch in ("main", None, ""):
+                data = {"owner": "o", "repo": "r", "message": "m"}
+                if branch is not None:
+                    data["branch"] = branch
+                with self.subTest(tool=tool, branch=branch):
+                    self.assertBlocked(self.hook(f"mcp__github__{tool}", data),
+                                       f"{tool} writes main, the protected branch", "gh pr create --base main")
+            with self.subTest(tool=tool, branch="feature"):
+                self.assertAllowed(self.hook(f"mcp__github__{tool}",
+                                             {"owner": "o", "repo": "r", "branch": "feature", "message": "m"}))
+
     def test_api_write_to_the_protected_branch_blocked(self):
         for command in ("gh api repos/o/r/git/refs/heads/main -X PATCH -f sha=abc",
                         "gh api -X DELETE repos/o/r/git/refs/heads/main",
@@ -1123,7 +1136,8 @@ class PreFilter(unittest.TestCase):
             self.assertIn("python3 --version", err)
         for command in ("gh pr view 7", "gh pr list --state open", "gh api repos/o/r/pulls/7"):
             self.assertEqual(self.bash(command), (0, ""), command)
-        for tool in ("create_pull_request", "update_pull_request", "merge_pull_request", "enable_pr_auto_merge"):
+        for tool in ("create_pull_request", "update_pull_request", "merge_pull_request", "enable_pr_auto_merge",
+                     "push_files", "create_or_update_file", "delete_file"):
             r = self.run_hook(f"mcp__github__{tool}", {"owner": "o", "repo": "r"})
             self.assertEqual(r.returncode, 2, tool)
             self.assertIn("python3 is missing", r.stderr)

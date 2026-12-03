@@ -60,8 +60,11 @@ class Doctor(Snapshot):
         (path / ".claude-plugin" / "plugin.json").write_text('{"name": "galivelop-workflow"}')
         return path
 
+    local_names = '{"privateNames": ["acme"]}'  # E114: the list that requireNames asks for; None = no list
+
     def doctor(self, *args):
-        return self.p.run("python3", str(self.p.scripts / "doctor.py"), *args, cwd=self.tmp)
+        env = {"GW_LOCAL_JSON": self.local_names} if self.local_names else None
+        return self.p.run("python3", str(self.p.scripts / "doctor.py"), *args, cwd=self.tmp, env=env)
 
     def settings(self):
         return json.loads((self.p.work / ".claude" / "settings.json").read_text())
@@ -84,6 +87,16 @@ class Doctor(Snapshot):
         code, out = self.doctor("--json")
         items = json.loads(out)
         self.assertTrue(items and all(i["status"] == "OK" for i in items), out)
+
+    def test_missing_local_names_list_warns_early(self):
+        # E114: a project that needs the list (requireNames "protected") is told before the first push to main.
+        self.local_names = None
+        line = self.assertLine(self.doctor()[1], "WARN", "private names", "no local list")
+        self.assertIn("--init-local", line)
+        self.assertIn("not a path", line)
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        self.p.write(".claude/gw.json", json.dumps(dict(cfg, privateCheck={"requireNames": "never"})))
+        self.assertNotIn("private names", self.doctor()[1])
 
     def test_git_user_in_author_deny_warns(self):
         # E41: no line with an empty authorDeny; a warning with the fix when user.name or user.email matches.
@@ -1907,6 +1920,57 @@ class TemplatesAgree(unittest.TestCase):
             mine = [(e.get("matcher"), [h["command"].rsplit("/", 1)[-1] for h in e["hooks"]]) for e in plugin[event]]
             theirs = [(e.get("matcher"), [h["command"].rsplit("/", 1)[-1] for h in e["hooks"]]) for e in project[event]]
             self.assertEqual(mine, theirs, event)
+
+
+class FlatpakWarning(unittest.TestCase):
+    """check_flatpak(rep, info): warns when the /.flatpak-info file (a path a test can point elsewhere) exists."""
+
+    def run_check(self, info):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        try:
+            import doctor
+        finally:
+            sys.path.remove(str(ROOT / "scripts"))
+        rep = doctor.Report()
+        doctor.check_flatpak(rep, info)
+        return rep.items
+
+    def test_the_default_path_is_the_flatpak_marker(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        try:
+            import doctor
+        finally:
+            sys.path.remove(str(ROOT / "scripts"))
+        self.assertEqual(str(doctor.FLATPAK_INFO), "/.flatpak-info")
+
+    def test_a_flatpak_info_file_warns_with_the_fix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            info = Path(tmp) / ".flatpak-info"
+            info.write_text("[Application]\n")
+            items = self.run_check(info)
+        self.assertEqual([i["status"] for i in items], ["WARN"])
+        self.assertEqual(items[0]["check"], "flatpak")
+        self.assertIn("Flatpak sandbox", items[0]["message"])
+        self.assertIn("flatpak override", items[0]["fix"])
+
+    def test_without_the_file_nothing_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.run_check(Path(tmp) / ".flatpak-info"), [])
+
+    def test_gw_flatpak_info_replaces_the_default_path(self):
+        import os
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            info = Path(tmp) / "marker"
+            info.write_text("[Application]\n")
+            with mock.patch.dict(os.environ, {"GW_FLATPAK_INFO": str(info)}):
+                items = self.run_check(None)
+            self.assertEqual([i["check"] for i in items], ["flatpak"])
+            self.assertIn(str(info), items[0]["message"])
+            with mock.patch.dict(os.environ, {"GW_FLATPAK_INFO": str(Path(tmp) / "absent")}):
+                self.assertEqual(self.run_check(None), [])
 
 
 if __name__ == "__main__":

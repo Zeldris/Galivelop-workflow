@@ -204,8 +204,9 @@ class Skills(unittest.TestCase):
         # A single-branch clone of an old branch has neither main nor the tags: pull never reaches the new version.
         text = (SKILLS / "gw-update" / "SKILL.md").read_text(encoding="utf-8")
         self.assertNotIn("pull --ff-only", text)
-        self.assertIn("ls-remote --tags --refs --sort=-v:refname", text)
-        self.assertIn("fetch origin tag vX.Y.Z", text)
+        self.assertNotIn("ls-remote", text, "a stale tag in the clone must not win over origin's")
+        self.assertIn("fetch origin --tags --prune --prune-tags --force", text)
+        self.assertIn("tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname", text)
         self.assertIn("No tags", text, "say what to do when the clone lists no tags")
 
     def test_gw_update_deals_the_diffs_out_and_skips_identical_copies(self):
@@ -226,6 +227,20 @@ class Skills(unittest.TestCase):
         self.assertIn("handoff.py next-id <letter>", text)
         self.assertIn("config.py get taskId", text)
         self.assertIn("the user picks which minors go in", text)
+
+    def test_design_input_document_is_read_whole_once(self):
+        text = (SKILLS / "gw-selector" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("**Input document of a design:**", text)
+        self.assertIn("read it whole, once (not by", text)
+
+    def test_retro_sweep_falls_back_to_a_hand_made_id_without_plan(self):
+        text = (SKILLS / "retro" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("in a project without `plan`, `next-id` fails: propose the id by hand", text)
+
+    def test_dealer_does_not_wrap_code_review_in_a_subagent(self):
+        text = (SKILLS / "gw-orchestrate-dealer" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`/code-review` is not wrapped in a reviewer subagent", text)
+        self.assertIn("the command already runs its own agents", text)
 
 if __name__ == "__main__":
     unittest.main()

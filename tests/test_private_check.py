@@ -453,6 +453,28 @@ class Names(Repo):
         self.write(".claude/gw.json", json.dumps(dict(BASE_CONFIG, privateCheck={"requireNames": "never"})))
         self.assertEqual(self.check("--names-required", "--ref", "main"), (0, ""))
 
+    def test_init_local_writes_private_names_and_leaves_out_the_public_ones(self):
+        # E114: names that look private (git user name, e-mail local part, owner and repo of origin), minus those a
+        # tracked file already shows; refuses when the file exists or is not git-ignored.
+        self.git("config", "user.name", "Zoltan Quux")
+        self.git("config", "user.email", "zq-secret@example.com")
+        self.git("remote", "add", "origin", "https://github.com/AcmeOwner/acme-repo.git")
+        code, out = self.check("--init-local")
+        self.assertEqual(code, 1, out)
+        self.assertIn("not git-ignored", out)
+        self.write(".gitignore", ".claude/gw.local.json\n")
+        self.write("docs/a.md", "see acme-repo for more\n")
+        self.commit("public mention")
+        code, out = self.check("--init-local")
+        self.assertEqual(code, 0, out)
+        data = json.loads((self.work / ".claude" / "gw.local.json").read_text())
+        self.assertEqual(data, {"privateNames": ["Zoltan Quux", "zq-secret", "AcmeOwner"]})
+        self.assertIn("left out (already public in a tracked file): acme-repo", out)
+        self.assertIn("not a path", out)
+        code, out = self.check("--init-local")
+        self.assertEqual(code, 1, out)
+        self.assertIn("already exists", out)
+
     def test_dest_not_ref_decides_require_names(self):
         self.write("docs/a.md", "x\n")
         self.commit("work")

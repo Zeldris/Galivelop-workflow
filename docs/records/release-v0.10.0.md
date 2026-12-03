@@ -1,9 +1,9 @@
 # Release de GitHub `v0.10.0` (textos)
 
-- **Etiqueta:** `v0.10.0`, sobre `3baa570`, el commit de `main` de la subida del 2026-11-29.
+- **Etiqueta:** `v0.10.0`, sobre `3baa570d`, el commit de `main` de la subida del 2026-11-29.
 - **Título:** el bloque de abajo.
 - **Cuerpo:** el segundo bloque. La entrada completa está en el CHANGELOG.
-- **Publicada:** 2026-11-29: la etiqueta la subió esta sesión, `release.yml` creó la release y el cuerpo se cambió por este con `gh release edit`.
+- **Publicada:** 2026-11-29 (10:44 UTC) por `release.yml`, al subir la etiqueta, con estos textos.
 
 ```text
 Galivelop-workflow v0.10.0

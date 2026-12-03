@@ -399,6 +399,8 @@ class HandoffSizeAndDone(Base):
             code, out = self.check(self.doc(done=done), "--strict")
             self.assertEqual(code, 1, done)
             self.assertIn(f"the Done items are numbered {shown}; number them 1..n in order", out)
+            self.assertIn("do not edit the Done section by hand", out)
+            self.assertIn("handoff.py done", out)
 
     def test_glued_item_is_reported(self):
         done = ["1. 2026-10-25 — first (`abc`).2. 2026-10-24 — second glued", "3. 2026-10-23 — third"]
@@ -406,6 +408,8 @@ class HandoffSizeAndDone(Base):
         self.assertEqual(code, 1, out)
         self.assertIn("an item is glued to the end of another one", out)
         self.assertIn("put each item on its own line", out)
+        self.assertIn("do not edit the Done section by hand, add entries with: ", out)
+        self.assertIn(" done \"<text>\"", out)  # the command that adds an entry: handoff.py done
         self.assertIn("numbered 1, 3", out)  # the glued one is not counted as an item of its own
 
     def test_a_version_number_before_a_date_is_not_a_glued_item(self):
@@ -1272,6 +1276,32 @@ class HandoffSetRow(Base):
         self.assertEqual(self.p.script("handoff.py", "check")[0], 0)
         self.assertEqual(self.p.script("handoff.py", "set-row", "again", "--branch", "feat-b")[0], 0)
         self.assertEqual(self.row("feat-b"), "| **Task in progress · `feat-b`** | again |")
+
+    def test_set_row_create_adds_the_missing_row_under_the_last_one(self):  # E113
+        self.p.branch("feat-c")
+        code, out = self.p.script("handoff.py", "set-row", "new")
+        self.assertEqual(code, 1)
+        self.assertIn("set-row --create", out)
+        self.assertNotIn("feat-c", (self.p.work / LOG).read_text())
+        code, out = self.p.script("handoff.py", "set-row", "--create", "new")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.row("feat-c"), "| **Task in progress · `feat-c`** | new |")
+        lines = (self.p.work / LOG).read_text().splitlines()
+        self.assertEqual(lines[lines.index(self.row("feat-b")) + 1], self.row("feat-c"))
+        self.assertEqual(self.p.script("handoff.py", "check")[0], 0)
+
+    def test_set_row_create_without_branch_rows_stays_in_the_state_section(self):  # E121
+        self.p.branch("feat-c")
+        text = ("# Log\n\n## Estado actual\n\nSin tabla aún.\n\n## Otra sección\n\n| a | b |\n|---|---|\n| x | y |\n")
+        self.p.write(LOG, text)
+        code, out = self.p.script("handoff.py", "set-row", "--create", "new")
+        self.assertEqual(code, 0, out)
+        got = (self.p.work / LOG).read_text()
+        state, other = got.split("## Otra sección")
+        self.assertIn("| **Tarea en curso · `feat-c`** | new |", state, "the row is in the state section")
+        self.assertIn("| Campo | Valor |", state)
+        self.assertNotIn("feat-c", other, "not in another section's table")
+        self.assertIn("| x | y |", other)
 
     def test_set_row_and_close_row_set_todays_date_in_the_updated_row(self):  # D154
         today = datetime.date.today().isoformat()

@@ -83,7 +83,7 @@ la vez.
   id, decide que exista la ficha (`--branch <rama>` fuerza la rama).
 - **Con `logRows`, la fila propia a mitad de tarea:** `handoff.py set-row "texto"` reescribe la fila de la rama actual
   (`--branch <rama>` para otra) sin cerrarla, con el límite de 600 caracteres comprobado y sin escribir nada si la fila
-  falta, el texto está vacío o ocupa más de una línea. Y el `pre-commit` corre `handoff.py own-row --staged`: si la
+  falta (`--create` la añade bajo la última fila de rama), el texto está vacío o ocupa más de una línea. Y el `pre-commit` corre `handoff.py own-row --staged`: si la
   bitácora preparada cambia la fila de otra rama o una fila compartida, el commit se para (antes solo lo veía el
   `pre-push`, con el commit ya hecho); en HEAD desacoplado avisa y pasa, y para una fila compartida a propósito,
   `GW_SHARED_LOG=1 git commit` y, al subir, `GW_SHARED_LOG=1 git push` (el `pre-push` vuelve a comprobar el commit).

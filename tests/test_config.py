@@ -270,7 +270,7 @@ class Config(unittest.TestCase):
 
     def test_models_agent_fields_and_check_levers(self):
         self.assertEqual(config.models({}), {"disabled": [], "agentFields": ["model", "effort"], "checkLevers": True,
-                                            "sessionCheck": True})
+                                            "sessionCheck": True, "sessionSearchBytes": 33554432})
         self.assertEqual(config.models({"models": {"agentFields": []}})["agentFields"], [])
         self.write(dict(VALID, models={"agentFields": ["effort"], "checkLevers": False}))
         self.assertEqual(cli(self.tmp, "validate").returncode, 0)
@@ -534,6 +534,35 @@ class Config(unittest.TestCase):
             self.assertEqual(template[key], schema[key]["default"], key)
             self.assertIn(key, schema["fullCheckSkipKeys"]["default"], key)
             self.assertIn(key, template["fullCheckSkipKeys"], key)
+
+    def test_the_template_fullCheckSkipKeys_is_the_schema_default(self):
+        # E121: subagentProjectNote, wholeReadShortLines and review were missing from the template's list.
+        schema = json.loads((ROOT / "schema" / "gw.schema.json").read_text())["properties"]
+        template = json.loads((ROOT / "templates" / "gw.json").read_text())
+        self.assertEqual(template["fullCheckSkipKeys"], schema["fullCheckSkipKeys"]["default"])
+        for key in ("ciWaitNoneGrace", "ciWaitErrors"):
+            self.assertEqual(template[key], schema[key]["default"], key)
+            self.assertIn(key, template["fullCheckSkipKeys"], key)
+
+    def test_roadmap_destination_words_default_custom_and_bad_value(self):  # E125
+        default = ["para el parche", "para la", "for patch", "for the patch"]
+        self.assertEqual(config.roadmap_destination_words({}), default)
+        self.assertEqual(config.roadmap_destination_words({"roadmapDestinationWords": ["pour"]}), ["pour"])
+        for bad in ([], "para", None, [""], [1], ["ok", 2]):
+            self.assertEqual(config.roadmap_destination_words({"roadmapDestinationWords": bad}), default, bad)
+        template = json.loads((ROOT / "templates" / "gw.json").read_text())
+        self.assertEqual(template["roadmapDestinationWords"], default)
+        self.assertIn("roadmapDestinationWords", template["fullCheckSkipKeys"])
+
+    def test_roadmap_edit_guard_default_values_and_bad_value(self):  # E123
+        self.assertEqual(config.roadmap_edit_guard({}), "deny")
+        for mode in ("deny", "warn", "off"):
+            self.assertEqual(config.roadmap_edit_guard({"roadmapEditGuard": mode}), mode)
+        for bad in ("block", "", None, True, 1, ["off"]):
+            self.assertEqual(config.roadmap_edit_guard({"roadmapEditGuard": bad}), "deny", bad)
+        template = json.loads((ROOT / "templates" / "gw.json").read_text())
+        self.assertEqual(template["roadmapEditGuard"], "deny")
+        self.assertIn("roadmapEditGuard", template["fullCheckSkipKeys"])
 
     def test_test_unit_timeout_default_value_and_bad_value(self):  # B42
         self.assertEqual(config.test_unit_timeout({}), 1800)

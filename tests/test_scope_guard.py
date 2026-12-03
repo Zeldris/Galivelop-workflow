@@ -333,6 +333,40 @@ class ReviewFixes(ScopeBase):
         self.assertIn("WARNING: docs/tasks/C13.md adds to `## Files`", r.stdout + r.stderr)
         self.assertEqual(self.deviations()[-1]["action"], "files-unlogged")
 
+    def test_e102_the_record_in_the_index_is_the_scope_of_the_commit(self):
+        self.block()
+        rec = self.p.work / "docs/tasks/C13.md"
+        original = rec.read_text()
+        rec.write_text(original.replace("- `src/a.py`\n", "- `src/a.py`\n- `src/c.py`\n")
+                       .replace("## Change log\n\n—", "## Change log\n\n- `src/c.py`: new"))
+        self.p.write("src/c.py", "c = 1\n")
+        self.p.git("add", "docs/tasks/C13.md", "src/c.py")
+        rec.write_text(original)  # the working tree went back, the commit in progress still holds the grown record
+        code, out = self.staged()
+        self.assertEqual((code, out), (0, ""))
+        rec.write_text(original.replace("- `src/a.py`\n", "- `src/a.py`\n- `src/b.py`\n"))
+        self.p.write("src/b.py", "b = 5\n")
+        self.p.git("add", "src/b.py")  # the working record names it, the staged one does not
+        code, out = self.staged()
+        self.assertEqual(code, 1, out)
+        self.assertIn("these staged files are outside the scope of task C13", out)
+        self.assertIn("  src/b.py", out)
+
+    def test_e102_deviations_hides_what_the_record_names_now(self):
+        self.p.write("src/b.py", "b = 2\n")
+        self.p.commit("out of scope")  # warns and logs src/b.py
+        task_py = str(self.p.work / ".claude/gw/scripts/task.py")
+        code, out = self.p.run(sys.executable, "-B", task_py, "deviations")
+        self.assertIn("src/b.py", out)
+        rec = self.p.work / "docs/tasks/C13.md"
+        rec.write_text(rec.read_text().replace("- `src/a.py`\n", "- `src/a.py`\n- `src/b.py`\n"))
+        code, out = self.p.run(sys.executable, "-B", task_py, "deviations")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("  src/b.py", out)
+        self.assertIn("1 entries hidden", out)
+        code, out = self.p.run(sys.executable, "-B", task_py, "deviations", "--all")
+        self.assertIn("src/b.py", out)
+
     def test_6_pre_commit_names_each_missing_script(self):
         for name in ("task.py", "questions-guard.py", "questions.py"):
             path = self.p.work / ".claude/gw/scripts" / name

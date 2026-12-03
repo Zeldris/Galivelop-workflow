@@ -138,6 +138,7 @@ class Answer(Base):
     def test_already_answered_fails(self):
         self.ok("answer", "1. a")
         self.fails("Q-1 is already answered", "answer", "1. b")
+        self.fails("the open ones are:", "answer", "1. b")
 
     def test_unreadable_answers_and_empty_answer(self):
         self.fails("cannot read the answers", "answer", "yes")

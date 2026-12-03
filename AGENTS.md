@@ -35,7 +35,7 @@ Cada regla de abajo que tiene un check lo nombra entre paréntesis; las demás s
   pide `/clear` (la bitácora basta); un «Siguiente» tras un cierre se contesta igual (`clearAfterTask`).
 - **La sesión se abre desde la carpeta del repo**; si no, no carga `.claude/settings.json` (`doctor.py` lo detecta).
 - **Al cerrar cada bloque o fase, mira el CI de la última subida** (`python3 scripts/ci-status.py`; `ciIgnore`; un
-  rojo se lee con `--failed`, no con el registro entero del job). Un CI que no arranca (sin cuota de Actions) cuenta
+  rojo se lee con `--failed`, no con el registro entero del job; pendiente, `--wait` en segundo plano). Un CI que no arranca (sin cuota de Actions) cuenta
   como rojo y se dice al usuario. Solo si él lo confirma vale el check pasado en local sobre el mismo commit, apuntado
   en la bitácora como «comprobado solo en local»; un CI que arrancó y falló nunca se sustituye así. Para un PR,
   `python3 scripts/ci-local.py --record` corre el CI en local y deja la línea que acepta el gancho.
@@ -43,8 +43,8 @@ Cada regla de abajo que tiene un check lo nombra entre paréntesis; las demás s
 
 ## Comprobar
 
-- **Check del repo:** `bash tests/check.sh` (qué comprueba, en sus `== …`); lo corre el CI en Linux y macOS en
-  cada push que no sea a `main` y en cada PR. El `pre-push` de una rama solo corre los tests del cambio (`branchCheck`,
+- **Check del repo:** `bash tests/check.sh` (qué comprueba, en sus `== …`); lo corre el CI en cada push que no sea a `main` (solo
+  Linux) y en cada PR y etiqueta (Linux y macOS; solo este repo, usuario 2026-11-30). El `pre-push` de una rama solo corre los tests del cambio (`branchCheck`,
   D49): **antes de subir a `main` o de cerrar un bloque, `bash scripts/check.sh`**, que apunta el verde (`config.md`).
 - **Un solo archivo de tests:** `python3 -B -m unittest discover -s tests -p 'test_X.py'` (`tests/` no es un
   paquete).
@@ -123,7 +123,8 @@ Los comprueba el `commit-msg` (`commitFormat`, `commitRefs`, `commitNext` y `age
 - **Mapa para agentes:** [`docs/agent-map.md`](docs/agent-map.md) dice dónde está cada contrato, qué lo implementa
   y qué no leer; los encargos a subagentes apuntan a él en vez de a varios documentos.
 - **Reparto a subagentes autorizado:** el trabajo de más de un paso se reparte con la skill `gw-orchestrate-dealer`
-  sin preguntar cada vez; la sesión principal planea, decide y revisa.
+  sin preguntar cada vez; la sesión principal planea, decide y revisa. Cada id con código va por defecto a un
+  `gw-worker`; en la principal, solo el arreglo de un archivo (E122).
 - **Lo comprobable lo hace un script**, no un agente; las skills y guías solo deciden lo que exige criterio. Este
   archivo tiene tope de líneas (`instructionLines` de `.claude/gw.json`, `doctor.py`).
 - **Preguntas al usuario** (C2, C10): una lista numerada, cada punto con su recomendación; el usuario responde por

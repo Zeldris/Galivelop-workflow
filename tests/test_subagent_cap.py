@@ -530,6 +530,41 @@ class WorkerWarning(Base):  # D119 and T1 of the 0.7.0 retro: general-purpose is
                       spec["permissionDecisionReason"], out)
         self.assertNotIn("gw-worker", json.dumps(spec), out)
 
+class ProjectFileNote(Base):  # E116: the skills say "if it exists"; the first subagent call says that it does
+    cfg = {"subagentCap": 50}
+
+    def add(self, name):
+        folder = self.p.work / ".claude" / "gw"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / (name + ".md")).write_text("project rules\n")
+
+    def note(self):
+        return self.answer(self.p.call()[1])["additionalContext"]
+
+    def test_first_call_names_the_project_files_that_exist_and_only_once(self):
+        self.add("gw-orchestrate-dealer")
+        note = self.note()
+        self.assertIn(".claude/gw/gw-orchestrate-dealer.md", note)
+        self.assertNotIn("gw-selector.md", note)
+        self.assertQuiet(self.p.call())  # the second call of the session: nothing more to say
+
+    def test_both_files_and_no_file(self):
+        self.add("gw-orchestrate-dealer")
+        self.add("gw-selector")
+        note = self.note()
+        self.assertIn("gw-orchestrate-dealer.md, .claude/gw/gw-selector.md", note)
+        self.assertIn("they hold", note)
+
+    def test_no_project_file_no_note(self):
+        self.assertQuiet(self.p.call())
+
+    def test_subagentProjectNote_false_turns_it_off(self):
+        self.add("gw-selector")
+        (self.p.work / ".claude" / "gw.json").write_text(json.dumps(
+            dict(BASE_CONFIG, subagentCap=50, subagentProjectNote=False), indent=2))
+        self.assertQuiet(self.p.call())
+
+
 class CapOfOne(Base):
     cfg = {"subagentCap": 1}
 

@@ -1,4 +1,4 @@
-# galivelop-workflow v0.10.0
+# galivelop-workflow v0.10.1
 # Lines that released versions of the CI template (templates/github/check.yml, comprobar.yml before v0.5.0) had and
 # the current one no longer has, stripped, as in the template ({{placeholders}} kept). apply.py does not count them
 # as the project's own when it compares a project's check.yml with the template (D45, CiLines in scripts/apply.py).
@@ -35,3 +35,5 @@ echo "$RUNNER_TEMP/actionlint/bin" >> "$GITHUB_PATH"
 - uses: Swatinem/rust-cache@v2
 # Swatinem/rust-cache: major tag v2, as its documentation shows; NOT verified against its releases on 2026-11-11
 # (no network access to the repo from the session that wrote this). Pin a release or a commit if you prefer.
+--- v0.10.0 (E104: the check runs without stdin) ---
+bash -c "$cmd"
