@@ -28,7 +28,7 @@ Hallazgos menores que el usuario aprobó dejar para la `0.10` (detalle en
 - [ ] `0.10` · **F4** (see E28): el revisor (`gw-reviewer`) sin `Write` ni `Bash` libre, o con lista cerrada.
 - [ ] `0.10` · **firmas** (see E28): `agent-signatures.py` mira también `--body "$(cat f)"` y pone tope a los patrones del config.
 - [ ] `0.10` · **Acceptance** (see B43, Q-42): `contract_errors` y `entry_text` de `task.py` siguen fijando la sección `Acceptance`; que lean `taskRecord.sections` como `trace.py` (Q-41).
-- [ ] `0.10.2` · **E129** (see E29, Q-69): `docs/proposals/state.json` publica la cuenta de GitHub de la autora junto a `private-project-1`; cambiar esas claves por el alias sin la cuenta y que `harvest.py` las guarde ya anonimizadas (hoy `private-check.py --all` falla con la lista local).
+- [x] `0.10.2` · **E129** (see E29, Q-69): `docs/proposals/state.json` publica la cuenta de GitHub de la autora junto a `private-project-1`; cambiar esas claves por el alias sin la cuenta y que `harvest.py` las guarde ya anonimizadas (hoy `private-check.py --all` falla con la lista local). (cerrado 2026-12-04, E129, `8a3c7996`)
 - [ ] `0.10` · **ledger** (see E28): los lectores del registro de tokens (`period_rows`, `alert`) y `metrics.reports` con la
   misma contención de ruta que `ledger_target`.
 - [ ] `0.10` · **push_command** (see E28): revisar que `config.py` (`push_command`) no compone órdenes con valores sin validar.
@@ -503,11 +503,11 @@ Menores de la revisión del diff entero contra `main`; no se revisan otra vez en
 - [ ] `0.10` · **Revisión C12 n.º 5** (leve): en un octopus, la regex del asunto del merge solo mira la primera rama: un spike que no va primero no se detecta por el asunto.
 - [ ] `0.10` · **Revisión C12 n.º 9** (leve, confianza baja): `mark_spike` de `commit-message.py` reescribe el mensaje después de que las comprobaciones lo leyeran.
 - [ ] `0.10` · **Revisión C12 n.º 10** (leve, limpieza): el `pre-push` compara el prefijo con un glob de shell además de `config.py spike-branch` (dos sitios para una regla).
-- [ ] `0.10` · **Revisión C13 n.º 7** (leve): los avisos únicos `broken-config` y `git-stuck` de `scope-guard.py` no caducan: tras arreglarse y volver a romperse, no se repiten.
+- [x] `0.10` · **Revisión C13 n.º 7** (leve): los avisos únicos `broken-config` y `git-stuck` de `scope-guard.py` no caducan: tras arreglarse y volver a romperse, no se repiten. Hecho 2026-12-03, E126 (`9538ed56`).
 - [ ] `0.10` · **Revisión C13 n.º 8** (leve): la regex `^Related:` de `task.py` encuentra la línea en cualquier parte de la ficha, no solo en su cabecera.
-- [ ] `0.10` · **Revisión C13 n.º 9** (leve): `scope-guard.py` apunta la desviación y gasta el aviso único antes de saber si la edición sigue adelante.
+- [x] `0.10` · **Revisión C13 n.º 9** (leve): `scope-guard.py` apunta la desviación y gasta el aviso único antes de saber si la edición sigue adelante. Hecho 2026-12-03, E126 (`9538ed56`) (solo lo que deniega `questions-guard.py`; otras denegaciones no se pueden saber).
 - [ ] `0.10` · **Revisión C13 n.º 11** (leve): `warn_once` cambia el global privado `qg.WARNED` en vez de recibir la marca como parámetro.
-- [ ] `0.10` · **Revisión C13 n.º 12** (leve): en cada Edit/Write, `scope-guard.py` repite el trabajo que `questions-guard.py` acaba de hacer (config, tarea en curso).
+- [ ] `0.10` · **Revisión C13 n.º 12** (leve): en cada Edit/Write, `scope-guard.py` repite el trabajo que `questions-guard.py` acaba de hacer (config, tarea en curso). Aplazado por el usuario fuera de la `0.10.2` (Q-72, 2026-12-03).
 - [ ] `0.10` · Herramienta (CI macOS): `test_check_summary.CheckSummary.test_no_fifo_is_left_in_tmpdir_after_an_interrupt` agotó sus 270 s en el CI de macOS de `de6b79d` (2026-11-18; la unidad tardó 341 s con 3 tareas). Ni el test ni `check.sh` cambiaron en la oleada; Ubuntu en verde. Mirar si vuelve en `d3691d8`/`e2457ab`; si se repite, subir su espera o aislarlo.
 - [ ] `0.10` · (D68, herramienta) `task.py new` sale con código 2 aunque crea la ficha.
 - [ ] `0.10` · (D68, herramienta) `scope-guard` no entiende rutas con llaves `{es,en}` en `## Files` de la ficha.
@@ -590,3 +590,7 @@ comportamiento por defecto.
   leer el config del `HEAD` en vez de caer a los defectos.
 
 - [ ] 2026-12-03 · leve: en un `pre-push`, `tests-for.py` contó 3219 de 3227 tests («a -k pattern missed», sin fallos); no se repitió.
+- [ ] 2026-12-04 · (see E126) los ganchos de commit dejan `docs/metrics/ledger.jsonl` del árbol sin líneas que sí están en `HEAD` (visto en dos worktrees; se devuelve con `git checkout HEAD -- docs/metrics/ledger.jsonl`).
+- [ ] 2026-12-04 · (see E126) en un worktree, `core.hooksPath` con ruta absoluta corre los ganchos del árbol principal: avisan con la tarea y la versión de allí.
+- [ ] 2026-12-04 · (revisión E126, leve) en modo guía, `questions-guard.py` no olvida `git-stuck` ni `broken-config` en su marca: tras arreglarse y volver a romperse no avisa.
+- [ ] 2026-12-04 · (equipo local) sin `shellcheck`, `make` ni un Python anterior al 3.14: los ganchos de see E126 solo pasaron `bash -n`; lo cubre el CI.
