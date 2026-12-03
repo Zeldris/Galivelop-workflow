@@ -275,7 +275,9 @@ class ReviewFixes(ScopeBase):
 
         def stuck(*_):
             raise mod.task.GitStuck("`git rev-parse` took more than 10s")
-        mod.task.current_task = stuck
+        patcher = mock.patch.object(mod.task, "current_task", stuck)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         for mode, code in (("warn", 0), ("block", 1)):
             self.set_config(scopeGuard={"mode": mode})
             err = io.StringIO()
@@ -615,6 +617,183 @@ class VersionStamp(ScopeBase):
         code, err = self.staged_err()
         self.assertIn("  app/i.py", err)
         self.assertNotIn("app/[id].py", err)  # a glob `[id]` would have read i.py's change into the stamp file's
+
+
+class RefsScope(ScopeBase):
+    """E126, P2: `--staged --message` accepts the `## Files` of every id in `Refs:`."""
+
+    def build(self):
+        super().build()
+        self.p.write("docs/tasks/C15.md", RECORD.replace("C13", "C15").replace("`src/a.py`", "`src/b.py`"))
+        self.p.git("add", "-A")
+        self.p.git("commit", "-q", "--no-verify", "-m", "second record")
+
+    def staged(self, message=None, args=None):
+        script = str(self.p.work / ".claude/gw/scripts/scope-guard.py")
+        if message is not None:
+            f = self.p.tmp / "msg"
+            f.write_bytes(message if isinstance(message, bytes) else message.encode())
+            args = ["--message", str(f)]
+        return self.p.run(sys.executable, "-B", script, "--staged", *(args or []))
+
+    def stage(self, **files):
+        for name, text in files.items():
+            self.p.write(f"src/{name}.py", text)
+        self.p.git("add", "-A")
+
+    def test_files_of_a_refs_id_are_in_scope(self):
+        self.stage(a="a = 2\n", b="b = 2\n")
+        for message in ("fix: x\n\nRefs: C15\n", "fix: x\n\nRefs: C13, C15\n", "fix: x\n\nrefs: C13\nRefs: C15\n",
+                        "fix: x\n\nRefs: C15 C13\nSiguiente: y\n# a comment\n"):
+            self.assertEqual(self.staged(message), (0, ""), message)
+        self.assertEqual(self.deviations(), [])
+
+    def test_only_what_no_record_names_is_reported(self):
+        self.stage(b="b = 2\n", c="c = 1\n")
+        code, out = self.staged("fix: x\n\nRefs: C15\n")
+        self.assertEqual(code, 0, out)
+        self.assertIn("outside the scope of task C13 and of C15 (`Refs:`)", out)
+        self.assertIn("docs/tasks/C13.md, docs/tasks/C15.md", out)
+        self.assertIn("  src/c.py", out)
+        self.assertNotIn("  src/b.py", out)
+        self.assertEqual([(d["task"], d["path"]) for d in self.deviations()], [("C13", "src/c.py")])
+
+    def test_without_refs_in_the_trailers_only_the_current_task_counts(self):
+        self.stage(b="b = 2\n")
+        for message in ("", "fix: x\n", "fix: x\n\nRefs: C15\n\nbody after, so that was no trailer block\n",
+                        "fix: x\n\nRefs: C99, C14, ../C15, nonsense\n", b"fix: \xff\xfe\n"):
+            code, out = self.staged(message)
+            self.assertEqual(code, 0, out)
+            self.assertIn("outside the scope of task C13 (`## Files` of docs/tasks/C13.md)", out, message)
+            self.assertIn("  src/b.py", out)
+
+    def test_a_message_that_cannot_be_read_says_so_and_stays_strict(self):
+        self.set_config(scopeGuard={"mode": "block"})
+        self.stage(b="b = 2\n")
+        code, out = self.staged(args=["--message", str(self.p.tmp / "missing")])
+        self.assertEqual(code, 1, out)
+        self.assertIn("cannot be read", out)
+        self.assertIn("so only task C13 counts", out)
+        self.assertIn("  src/b.py", out)
+
+    def test_block_mode_and_root_in_either_order(self):
+        self.set_config(scopeGuard={"mode": "block"})
+        self.p.git("add", "-A")
+        self.p.git("commit", "-q", "--no-verify", "-m", "block config")
+        self.stage(b="b = 2\n")
+        f = self.p.tmp / "msg"
+        f.write_text("fix: x\n\nRefs: C15\n")
+        for args in (["--root", str(self.p.work), "--message", str(f)], ["--message", str(f), "--root", str(self.p.work)]):
+            self.assertEqual(self.staged(args=args), (0, ""), args)
+        self.assertEqual(self.staged()[0], 1)  # without the message, as before
+
+    def test_incomplete_or_unknown_argument_names_the_usage(self):
+        for args in (["--message"], ["--other", "x"]):
+            code, out = self.staged(args=args)
+            self.assertEqual(code, 1, out)
+            self.assertIn("unknown or incomplete argument", out)
+            self.assertIn("--staged [--root <path>] [--message <file>]", out)
+
+    def test_a_refs_record_growing_without_its_change_log_is_reported(self):
+        path = self.p.work / "docs/tasks/C15.md"
+        path.write_text(path.read_text().replace("- `src/b.py`", "- `src/b.py`\n- `src/c.py`"))
+        self.stage(c="c = 1\n")
+        code, out = self.staged("fix: x\n\nRefs: C15\n")
+        self.assertEqual(code, 0, out)
+        self.assertIn("docs/tasks/C15.md adds to `## Files` without naming them", out)
+        self.assertIn("git add docs/tasks/C15.md", out)
+        self.assertNotIn("outside the scope", out)  # the staged record is the scope
+        self.assertEqual([(d["task"], d["action"]) for d in self.deviations()], [("C15", "files-unlogged")])
+
+
+class Sweep(ScopeBase):
+    """E126, the C13 minor findings 7 and 9."""
+
+    def break_config(self):
+        (self.p.work / ".claude/gw.json").write_text("{ nope")
+
+    def test_broken_config_is_said_again_after_it_was_fixed(self):
+        self.break_config()
+        self.assertIn("cannot be read", self.hook("src/b.py"))
+        self.assertEqual(self.hook("src/b.py"), "")
+        self.set_config()
+        self.hook("src/a.py")
+        self.break_config()
+        self.assertIn("cannot be read", self.hook("src/b.py"))
+
+    def test_broken_config_is_forgotten_in_a_linked_worktree_too(self):
+        wt = self.p.tmp / "wt"
+        self.p.git("worktree", "add", "-q", "-b", "agent/C13-wt", str(wt))
+        good = (wt / ".claude/gw.json").read_text()
+        for _ in range(2):
+            (wt / ".claude/gw.json").write_text("{ nope")
+            self.assertIn("cannot be read", self.hook(str(wt / "src/b.py"), work=wt))
+            (wt / ".claude/gw.json").write_text(good)
+            self.hook(str(wt / "src/a.py"), work=wt)
+
+    def test_forgetting_keeps_the_other_keys(self):
+        self.assertIn("outside the scope", self.hook("src/b.py"))
+        self.break_config()
+        self.hook("src/b.py")
+        self.set_config()
+        self.assertEqual(self.hook("src/b.py"), "")  # its own once-only warning is kept
+        self.assertNotIn("broken-config", (self.p.work / ".git/gw/scope-warned").read_text())
+
+    def test_git_stuck_is_said_again_after_git_answers(self):
+        import contextlib
+        import io
+        mod = self.load_guard()
+        real = mod.task.current_task
+
+        def stuck(*_):
+            raise mod.task.GitStuck("slow")
+        event = {"tool_name": "Edit", "cwd": str(self.p.work), "tool_input": {"file_path": "src/a.py"}}
+
+        def run(current):
+            out = io.StringIO()
+            with mock.patch.object(mod.task, "current_task", current), \
+                    mock.patch.object(mod.qg, "read_event", return_value=event), \
+                    mock.patch.object(mod.qg, "home_root", return_value=self.p.work), contextlib.redirect_stdout(out):
+                mod.hook()
+            return out.getvalue()
+        self.assertIn("git did not answer (slow)", run(stuck))
+        self.assertEqual(run(stuck), "")
+        self.assertEqual(run(real), "")
+        self.assertIn("git did not answer (slow)", run(stuck))
+
+    def ask(self, text=None):
+        q = ("# Questions\n\n## Q1\n\n- Status: open\n- Refs: C13\n- Question: which one?\n" if text is None else text)
+        if text is None:
+            code, out = self.p.run(sys.executable, "-B", str(self.p.work / ".claude/gw/scripts/questions.py"), "add",
+                                   "--refs", "C13", "--rec", "a", "which one?")
+            self.assertEqual(code, 0, out)
+        else:
+            self.p.write("docs/questions.md", q)
+
+    def test_an_edit_the_questions_guard_denies_is_not_recorded(self):
+        self.set_config(modes={"questions": True}, scopeGuard={"mode": "warn"})
+        self.ask()
+        self.assertEqual(self.hook("src/b.py"), "")
+        self.assertEqual(self.deviations(), [])
+        # documentation is not denied, so it counts at once
+        self.assertIn("outside the scope", self.hook("docs/other.md"))
+        code, out = self.p.run(sys.executable, "-B", str(self.p.work / ".claude/gw/scripts/questions.py"), "accept-risk",
+                               "--refs", "C13")
+        self.assertEqual(code, 0, out)
+        self.assertIn("`src/b.py` is outside the scope", self.hook("src/b.py"))  # the warning was not spent
+        self.assertEqual([d["path"] for d in self.deviations()], ["docs/other.md", "src/b.py"])
+
+    def test_an_unreadable_questions_file_denies_so_nothing_is_recorded(self):
+        self.set_config(modes={"questions": True}, scopeGuard={"mode": "warn"})
+        (self.p.work / "docs/questions.md").write_bytes(b"\xff\xfe\x00")
+        self.assertEqual(self.hook("src/b.py"), "")
+        self.assertEqual(self.deviations(), [])
+
+    def test_guide_mode_questions_do_not_stop_the_record(self):
+        self.set_config(modes={"questions": False})
+        self.ask()
+        self.assertIn("outside the scope", self.hook("src/b.py"))
+        self.assertEqual(len(self.deviations()), 1)
 
 
 class Parsing(unittest.TestCase):
