@@ -145,6 +145,11 @@ done
 for f in scope-guard.py questions-guard.py task.py; do
   [ -f "$scripts/$f" ] || { echo "commit-msg: $scripts/$f is missing; reinstall the workflow scripts: /gw-update" >&2; exit 1; }
 done
+# An older pre-commit next to this hook still runs the check, without the message: said, so that it gets updated.
+if [ -x "$hookdir/pre-commit" ] && grep -Fq 'scope-guard.py' "$hookdir/pre-commit" &&
+   ! grep -Fq 'scope-guard commit-msg-aware' "$hookdir/pre-commit"; then
+  echo "commit-msg: WARNING: $hookdir/pre-commit is older than this hook and checks the task scope again, without \`Refs:\` (a file another \`Refs:\` record names is reported there, and logged twice); update the hooks: /gw-update (or merge $hookdir/pre-commit.gw-new into it)" >&2
+fi
 python3 "$scripts/scope-guard.py" --staged --root "$root" --message "$msg" || exit 1
 
 # Commit and block size (D43): warnings only (a rejection with changeSize.severity block). A missing script is a broken install (fails closed); a script that fails

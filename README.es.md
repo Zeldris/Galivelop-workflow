@@ -84,7 +84,7 @@ comprobación.
   donde hay dominio; tests primero donde hay comportamiento testeable; y exploración solo en ramas `spike/<tema>`, que
   el `pre-push` y `merge-branch.sh` no dejan entrar en una rama de trabajo.
 - **Alcance congelado** (`scopeGuard`): tocar un archivo fuera de `Files` de la ficha avisa o bloquea (el
-  `pre-commit` lo respalda); un requisito nuevo es una tarea nueva.
+  `commit-msg` lo respalda, con los `Files` de los `Refs:` del mensaje); un requisito nuevo es una tarea nueva.
 
 ### El gasto de tokens se mide, no se supone
 
