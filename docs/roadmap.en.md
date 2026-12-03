@@ -116,6 +116,7 @@ In this order, because each step uses the previous one.
 | E126 | `scope-guard.py`: `commit-warn` accepts the `## Files` of any id in `Refs:`; sweep of its minors C13 #7, 9 and 12 (retro of `0.10.1`, P2 and P3; user 2026-12-02; `0.10.2`) | pending |
 | E129 | `docs/proposals/state.json` without the author's GitHub account next to `private-project-1`: keys use the alias, and `harvest.py` stores them already anonymised (Q-69; user 2026-12-02; `0.10.2`) | pending |
 | E130 | `test_doctor`: the `worktreeLinks` case no longer depends on `make` being installed (red on a machine without `make`; `0.10.2`) | done (2026-12-03) |
+| E131 | `test_merge_main`: the nothing-to-merge case no longer depends on the language of git (red on a Spanish machine; `0.10.2`) | done (2026-12-04) |
 
 ## `0.5.1` — patch
 

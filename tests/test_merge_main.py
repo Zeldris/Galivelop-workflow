@@ -15,7 +15,8 @@ SCRIPT = ROOT / "scripts" / "merge-main.py"
 LEDGER = "docs/metrics/ledger.jsonl"
 ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 ENV.update(GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@e",
-           GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@e")
+           GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@e",
+           LC_ALL="C")  # E131: the cases read git's own messages
 
 
 class MergeMain(unittest.TestCase):
