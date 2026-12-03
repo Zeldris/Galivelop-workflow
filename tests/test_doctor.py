@@ -438,7 +438,7 @@ class Doctor(Snapshot):
         (self.p.work / "web" / "node_modules").mkdir(parents=True)
         (self.p.work / "api" / ".venv").mkdir(parents=True)
         (self.p.work / "docs-site").mkdir()  # no dependency folder: nothing to link
-        self.set_check("bash check.sh", "cd web && npm test", "make lint; cd ./api/ && pytest", "cd docs-site && make",
+        self.set_check("bash check.sh", "cd web && npm test", "bash lint.sh; cd ./api/ && pytest", "cd docs-site && make",
                        "cd /abs/web && x", "cd .. && y")
         code, out = self.doctor()
         self.assertEqual(code, 0, out)
