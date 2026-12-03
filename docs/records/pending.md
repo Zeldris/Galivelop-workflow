@@ -588,3 +588,5 @@ comportamiento por defecto.
 - `0.11` · **Revisión de E30, hallazgo 4 (`pre-commit`):** con un `gw.json` ilegible el commit pasa con aviso y sin los
   `keyFormats`/`secretNames` del proyecto (los detectores fijos siguen). Decidido así en E30 (como con `authorDeny`); valorar
   leer el config del `HEAD` en vez de caer a los defectos.
+
+- [ ] 2026-12-03 · leve: en un `pre-push`, `tests-for.py` contó 3219 de 3227 tests («a -k pattern missed», sin fallos); no se repitió.
