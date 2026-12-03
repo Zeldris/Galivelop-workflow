@@ -28,7 +28,7 @@ Hallazgos menores que el usuario aprobó dejar para la `0.10` (detalle en
 - [ ] `0.10` · **F4** (see E28): el revisor (`gw-reviewer`) sin `Write` ni `Bash` libre, o con lista cerrada.
 - [ ] `0.10` · **firmas** (see E28): `agent-signatures.py` mira también `--body "$(cat f)"` y pone tope a los patrones del config.
 - [ ] `0.10` · **Acceptance** (see B43, Q-42): `contract_errors` y `entry_text` de `task.py` siguen fijando la sección `Acceptance`; que lean `taskRecord.sections` como `trace.py` (Q-41).
-- [ ] `0.10.1` · **E129** (see E29, Q-69): `docs/proposals/state.json` publica la cuenta de GitHub de la autora junto a `private-project-1`; cambiar esas claves por el alias sin la cuenta y que `harvest.py` las guarde ya anonimizadas (hoy `private-check.py --all` falla con la lista local).
+- [ ] `0.10.2` · **E129** (see E29, Q-69): `docs/proposals/state.json` publica la cuenta de GitHub de la autora junto a `private-project-1`; cambiar esas claves por el alias sin la cuenta y que `harvest.py` las guarde ya anonimizadas (hoy `private-check.py --all` falla con la lista local).
 - [ ] `0.10` · **ledger** (see E28): los lectores del registro de tokens (`period_rows`, `alert`) y `metrics.reports` con la
   misma contención de ruta que `ledger_target`.
 - [ ] `0.10` · **push_command** (see E28): revisar que `config.py` (`push_command`) no compone órdenes con valores sin validar.
