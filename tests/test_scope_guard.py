@@ -1,5 +1,6 @@
-"""PreToolUse hook scripts/scope-guard.py (C13, `scopeGuard`: frozen scope) and its pre-commit backup
-(`scope-guard.py --staged`, from templates/githooks/pre-commit), plus the task.py pieces it reads (files_of, in_files,
+"""PreToolUse hook scripts/scope-guard.py (C13, `scopeGuard`: frozen scope) and its git backup
+(`scope-guard.py --staged --message`, from templates/githooks/commit-msg since E126; the pre-commit only with an older
+or missing commit-msg), plus the task.py pieces it reads (files_of, in_files,
 the deviations log, `new --related`). A temporary project laid out like one that applied the workflow; "allowed" is no
 output. Every case that expects a warning or a deny checks what it says, not only the exit code."""
 import json
@@ -722,13 +723,51 @@ class RefsScope(ScopeBase):
         self.assertIn("  src/c.py", err)
         self.assertIn("git restore --staged -- 'src/c.py'", err)
 
-    def test_pre_commit_no_longer_runs_the_scope_guard(self):
+    def replace_hook(self, name, text):
+        path = self.p.work / ".githooks" / name
+        path.write_text("#!/bin/sh\n" + text + "exit 0\n")
+        path.chmod(0o755)
+
+    def test_an_older_commit_msg_leaves_the_check_in_pre_commit(self):  # kept as .gw-new by an update
         self.block_mode()
-        (self.p.work / ".githooks/commit-msg").unlink()
+        self.stage(b="b = 2\n")
+        self.replace_hook("commit-msg", "# an older or chained copy\n")  # after staging: the hook is not committed
+        r = self.p.git("commit", "-q", "-m", "fix: x\n\nRefs: C15", ok=False)
+        err = r.stdout + r.stderr
+        self.assertNotEqual(r.returncode, 0, err)
+        self.assertIn("commit-msg does not run the task scope check with the commit message", err)
+        self.assertIn("update the hooks: /gw-update", err)
+        self.assertIn("pre-commit: scope-guard (block mode): these staged files are outside the scope of task C13", err)
+        self.assertIn("  src/b.py", err)
+
+    def test_without_commit_msg_the_pre_commit_checks_quietly(self):
         self.stage(c="c = 1\n")
+        (self.p.work / ".githooks/commit-msg").unlink()
         r = self.p.git("commit", "-q", "-m", "fix: x", ok=False)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertNotIn("scope-guard", r.stdout + r.stderr)
+        err = r.stdout + r.stderr
+        self.assertEqual(r.returncode, 0, err)
+        self.assertIn("pre-commit: scope-guard: WARNING: these staged files are outside the scope of task C13", err)
+        self.assertNotIn("/gw-update", err)
+        self.assertEqual([d["action"] for d in self.deviations()], ["commit-warn"])
+
+    def test_an_older_pre_commit_is_said_by_commit_msg(self):
+        self.stage(a="a = 2\n")
+        self.replace_hook("pre-commit", "# runs scope-guard.py --staged (before E126)\n")
+        r = self.p.git("commit", "-q", "-m", "fix: x", ok=False)
+        err = r.stdout + r.stderr
+        self.assertEqual(r.returncode, 0, err)
+        self.assertIn("pre-commit is older than this hook and checks the task scope again, without `Refs:`", err)
+        self.assertIn("update the hooks: /gw-update", err)
+
+    def test_the_new_pair_checks_once_and_quietly(self):
+        self.stage(c="c = 1\n")
+        r = self.p.git("commit", "-q", "-m", "fix: x\n\nRefs: C15", ok=False)
+        err = r.stdout + r.stderr
+        self.assertEqual(r.returncode, 0, err)
+        self.assertEqual(err.count("these staged files are outside the scope"), 1, err)
+        self.assertIn("commit-msg: scope-guard: WARNING:", err)
+        self.assertNotIn("/gw-update", err)
+        self.assertEqual([d["action"] for d in self.deviations()], ["commit-warn"])
 
     def test_commit_msg_fails_closed_without_the_scope_guard(self):
         (self.p.work / ".githooks/pre-commit").unlink()  # it checks the same scripts first
