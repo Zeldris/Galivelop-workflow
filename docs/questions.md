@@ -632,3 +632,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: como mínimo, borrar las ramas viejas que ya no sirven y poner main como rama por defecto; reescribir el historial solo si lo decides tú
 - Answer: a
 - Answered: 2026-12-02
+
+## Q-71
+- Refs: E126
+- Status: open
+- Asked: 2026-12-03
+- Question: ¿Cableamos en E126 el guarda de alcance en el commit-msg? Sin eso, el aviso contra archivos de tareas aprobadas sigue saliendo en cada commit.
+- Recommendation: sí: el commit-msg pasa el mensaje y el aviso sale del pre-commit (en este repo y en la plantilla)
+
+## Q-72
+- Refs: E126
+- Status: open
+- Asked: 2026-12-03
+- Question: El leve C13 n.º 12 (trabajo repetido entre scope-guard y questions-guard) pide unir los dos ganchos en los settings. ¿Se hace ahora o se deja pendiente?
+- Recommendation: dejarlo fuera de la 0.10.2, anotado en pending
