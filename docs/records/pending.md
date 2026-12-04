@@ -19,8 +19,7 @@ los `private-project-N`, sigue con su alias). Los privados que aún no tengan al
 
 Nuevos con el flujo (usuario y `.claude/gw.json` en su `HEAD`, 2026-12-04): los públicos `galivelop-terminal` y
 `galivelop-watch` (ya lo instaló, así que entra), y dos privados que necesitan alias nuevo en `anonymize` antes de
-recogerlos. `galivelop-image-generator` (público) también tiene `.claude/gw.json` y no está en `state.json`: se
-recoge con ellos.
+recogerlos. Un proyecto que era privado y ya es público sigue con su alias de `state.json`.
 
 ## De la revisión de seguridad E28
 
