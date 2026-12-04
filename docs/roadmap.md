@@ -120,7 +120,19 @@ En este orden, porque cada paso usa el anterior.
 | E131 | `test_merge_main`: el caso sin nada que fusionar no depende del idioma de git (rojo en un equipo en español; `0.10.2`) | hecho (2026-12-04) |
 | E132 | `tests-for.py`: una clase saltada entera en `setUpClass` cuenta sus tests, como en `test-run.py`, y no rechaza la subida con «a -k pattern missed» (`0.10.2`) | hecho (2026-12-04) |
 | E133 | `pre-commit`: shellcheck (SC2016) acepta el patrón literal con el que busca la línea del `commit-msg`; el CI estaba en rojo (`0.10.2`) | hecho (2026-12-04) |
-| E134 | Recogida de la `0.10.2` sobre los proyectos públicos: `docs/proposals/2026-12-04-harvest-0.10.2.md` (P1-P16) y `state.json`; `portal-galivelop` espera alias para un privado que nombra (`0.10.2`) | en curso |
+| E134 | Recogida de la `0.10.2` sobre los proyectos públicos: `docs/proposals/2026-12-04-harvest-0.10.2.md` (P1-P16) y `state.json`; `portal-galivelop` espera alias para un privado que nombra (`0.10.2`) | hecho (2026-12-04; aprobadas por el usuario) |
+| E135 | `review-scope.py` no cuenta lo traído de `main` al fusionar (recogida P1) (`0.10.2`) | pendiente |
+| E136 | `before-stop.py` calla el aviso del CI con un `ci-status.py --wait` en marcha o un CI más nuevo en verde (recogida P2) (`0.10.2`) | pendiente |
+| E137 | `merge-main.py`: nombra lo que bloquea un merge abortado y avisa de que no fusionó; sin `--refs` con `commitRefs: false` (recogida P3) (`0.10.2`) | pendiente |
+| E138 | `gw-update`: `gw-worker` para las lecturas, orden de la sección del idioma del CHANGELOG, conservar lo que remite a `gw.json` y `branchCheck` en la propuesta de `AGENTS.md` (recogida P4) (`0.10.2`) | pendiente |
+| E139 | `review-before-main`: matcher `^mcp__.*github.*__` y mensajes con la alternativa al cuerpo que no lee (recogida P5) (`0.10.2`) | pendiente |
+| E140 | `other-repo-read.py` no avisa de `review-scope.py --workflow` (recogida P6) (`0.10.2`) | pendiente |
+| E141 | `gw-reviewer` y `/code-review`: una sola vía, con base y rama en el encargo (recogida P7) (`0.10.2`) | pendiente |
+| E142 | Plantilla del encargo de `gw-orchestrate-dealer`: trailers juntos, `Explore` en 350 palabras, escritor nuevo pasados ~100k (recogida P9) (`0.10.2`) | pendiente |
+| E143 | `handoff.py next-id`: ids de todas las ramas y de `main`, y letra sola con `taskId` en `\.\d+` (recogida P10) (`0.10.2`) | pendiente |
+| E144 | Instalación: `commitRefs` coherente con `merge-main.py`; `.gitignore` con `__pycache__/` y `.claude/worktrees/` (recogida P13) (`0.10.2`) | pendiente |
+| E145 | `push.sh` acepta un remoto descendiente y deja `push: ok` al final (recogida P15) (`0.10.2`) | pendiente |
+| E146 | `gw-selector`: revisión antes de la rama protegida con diff trivial en `medium medium` (recogida P16.2) (`0.10.2`) | pendiente |
 
 ## `0.5.1` — parche
 

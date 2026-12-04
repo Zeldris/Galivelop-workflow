@@ -21,6 +21,18 @@ Nuevos con el flujo (usuario y `.claude/gw.json` en su `HEAD`, 2026-12-04): los 
 `galivelop-watch` (ya lo instaló, así que entra), y dos privados que necesitan alias nuevo en `anonymize` antes de
 recogerlos. Un proyecto que era privado y ya es público sigue con su alias de `state.json`.
 
+## De la recogida del 2026-12-04 (`0.10.2`)
+
+- [ ] `0.11` · **recogida 0.10.2 P2.3**: `before-stop.py` no pide CI en commits solo de contenido que ya comprueba el check local; medir antes el riesgo ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P3.3-4**: `merge-main.py --branch <rama>` y resolver sola la línea de versión de `docs/handoff.md` al fusionar ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P4.3-4**: `apply.py` da el diff de plantilla vieja → nueva de `AGENTS.md`/`CLAUDE.md`; `gw-update` clona el flujo en un `mktemp -d` sin clon (junto a D179 n.º 15) ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P8**: ramas de versión (`versionBranch`), con ficha propia y en pasos ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P11**: `review-scope.py --unreviewed`, llamado desde `reviewed.sh` ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P12**: `commit-msg` avisa (o rechaza, por clave) si el último check salió en rojo sin `WIP:` ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P14**: clave `branchPrefix` para las ramas de sesión de la plantilla de `AGENTS.md` ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P16.1, .3-.5**: `questions.py amend`; `Siguiente:` frente al «Siguiente paso» de la bitácora; guarda de `mv`/`cp` a `/dev/`; conectores MCP del arranque en `metrics.py`, solo si el transcript lo deja medir ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.10.2` · **alias `private-project-8`** (usuario, 2026-12-04): añadir a `anonymize` de `gw.local.json` y de `GW_LOCAL_JSON` del entorno de la nube el privado que nombra `portal-galivelop`.
+
 ## De la revisión de seguridad E28
 
 Hallazgos menores que el usuario aprobó dejar para la `0.10` (detalle en
