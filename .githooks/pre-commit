@@ -272,6 +272,7 @@ if [ "$ci" = "0" ]; then
     [ -f "$scripts/$f" ] || { echo "pre-commit: $scripts/$f is missing; reinstall the workflow scripts: /gw-update" >&2; exit 1; }
   done
   # E126: the scope check is commit-msg's; an older commit-msg (one that does not pass the message) leaves it here.
+  # shellcheck disable=SC2016  # the pattern is the literal line of the other hook, nothing to expand
   if ! { [ -x "$hookdir/commit-msg" ] && grep -Fq 'scope-guard.py" --staged --root "$root" --message' "$hookdir/commit-msg"; }; then
     # without any commit-msg (a project that never installed it) the check simply stays here, as before E126
     [ ! -e "$hookdir/commit-msg" ] && [ ! -e "$hookdir/commit-msg.gw-new" ] ||

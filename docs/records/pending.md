@@ -594,3 +594,4 @@ comportamiento por defecto.
 - [ ] 2026-12-04 · (see E126) en un worktree, `core.hooksPath` con ruta absoluta corre los ganchos del árbol principal: avisan con la tarea y la versión de allí.
 - [ ] 2026-12-04 · (revisión E126, leve) en modo guía, `questions-guard.py` no olvida `git-stuck` ni `broken-config` en su marca: tras arreglarse y volver a romperse no avisa.
 - [ ] 2026-12-04 · (equipo local) sin `shellcheck`, `make` ni un Python anterior al 3.14: los ganchos de see E126 solo pasaron `bash -n`; lo cubre el CI.
+- [ ] (2026-12-04, leve) `ci-status.py --failed` no baja el registro con `gh` 2.103 («the response contains terminal escape sequences; pass --allow-escape-sequences»): pasar la opción cuando `gh` la pida, con su test.

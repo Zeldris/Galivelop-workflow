@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-04 — E132: tests-for cuenta las clases saltadas en setUpClass (rechazaba la subida en este equipo)
-2. 2026-12-04 — E126, E129, E130 y E131 (0.10.2): guarda de alcance en el commit-msg, state.json solo con el alias y dos tests que fallaban en este equipo
-3. 2026-12-01 — E121: fila del roadmap en inglés
-4. 2026-12-01 — E121: test de apply con el límite marcado como no-espera (test_waits)
-5. 2026-12-01 — E121: commit-message.py sugiere Findings:/Retries: antes de Siguiente:
+1. 2026-12-04 — E133: shellcheck del pre-commit, que dejaba el CI en rojo
+2. 2026-12-04 — E132: tests-for cuenta las clases saltadas en setUpClass (rechazaba la subida en este equipo)
+3. 2026-12-04 — E126, E129, E130 y E131 (0.10.2): guarda de alcance en el commit-msg, state.json solo con el alias y dos tests que fallaban en este equipo
+4. 2026-12-01 — E121: fila del roadmap en inglés
+5. 2026-12-01 — E121: test de apply con el límite marcado como no-espera (test_waits)
 
 ## Pendiente
 

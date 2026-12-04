@@ -119,6 +119,7 @@ En este orden, porque cada paso usa el anterior.
 | E130 | `test_doctor`: el caso de `worktreeLinks` no depende de que `make` esté instalado (rojo en un equipo sin `make`; `0.10.2`) | hecho (2026-12-03) |
 | E131 | `test_merge_main`: el caso sin nada que fusionar no depende del idioma de git (rojo en un equipo en español; `0.10.2`) | hecho (2026-12-04) |
 | E132 | `tests-for.py`: una clase saltada entera en `setUpClass` cuenta sus tests, como en `test-run.py`, y no rechaza la subida con «a -k pattern missed» (`0.10.2`) | hecho (2026-12-04) |
+| E133 | `pre-commit`: shellcheck (SC2016) acepta el patrón literal con el que busca la línea del `commit-msg`; el CI estaba en rojo (`0.10.2`) | hecho (2026-12-04) |
 
 ## `0.5.1` — parche
 
