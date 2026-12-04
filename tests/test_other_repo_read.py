@@ -153,6 +153,36 @@ class Warns(Base):
         self.warns(out, path, self.other)
 
 
+class ReviewScopeWorkflow(Base):
+    """E140: the value of `--workflow` of review-scope.py is not a read of another repo."""
+
+    def test_workflow_value_is_silent(self):
+        self.make_workflow()
+        for command in (f"python3 scripts/review-scope.py --workflow {self.other} --trivial",
+                        f"python3 -B {self.p.work}/.claude/gw/scripts/review-scope.py --base origin/main "
+                        f"--workflow {self.other}"):
+            self.assertEqual(self.run_hook(self.event("Bash", {"command": command})), "", command)
+
+    def test_workflow_value_that_is_not_the_workflow_warns(self):
+        out = self.run_hook(self.event("Bash", {"command": f"python3 scripts/review-scope.py --workflow {self.other}"}))
+        self.warns(out, self.other, self.other)
+
+    def test_other_script_with_workflow_option_warns(self):
+        self.make_workflow()
+        out = self.run_hook(self.event("Bash", {"command": f"python3 other.py --workflow {self.other}"}))
+        self.warns(out, self.other, self.other)
+
+    def test_read_in_the_same_command_still_warns(self):
+        self.make_workflow()
+        a = self.other / "src" / "a.txt"
+        out = self.run_hook(self.event("Bash", {
+            "command": f"python3 scripts/review-scope.py --workflow {self.other} && cat {a}"}))
+        self.warns(out, a, self.other)
+
+    def test_workflow_option_without_value_is_silent_and_does_not_crash(self):
+        self.assertEqual(self.run_hook(self.event("Bash", {"command": "python3 scripts/review-scope.py --workflow"})), "")
+
+
 class Silent(Base):
     def test_apply_script_of_the_clone(self):
         self.make_workflow()
