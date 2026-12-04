@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | Subido y con el CI en verde (`62cf6add`). Cerrar la `0.10.2` (recogida con `gw-harvest`, documentación y las tres fases; a `main` solo con confirmación del usuario) y la `0.11` (E87-E92, E106-E112). Presupuesto de compactaciones: 2 |
+| Siguiente paso | Cerrar la `0.10.2`: recogida con `gw-harvest` sobre **todos** los proyectos con el flujo (usuario, 2026-12-04): los de `state.json` más los nuevos de «Para la próxima recogida» en `pending.md`; los privados, en la sesión local del usuario. Luego documentación y las tres fases; a `main` solo con confirmación del usuario. Después la `0.11` (E87-E92, E106-E112). Presupuesto de compactaciones: 2 |
 
 ### Fases
 
