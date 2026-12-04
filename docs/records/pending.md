@@ -17,6 +17,11 @@ Entran todos los proyectos de la carpeta de desarrollos que tienen el flujo (`.c
 los `private-project-N`, sigue con su alias). Los privados que aún no tengan alias se añaden a `anonymize` de
 `gw.local.json` antes de recogerlos. `galivelop-watch` no tiene el flujo: no entra hasta que lo instale.
 
+Nuevos con el flujo (usuario y `.claude/gw.json` en su `HEAD`, 2026-12-04): los públicos `galivelop-terminal` y
+`galivelop-watch` (ya lo instaló, así que entra), y dos privados que necesitan alias nuevo en `anonymize` antes de
+recogerlos. `galivelop-image-generator` (público) también tiene `.claude/gw.json` y no está en `state.json`: se
+recoge con ellos.
+
 ## De la revisión de seguridad E28
 
 Hallazgos menores que el usuario aprobó dejar para la `0.10` (detalle en
