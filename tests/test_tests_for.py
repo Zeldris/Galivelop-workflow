@@ -128,6 +128,15 @@ class TestsFor(unittest.TestCase):
         self.assertEqual(code, 3, err)
         self.assertEqual((self.tmp / "ran.txt").read_text(), "<tests/test_a.py><tests/test_b c.py>")
 
+    def test_a_class_skipped_in_setupclass_is_not_missed_in_parallel(self):  # E132
+        self.write("tests/test_s.py", "import unittest\nclass S(unittest.TestCase):\n    @classmethod\n"
+                   "    def setUpClass(cls): raise unittest.SkipTest('no tool')\n"
+                   "    def test_x(self): pass\n    def test_y(self): pass\n")
+        self.configure(RULES, "python3 -B -m unittest {files}")
+        code, out, err = self.run_cli("--run", "tests/test_s.py")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("discovered", out)
+
     def test_plain_unittest_command_goes_through_test_run_in_parallel(self):  # B33
         self.write("tests/test_p.py", "import unittest\nclass A(unittest.TestCase):\n    def test_ok(self): pass\n"
                    "class B(unittest.TestCase):\n    def test_ok(self): pass\n")

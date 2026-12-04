@@ -255,7 +255,7 @@ def run_parallel(root, cfg, tests, pythonpath=None):
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         try:
             for unit, code, _secs, ran, output in pool.map(lambda u: run_unit(root, u, limit, tr.RAN), units):
-                ran_total += ran
+                ran_total += tr.counted(unit, code, ran, output)
                 if code is None:
                     failed.append(f"{tr.unit_name(unit)} timed out")
                     print(f"---- {tr.unit_name(unit)} (stopped: not ended within {limit}s, testUnitTimeout)\n"

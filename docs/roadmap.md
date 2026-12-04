@@ -118,6 +118,7 @@ En este orden, porque cada paso usa el anterior.
 | E129 | `docs/proposals/state.json` sin la cuenta de GitHub de la autora junto a `private-project-1`: claves con el alias, y `harvest.py` las guarda ya anonimizadas (Q-69; usuario 2026-12-02; `0.10.2`) | hecho (2026-12-04) |
 | E130 | `test_doctor`: el caso de `worktreeLinks` no depende de que `make` esté instalado (rojo en un equipo sin `make`; `0.10.2`) | hecho (2026-12-03) |
 | E131 | `test_merge_main`: el caso sin nada que fusionar no depende del idioma de git (rojo en un equipo en español; `0.10.2`) | hecho (2026-12-04) |
+| E132 | `tests-for.py`: una clase saltada entera en `setUpClass` cuenta sus tests, como en `test-run.py`, y no rechaza la subida con «a -k pattern missed» (`0.10.2`) | hecho (2026-12-04) |
 
 ## `0.5.1` — parche
 

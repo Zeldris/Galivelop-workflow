@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | Comprobar que la fusión de E126 quedó en verde y subida, mirar el CI (`ci-status.py`) y borrar su worktree. Después, cerrar la `0.10.2` (recogida con `gw-harvest`, documentación y las tres fases; a `main` solo con confirmación del usuario) y la `0.11` (E87-E92, E106-E112). Presupuesto de compactaciones: 2 |
+| Siguiente paso | Comprobar que la subida con E132 llegó a `origin` y mirar el CI (`ci-status.py`). Después, cerrar la `0.10.2` (recogida con `gw-harvest`, documentación y las tres fases; a `main` solo con confirmación del usuario) y la `0.11` (E87-E92, E106-E112). Presupuesto de compactaciones: 2 |
 
 ### Fases
 
@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-04 — E126, E129, E130 y E131 (0.10.2): guarda de alcance en el commit-msg, state.json solo con el alias y dos tests que fallaban en este equipo
-2. 2026-12-01 — E121: fila del roadmap en inglés
-3. 2026-12-01 — E121: test de apply con el límite marcado como no-espera (test_waits)
-4. 2026-12-01 — E121: commit-message.py sugiere Findings:/Retries: antes de Siguiente:
-5. 2026-12-01 — E121: apply.py con applyFetchTimeout y aviso en fetch_tag; --task-id-from no se lee con --task-id y solo toma prefijos de filas de tabla o ítems con forma de id
+1. 2026-12-04 — E132: tests-for cuenta las clases saltadas en setUpClass (rechazaba la subida en este equipo)
+2. 2026-12-04 — E126, E129, E130 y E131 (0.10.2): guarda de alcance en el commit-msg, state.json solo con el alias y dos tests que fallaban en este equipo
+3. 2026-12-01 — E121: fila del roadmap en inglés
+4. 2026-12-01 — E121: test de apply con el límite marcado como no-espera (test_waits)
+5. 2026-12-01 — E121: commit-message.py sugiere Findings:/Retries: antes de Siguiente:
 
 ## Pendiente
 

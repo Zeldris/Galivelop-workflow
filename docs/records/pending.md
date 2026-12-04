@@ -589,7 +589,7 @@ comportamiento por defecto.
   `keyFormats`/`secretNames` del proyecto (los detectores fijos siguen). Decidido así en E30 (como con `authorDeny`); valorar
   leer el config del `HEAD` en vez de caer a los defectos.
 
-- [ ] 2026-12-03 · leve: en un `pre-push`, `tests-for.py` contó 3219 de 3227 tests («a -k pattern missed», sin fallos); no se repitió.
+- [x] 2026-12-03 · leve: en un `pre-push`, `tests-for.py` contó 3219 de 3227 tests («a -k pattern missed», sin fallos); no se repitió. Causa y arreglo: see E132 (2026-12-04).
 - [ ] 2026-12-04 · (see E126) los ganchos de commit dejan `docs/metrics/ledger.jsonl` del árbol sin líneas que sí están en `HEAD` (visto en dos worktrees; se devuelve con `git checkout HEAD -- docs/metrics/ledger.jsonl`).
 - [ ] 2026-12-04 · (see E126) en un worktree, `core.hooksPath` con ruta absoluta corre los ganchos del árbol principal: avisan con la tarea y la versión de allí.
 - [ ] 2026-12-04 · (revisión E126, leve) en modo guía, `questions-guard.py` no olvida `git-stuck` ni `broken-config` en su marca: tras arreglarse y volver a romperse no avisa.
