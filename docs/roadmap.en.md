@@ -119,6 +119,19 @@ In this order, because each step uses the previous one.
 | E131 | `test_merge_main`: the nothing-to-merge case no longer depends on the language of git (red on a Spanish machine; `0.10.2`) | done (2026-12-04) |
 | E132 | `tests-for.py`: a class skipped whole in `setUpClass` counts its tests, as in `test-run.py`, instead of rejecting the push with «a -k pattern missed» (`0.10.2`) | done (2026-12-04) |
 | E133 | `pre-commit`: shellcheck (SC2016) accepts the literal pattern it uses to find the `commit-msg` line; CI was red (`0.10.2`) | done (2026-12-04) |
+| E134 | `0.10.2` harvest over the public projects: `docs/proposals/2026-12-04-harvest-0.10.2.md` (P1-P16) and `state.json`; `portal-galivelop` waited for an alias for a private project it names (`0.10.2`) | done (2026-12-04; approved by the user) |
+| E135 | `review-scope.py` does not count what came from `main` in a merge (harvest P1) (`0.10.2`) | pending |
+| E136 | `before-stop.py` silences the CI reminder while a `ci-status.py --wait` runs or a newer CI is green (harvest P2) (`0.10.2`) | pending |
+| E137 | `merge-main.py`: names what blocks an aborted merge and warns that it did not merge; no `--refs` with `commitRefs: false` (harvest P3) (`0.10.2`) | pending |
+| E138 | `gw-update`: `gw-worker` for the reads, command for the CHANGELOG language section, keep what refers to `gw.json`, and `branchCheck` in the `AGENTS.md` proposal (harvest P4) (`0.10.2`) | pending |
+| E139 | `review-before-main`: matcher `^mcp__.*github.*__` and messages with the alternative to the body it cannot read (harvest P5) (`0.10.2`) | pending |
+| E140 | `other-repo-read.py` does not warn on `review-scope.py --workflow` (harvest P6) (`0.10.2`) | pending |
+| E141 | `gw-reviewer` and `/code-review`: a single path, with base and branch in the brief (harvest P7) (`0.10.2`) | pending |
+| E142 | `gw-orchestrate-dealer` brief template: trailers together, `Explore` in 350 words, a new writer past ~100k (harvest P9) (`0.10.2`) | pending |
+| E143 | `handoff.py next-id`: ids from every branch and from `main`, and the letter alone with `taskId` in `\.\d+` (harvest P10) (`0.10.2`) | pending |
+| E144 | Install: `commitRefs` consistent with `merge-main.py`; `.gitignore` with `__pycache__/` and `.claude/worktrees/` (harvest P13) (`0.10.2`) | pending |
+| E145 | `push.sh` accepts a descendant remote and prints `push: ok` last (harvest P15) (`0.10.2`) | pending |
+| E146 | `gw-selector`: review before the protected branch with a trivial diff at `medium medium` (harvest P16.2) (`0.10.2`) | pending |
 
 ## `0.5.1` — patch
 
