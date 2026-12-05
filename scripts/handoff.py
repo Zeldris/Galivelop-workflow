@@ -782,7 +782,8 @@ def free_id(ctx, revs, taken, ids=(), sep=None, any_cell=False):
     names = [i for rev in revs for i in ctx.titles(rev, any_cell)] + list(ids)
     dotted = [DOTTED.fullmatch(i[len(prefix):]) for i in names if i.startswith(prefix)]
     dotted = [(int(m.group("major")), int(m.group("minor"))) for m in dotted if m]
-    if dotted and not taken.endswith("."):  # E143: "R9.2" is taken: the next is "R9.3", not "R1"
+    needs_dot = ctx.id.fullmatch(f"{prefix}1.1") and not ctx.id.fullmatch(f"{prefix}1")  # E147: `R\d+(\.\d+)?` takes the plain path
+    if dotted and needs_dot and not taken.endswith("."):  # E143: "R9.2" is taken: the next is "R9.3", not "R1"
         major, minor = max(dotted)
         return f"{prefix}{major}.{minor + 1}"
     top = 0
@@ -879,8 +880,15 @@ def commit_ids(ctx, refs):
     found = set()
     for msg in out.split("\0"):
         lines = msg.splitlines()
-        scope = re.match(r"[\w-]+\(([^)]*)\)", lines[0]) if lines else None
-        found.update(ctx.ids(scope.group(1)) if scope else [])
+        subject = lines[0] if lines else ""
+        wip = gwconfig.commit_wip_prefix(ctx.config)
+        if wip and subject.startswith(wip):
+            subject = subject[len(wip):].lstrip()  # E147: `WIP: feat(E150): …` names E150 too
+        scope = re.match(r"[\w-]+\(([^)]*)\)", subject)
+        # E147: each piece of the scope has to be an id by itself (`perf(H264)` names no H264 for prefix H)
+        for piece in re.split(r"[,\s]+", scope.group(1)) if scope else []:
+            if ctx.id.fullmatch(piece):
+                found.add(piece)
         for line in lines[1:]:
             if line.startswith("Refs:"):
                 found.update(ctx.ids(line))

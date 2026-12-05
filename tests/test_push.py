@@ -38,6 +38,7 @@ if [ "$1" = "push" ]; then
   esac
 fi
 if [ "$1" = "ls-remote" ] && [ -e "$FAKE_DIR/lshang" ]; then exec sleep 30; fi  # a network that never answers
+if [ "$1" = "fetch" ] && [ -e "$FAKE_DIR/fetchhang" ]; then exec sleep 30; fi  # E147: a half-open connection on fetch
 if [ "$1" = "ls-remote" ] && [ -e "$FAKE_DIR/lschild" ]; then  # git hung on its transport (git-remote-https): a child
   sleep 30 & echo "$! $$" > "$FAKE_DIR/lschild.pids"; wait; exit 0
 fi
@@ -165,6 +166,31 @@ class PushSh(unittest.TestCase):
         self.assertEqual((r.returncode, self.remote()), (0, ahead), r.stdout + r.stderr)
         self.assertEqual(self.pushes(), 2)
         self.assertEqual(r.stdout.strip().splitlines()[-1], f"push: ok: origin/main already has {mine} (it is at {ahead})")
+
+    def test_a_hung_fetch_of_the_remote_commit_is_stopped_after_pushLsRemoteTimeout(self):  # E147
+        self.assertEqual(self.run_push().returncode, 0)
+        self.other_pushes("ahead")  # unknown here: remote_state has to fetch it to compare
+        (self.fake / "fetchhang").write_text("")
+        self.set_delays([0], pushLsRemoteTimeout=1)
+        self.steps("ok", "lie")
+        start = time.monotonic()
+        r = self.run_push()
+        self.assertLess(time.monotonic() - start, 20)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("is not at", r.stderr)
+
+    def test_no_fetch_when_the_remote_commit_is_already_here(self):  # E147
+        mine = self.head()
+        self.assertEqual(self.run_push().returncode, 0)
+        ahead = self.other_pushes("ahead")
+        self.git(self.work, "fetch", "-q", "origin")  # the commit is local now
+        (self.fake / "fetchhang").write_text("")
+        self.steps("ok", "lie")
+        start = time.monotonic()
+        r = self.run_push()
+        self.assertLess(time.monotonic() - start, 20)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(f"already has {mine} (it is at {ahead})", r.stdout)
 
     def test_remote_ahead_when_the_push_said_ok_is_also_ok(self):
         mine = self.head()

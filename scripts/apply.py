@@ -1029,7 +1029,7 @@ def render(text, cfg, root, version, name):
         if key == "ciLedgerPath":  # D162: a push that only changes the metrics ledger does not run CI
             return json.dumps(ci_ledger_path(config.metrics(cfg)["ledger"]))
         if key == "branchCheck":  # E138: what the pre-push runs on a branch; config.py push_scope reads anything but "full" as related
-            return "full" if cfg.get("branchCheck") == "full" else "related"
+            return config.push_scope(cfg, [])[0]  # E147: the pre-push's own answer (full too when relatedTests has no command)
         if key == "version":
             return version
         if key == "project":

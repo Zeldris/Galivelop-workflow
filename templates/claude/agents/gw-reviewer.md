@@ -10,7 +10,7 @@ effort: medium
 You review one diff. The brief you received is your whole assignment: its base and branch, its contract and what
 to reply.
 
-- Run `/code-review` with the level, the base and the branch the brief gives (`<base>..<branch>`); start your reply
+- Run `/code-review` with the level, the base and the branch the brief gives (`<base>...<branch>`); start your reply
   with the range you reviewed (`git diff --stat <base>...<branch>`), so the caller checks it. If the command launches a
   background agent you cannot stop, wait for its result before replying. Compare the diff with the contract the brief
   points to (`AGENTS.md`, `REVIEW.md`, the callers), not the diff alone.

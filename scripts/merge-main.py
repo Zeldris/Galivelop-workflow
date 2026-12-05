@@ -87,15 +87,15 @@ def head_refs(root):
 
 
 def blocking_files(text):
-    """The paths git lists, tab-indented, after its "would be overwritten by merge" headers (tracked changes or
-    untracked files), in order and without repeats."""
+    """The paths git lists, tab-indented, after its "would be overwritten by merge" or "would be removed by merge"
+    (untracked files, E147) headers, in order and without repeats."""
     files, listing = [], False
     for line in text.splitlines():
         if line.startswith("\t") and listing:
             if line.strip() not in files:
                 files.append(line.strip())
         else:
-            listing = "would be overwritten by merge" in line
+            listing = "would be overwritten by merge" in line or "would be removed by merge" in line
     return files
 
 

@@ -110,6 +110,21 @@ class Changelog(unittest.TestCase):
         self.assertIn("cannot read", err)
         self.assertIn("--file <workflow>/CHANGELOG.md", err)
 
+    def test_the_intro_between_the_heading_and_the_sections_is_kept(self):  # E147
+        self.file.write_text(LOG.replace("## [0.3.0] - 2026-03-03\n", "## [0.3.0] - 2026-03-03\n\nSolo correcciones. / Fixes only.\n"), encoding="utf-8")
+        code, out, _ = self.run_it("--from", "0.2.0", "--to", "0.3.0", "--lang", "en")
+        self.assertEqual(code, 0)
+        self.assertIn("## [0.3.0] - 2026-03-03\n\nSolo correcciones. / Fixes only.\n\n### EN\n", out)
+
+    def test_an_installed_copy_without_a_changelog_says_so(self):  # E147
+        dest = Path(self.tmp.name) / ".claude" / "gw" / "scripts"
+        dest.mkdir(parents=True)
+        (dest / "changelog.py").write_text(SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
+        r = subprocess.run(["python3", "-B", str(dest / "changelog.py"), "--from", "0.1.0", "--to", "0.3.0", "--lang", "es"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("copy installed in a project has no CHANGELOG.md", r.stderr)
+
     def test_the_default_file_is_the_repos_own(self):
         r = subprocess.run(["python3", "-B", str(SCRIPT), "--from", "0.10.0", "--to", "0.10.1", "--lang", "en"],
                            capture_output=True, text=True)

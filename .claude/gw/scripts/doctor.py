@@ -55,10 +55,12 @@ PR_GUARD = "review-before-main.sh"
 
 def _matches(matcher, tool):
     """Does a hook matcher (a regex) select the tool? E139: `^mcp__.*github.*__` has no tool names to look for."""
+    if matcher in (None, "", "*"):  # E147: Claude Code reads an empty or `*` matcher as every tool (`*` is no valid regex)
+        return True
     try:
-        return bool(re.search(matcher or "", tool))
+        return bool(re.search(matcher, tool))
     except re.error:
-        return False
+        return matcher == tool  # an invalid regex is read as a literal tool name
 
 
 INTERPRETERS = {"bash", "sh", "zsh", "python", "python3", "node", "env", "exec"}

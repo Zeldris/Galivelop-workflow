@@ -132,6 +132,7 @@ In this order, because each step uses the previous one.
 | E144 | Install: `commitRefs` consistent with `merge-main.py`; `.gitignore` with `__pycache__/` and `.claude/worktrees/` (harvest P13) (`0.10.2`) | done (2026-12-05) |
 | E145 | `push.sh` accepts a descendant remote and prints `push: ok` last (harvest P15) (`0.10.2`) | done (2026-12-05) |
 | E146 | `gw-selector`: review before the protected branch with a trivial diff at `medium medium` (harvest P16.2) (`0.10.2`) | done (2026-12-05) |
+| E147 | Fixes from the `/code-review` of E135-E146: `push.sh` limits its `fetch`, `next-id` with exact ids, `changelog.py` keeps the intro, `*` matcher in `doctor.py`, `branchCheck` as `push_scope`, merge-main names files to be removed (`0.10.2`) | done (2026-12-05) |
 
 ## `0.5.1` — patch
 

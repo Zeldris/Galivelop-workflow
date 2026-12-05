@@ -133,6 +133,7 @@ En este orden, porque cada paso usa el anterior.
 | E144 | Instalación: `commitRefs` coherente con `merge-main.py`; `.gitignore` con `__pycache__/` y `.claude/worktrees/` (recogida P13) (`0.10.2`) | hecho (2026-12-05) |
 | E145 | `push.sh` acepta un remoto descendiente y deja `push: ok` al final (recogida P15) (`0.10.2`) | hecho (2026-12-05) |
 | E146 | `gw-selector`: revisión antes de la rama protegida con diff trivial en `medium medium` (recogida P16.2) (`0.10.2`) | hecho (2026-12-05) |
+| E147 | Arreglos de la `/code-review` de E135-E146: `push.sh` limita el `fetch`, `next-id` con ids exactos, `changelog.py` con el preámbulo, matcher `*` en `doctor.py`, `branchCheck` como `push_scope`, merge-main con ficheros por borrar (`0.10.2`) | hecho (2026-12-05) |
 
 ## `0.5.1` — parche
 

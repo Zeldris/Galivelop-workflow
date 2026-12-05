@@ -133,8 +133,8 @@ A read of more than ~200 lines, or a long output, in the main session is a chunk
   passes a short `/code-review` by a reviewer subagent as soon as the chunk returns, before the next chunk starts
   (commit it first, as `WIP:` if needed). The reviewer compares the diff with the contract (step 3); its fixes land
   before moving on. If the whole-branch review follows right away and is decided, the last block skips its own.
-- **One review path (E141):** every `/code-review` runs in one `gw-reviewer`, never wrapped twice; its brief names the
-  **base and branch** (`<base>..<branch>`), and the reply opens with the range reviewed (check it) and the findings.
+- **One review path (E141):** every `/code-review` runs in one `gw-reviewer`, never wrapped twice (a trivial diff, `review-scope.py
+  --trivial` exits 0, is reviewed in the session); its brief names **base and branch** (`<base>...<branch>`); the reply opens with the range.
 - **Before the PR, only what matters:** fix what is serious or medium, and what the fix itself breaks; log the minor
   findings in the pending file (`pendingFile`, else `log`), not reviewed again in this PR (`/code-review --max-findings
   all` lists them), or every fix brings new findings and the PR never ends. Its fixes are dealt too (next rule); only a

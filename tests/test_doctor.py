@@ -188,6 +188,16 @@ class Doctor(Snapshot):
         code, out = self.doctor()
         self.assertNotIn("no PreToolUse entry for create_pull_request", out)
 
+    def test_e147_pr_guard_under_a_star_or_empty_matcher_is_found(self):  # `*` is no valid regex but selects every tool
+        for matcher in ("*", ""):
+            s = self.settings()
+            for e in s["hooks"]["PreToolUse"]:
+                if "review-before-main.sh" in json.dumps(e):
+                    e["matcher"] = matcher
+            self.save_settings(s)
+            code, out = self.doctor()
+            self.assertNotIn("no PreToolUse entry for create_pull_request", out, f"matcher {matcher!r}")
+
     def test_older_stop_hook_runs_twice(self):
         s = self.settings()
         s["hooks"]["Stop"].append({"hooks": [{"type": "command", "command": "python3 .claude/hooks/before-stop.py"}]})

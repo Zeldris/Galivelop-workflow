@@ -403,6 +403,8 @@ class MergeMain(unittest.TestCase):
                 "error: The following untracked working tree files would be overwritten by merge:\n\tn.txt\n\ta.txt\n"
                 "Please move or remove them before you merge.\nAborting\n")
         self.assertEqual(mod.blocking_files(text), ["a.txt", "dir/b c.txt", "n.txt"])
+        removed = "error: The following untracked working tree files would be removed by merge:\n\tgone.txt\n\tdir/x.txt\nPlease move or remove them before you merge.\nAborting\n"
+        self.assertEqual(mod.blocking_files(removed), ["gone.txt", "dir/x.txt"])  # E147
         self.assertEqual(mod.blocking_files("fatal: refusing to merge unrelated histories\n"), [])
 
 

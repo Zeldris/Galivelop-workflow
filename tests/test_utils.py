@@ -1147,6 +1147,20 @@ class HandoffNextId(PlanRepo):
         self.p.git("branch", "-q", "-D", "feat-b")
         self.assertEqual(self.next_id("INS"), (0, "INS-7"))
 
+    def test_a_scope_that_only_starts_like_an_id_is_not_that_id(self):  # E147
+        self.commit_on("main", "perf(INS5): x\n\nRefs: INS-4")
+        self.commit_on("main", "fix(INSX): y")
+        self.assertEqual(self.next_id("INS"), (0, "INS-5"))  # `INS5`/`INSX` are no ids of the pattern INS-\d+
+
+    def test_a_scope_with_several_ids_and_a_wip_prefix_counts(self):  # E147
+        self.commit_on("main", "WIP: feat(INS-7, INS-9): x")
+        self.assertEqual(self.next_id("INS"), (0, "INS-10"))
+
+    def test_plain_next_after_an_old_dotted_id_when_the_pattern_allows_both(self):  # E147
+        self.p.write(self.PLAN, "- [x] **R3.1** old\n- [x] **R12** new\n")
+        code, out = self.handoff("--plan", self.PLAN, "--id-regex", r"R\d+(\.\d+)?", "next-id", "R")
+        self.assertEqual((code, out), (0, "R13"))
+
     def test_text_in_a_commit_body_is_not_a_used_id(self):  # E143: only the scope and Refs: count
         self.commit_on("main", "chore: x\n\nlike INS-30 said\n\nRefs: INS-4")
         self.assertEqual(self.next_id("INS"), (0, "INS-5"))

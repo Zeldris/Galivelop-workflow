@@ -245,7 +245,7 @@ class Skills(unittest.TestCase):
     def test_dealer_has_one_review_path(self):
         text = (SKILLS / "gw-orchestrate-dealer" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("**One review path (E141):**", text)
-        self.assertIn("**base and branch** (`<base>..<branch>`)", text)
+        self.assertIn("(`<base>...<branch>`)", text)
         self.assertNotIn("is not wrapped in a reviewer subagent", text)
 
     def test_dealer_brief_has_trailer_explore_and_resume_rules(self):

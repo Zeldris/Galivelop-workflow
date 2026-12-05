@@ -63,7 +63,7 @@ an older `schemaVersion` (its reason lists each migration, `schemaVersion N → 
 and template updates, plus the
 user's personal notes (`~/.claude/gw/notas/`, see `docs/en/config.md`) it would create (`personal note`) or that differ
 from the project's copy. Summarise it for the user with the CHANGELOG entries between X and Y, in the user's language:
-`python3 <workflow>/scripts/changelog.py --from X --to Y --lang es` (or `en`) prints only those entries and only that section;
+`python3 <workflow>/scripts/changelog.py --from X --to Y --lang es` (or `en`) prints only those entries and only that section (run the workflow's own copy, not the one installed in the project: that has no CHANGELOG.md beside it, or pass `--file <workflow>/CHANGELOG.md`);
 never `sed` the whole file (one such read cost ~81k tokens). It refuses a version with no entry, a reversed range and an
 entry without the language's section, and says what to pass instead.
 

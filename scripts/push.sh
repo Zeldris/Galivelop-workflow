@@ -13,7 +13,7 @@
 #  - Success = `git ls-remote origin refs/heads/<branch>` equals the local commit of the branch (HEAD when it is the
 #    current one). Exit 0 only then, also when the push exited non-zero but the remote already has it; a push that
 #    said OK with a different remote is a failure.
-#  - Each `git ls-remote` is limited to `pushLsRemoteTimeout` seconds (default 30; 0 = no limit): a hung network counts
+#  - Each `git ls-remote` (and the `git fetch` that brings the remote commit to compare, skipped when it is already here) is limited to `pushLsRemoteTimeout` seconds (default 30; 0 = no limit): a hung network counts
 #    as "cannot read origin" instead of blocking for ever (no `timeout` binary needed: macOS lacks it). It runs in its
 #    own process group (`set -m`), and a timeout, Ctrl-C, TERM or the exit kill that whole group: git and the transport
 #    under it (git-remote-https, ssh), so no hung helper is left behind.
@@ -87,11 +87,13 @@ timed_out=0
 # `git ls-remote` limited to $lstimeout seconds: run it in the background and poll (bash 3.2, no `timeout` binary).
 # `set -m` gives the job its own process group, so a timeout or an interrupt kills git and its transport together; it
 # also keeps the terminal's Ctrl-C from reaching the job, which is why the INT/TERM/EXIT traps stop it.
-limited_ls_remote() {
-  local ticks=0 max=$((lstimeout * 10)) start=$SECONDS rc
+# E147: the same limit runs the `git fetch` of remote_state: limited_run <stdout file> <command...>.
+limited_run() {
+  local dest="$1" ticks=0 max=$((lstimeout * 10)) start=$SECONDS rc
+  shift
   timed_out=0
   set -m
-  git ls-remote origin "refs/heads/$branch" >"$lsout" 2>/dev/null </dev/null &
+  "$@" >"$dest" 2>/dev/null </dev/null &
   ls_pid=$!
   set +m
   while kill -0 "$ls_pid" 2>/dev/null; do
@@ -109,6 +111,7 @@ limited_ls_remote() {
   ls_pid=""
   return "$rc"
 }
+limited_ls_remote() { limited_run "$lsout" git ls-remote origin "refs/heads/$branch"; }
 remote_got=""
 # remote_got = the sha of the branch on origin (empty when absent); non-zero when ls-remote fails or times out
 read_remote() {
@@ -123,7 +126,8 @@ remote_state() {
   [ "$remote_got" = "$want" ] && return 0
   if [ -n "$remote_got" ]; then
     # The remote commit has to be here to compare: a failed fetch or an unknown commit counts as "something else".
-    git fetch -q origin "$branch" >/dev/null 2>&1 </dev/null
+    # Not needed when it is here already; otherwise limited like ls-remote (a half-open connection must not hang it).
+    git cat-file -e "$remote_got^{commit}" 2>/dev/null || limited_run /dev/null git fetch -q origin "$branch"
     git merge-base --is-ancestor "$want" "$remote_got" 2>/dev/null && return 3
   fi
   return 1

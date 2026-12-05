@@ -2877,7 +2877,7 @@ class PendingFileMigration(unittest.TestCase):
         return [l for l in proposal.splitlines() if "`branchCheck`:" in l]
 
     def test_agents_proposal_renders_branchcheck_unset_as_related(self):  # E138
-        lines = self.branch_check_line()
+        lines = self.branch_check_line(relatedTests={"fast": ["true"]})
         self.assertEqual(len(lines), 1, lines)
         self.assertIn("to another branch, `related` (`branchCheck`", lines[0])
 
@@ -2886,8 +2886,13 @@ class PendingFileMigration(unittest.TestCase):
         self.assertEqual(len(lines), 1, lines)
         self.assertIn("to another branch, `full` (`branchCheck`", lines[0])
 
+    def test_agents_proposal_renders_full_when_relatedtests_has_no_command(self):  # E147: push_scope runs the full check then
+        lines = self.branch_check_line(relatedTests={"fast": [], "slow": []})
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn("to another branch, `full` (`branchCheck`", lines[0])
+
     def test_agents_proposal_renders_branchcheck_related(self):  # E138
-        lines = self.branch_check_line(branchCheck="related")
+        lines = self.branch_check_line(branchCheck="related", relatedTests={"fast": ["true"]})
         self.assertIn("to another branch, `related` (`branchCheck`", lines[0])
 
     def test_a_mention_of_pendingfile_in_the_log_is_not_the_pointer(self):  # review: only the pointer line counts
