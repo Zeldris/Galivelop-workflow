@@ -127,11 +127,11 @@ In this order, because each step uses the previous one.
 | E139 | `review-before-main`: matcher `^mcp__.*github.*__` and messages with the alternative to the body it cannot read (harvest P5) (`0.10.2`) | done (2026-12-05) |
 | E140 | `other-repo-read.py` does not warn on `review-scope.py --workflow` (harvest P6) (`0.10.2`) | done (2026-12-04) |
 | E141 | `gw-reviewer` and `/code-review`: a single path, with base and branch in the brief (harvest P7) (`0.10.2`) | done (2026-12-05) |
-| E142 | `gw-orchestrate-dealer` brief template: trailers together, `Explore` in 350 words, a new writer past ~100k (harvest P9) (`0.10.2`) | pending |
-| E143 | `handoff.py next-id`: ids from every branch and from `main`, and the letter alone with `taskId` in `\.\d+` (harvest P10) (`0.10.2`) | pending |
-| E144 | Install: `commitRefs` consistent with `merge-main.py`; `.gitignore` with `__pycache__/` and `.claude/worktrees/` (harvest P13) (`0.10.2`) | pending |
-| E145 | `push.sh` accepts a descendant remote and prints `push: ok` last (harvest P15) (`0.10.2`) | pending |
-| E146 | `gw-selector`: review before the protected branch with a trivial diff at `medium medium` (harvest P16.2) (`0.10.2`) | pending |
+| E142 | `gw-orchestrate-dealer` brief template: trailers together, `Explore` in 350 words, a new writer past ~100k (harvest P9) (`0.10.2`) | done (2026-12-05) |
+| E143 | `handoff.py next-id`: ids from every branch and from `main`, and the letter alone with `taskId` in `\.\d+` (harvest P10) (`0.10.2`) | done (2026-12-05) |
+| E144 | Install: `commitRefs` consistent with `merge-main.py`; `.gitignore` with `__pycache__/` and `.claude/worktrees/` (harvest P13) (`0.10.2`) | done (2026-12-05) |
+| E145 | `push.sh` accepts a descendant remote and prints `push: ok` last (harvest P15) (`0.10.2`) | done (2026-12-05) |
+| E146 | `gw-selector`: review before the protected branch with a trivial diff at `medium medium` (harvest P16.2) (`0.10.2`) | done (2026-12-05) |
 
 ## `0.5.1` — patch
 

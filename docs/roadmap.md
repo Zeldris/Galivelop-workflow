@@ -128,11 +128,11 @@ En este orden, porque cada paso usa el anterior.
 | E139 | `review-before-main`: matcher `^mcp__.*github.*__` y mensajes con la alternativa al cuerpo que no lee (recogida P5) (`0.10.2`) | hecho (2026-12-05) |
 | E140 | `other-repo-read.py` no avisa de `review-scope.py --workflow` (recogida P6) (`0.10.2`) | hecho (2026-12-04) |
 | E141 | `gw-reviewer` y `/code-review`: una sola vía, con base y rama en el encargo (recogida P7) (`0.10.2`) | hecho (2026-12-05) |
-| E142 | Plantilla del encargo de `gw-orchestrate-dealer`: trailers juntos, `Explore` en 350 palabras, escritor nuevo pasados ~100k (recogida P9) (`0.10.2`) | pendiente |
-| E143 | `handoff.py next-id`: ids de todas las ramas y de `main`, y letra sola con `taskId` en `\.\d+` (recogida P10) (`0.10.2`) | pendiente |
-| E144 | Instalación: `commitRefs` coherente con `merge-main.py`; `.gitignore` con `__pycache__/` y `.claude/worktrees/` (recogida P13) (`0.10.2`) | pendiente |
-| E145 | `push.sh` acepta un remoto descendiente y deja `push: ok` al final (recogida P15) (`0.10.2`) | pendiente |
-| E146 | `gw-selector`: revisión antes de la rama protegida con diff trivial en `medium medium` (recogida P16.2) (`0.10.2`) | pendiente |
+| E142 | Plantilla del encargo de `gw-orchestrate-dealer`: trailers juntos, `Explore` en 350 palabras, escritor nuevo pasados ~100k (recogida P9) (`0.10.2`) | hecho (2026-12-05) |
+| E143 | `handoff.py next-id`: ids de todas las ramas y de `main`, y letra sola con `taskId` en `\.\d+` (recogida P10) (`0.10.2`) | hecho (2026-12-05) |
+| E144 | Instalación: `commitRefs` coherente con `merge-main.py`; `.gitignore` con `__pycache__/` y `.claude/worktrees/` (recogida P13) (`0.10.2`) | hecho (2026-12-05) |
+| E145 | `push.sh` acepta un remoto descendiente y deja `push: ok` al final (recogida P15) (`0.10.2`) | hecho (2026-12-05) |
+| E146 | `gw-selector`: revisión antes de la rama protegida con diff trivial en `medium medium` (recogida P16.2) (`0.10.2`) | hecho (2026-12-05) |
 
 ## `0.5.1` — parche
 
