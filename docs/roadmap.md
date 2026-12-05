@@ -127,7 +127,7 @@ En este orden, porque cada paso usa el anterior.
 | E138 | `gw-update`: `gw-worker` para las lecturas, orden de la sección del idioma del CHANGELOG, conservar lo que remite a `gw.json` y `branchCheck` en la propuesta de `AGENTS.md` (recogida P4) (`0.10.2`) | hecho (2026-12-05) |
 | E139 | `review-before-main`: matcher `^mcp__.*github.*__` y mensajes con la alternativa al cuerpo que no lee (recogida P5) (`0.10.2`) | hecho (2026-12-05) |
 | E140 | `other-repo-read.py` no avisa de `review-scope.py --workflow` (recogida P6) (`0.10.2`) | hecho (2026-12-04) |
-| E141 | `gw-reviewer` y `/code-review`: una sola vía, con base y rama en el encargo (recogida P7) (`0.10.2`) | pendiente |
+| E141 | `gw-reviewer` y `/code-review`: una sola vía, con base y rama en el encargo (recogida P7) (`0.10.2`) | hecho (2026-12-05) |
 | E142 | Plantilla del encargo de `gw-orchestrate-dealer`: trailers juntos, `Explore` en 350 palabras, escritor nuevo pasados ~100k (recogida P9) (`0.10.2`) | pendiente |
 | E143 | `handoff.py next-id`: ids de todas las ramas y de `main`, y letra sola con `taskId` en `\.\d+` (recogida P10) (`0.10.2`) | pendiente |
 | E144 | Instalación: `commitRefs` coherente con `merge-main.py`; `.gitignore` con `__pycache__/` y `.claude/worktrees/` (recogida P13) (`0.10.2`) | pendiente |

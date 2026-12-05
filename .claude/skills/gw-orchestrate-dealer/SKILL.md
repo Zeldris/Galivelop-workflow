@@ -114,9 +114,8 @@ A read of more than ~200 lines, or a long output, in the main session is a chunk
    branch), not the diff alone. Per-branch reviews miss cross-branch breaks (a script vs. its backend, a doc vs. its code,
    two branches editing one rule). Findings come as `path:line | severity | anchor | problem. fix.` (anchor: a rule, a
    `docs/tasks/<id>.md` criterion, a plan line or a demonstrated failure; none: «Observations», no severity). It also asks
-   it to flag data that expire (versions, prices, quotas, limits of an outside service) written without date and source, and
-   to write its findings to a file outside the tree (scratchpad, or `"$(git rev-parse --git-dir)/review.md"`) as well as
-   replying: a compaction or handover loses them, and fix briefs and minor ones for `log` come from that file. The fixes go
+   it to flag data that expire (versions, prices, quotas, limits of an outside service) written without date and source.
+   The main session writes the findings to a file outside the tree (scratchpad, or `"$(git rev-parse --git-dir)/review.md"`): fix briefs and minor ones for `log` come from it. The fixes go
    back to **the subagent that wrote the chunk** (SendMessage to its id): it still holds the context, and a fresh subagent
    per round pays the startup and the rediscovery again. After the merge (`merge-branch.sh` removes the worktree) they go to
    a new subagent with the findings file's path. Log what comes back: `FOUND` and `TOOLS` into `log` (or the project's records). `QUESTIONS` go to the user as
@@ -134,7 +133,8 @@ A read of more than ~200 lines, or a long output, in the main session is a chunk
   passes a short `/code-review` by a reviewer subagent as soon as the chunk returns, before the next chunk starts
   (commit it first, as `WIP:` if needed). The reviewer compares the diff with the contract (step 3); its fixes land
   before moving on. If the whole-branch review follows right away and is decided, the last block skips its own.
-- **`/code-review` is not wrapped in a reviewer subagent:** the command already runs its own agents; run it as is.
+- **One review path (E141):** every `/code-review` runs in one `gw-reviewer`, never wrapped twice; its brief names the
+  **base and branch** (`<base>..<branch>`), and the reply opens with the range reviewed (check it) and the findings.
 - **Before the PR, only what matters:** fix what is serious or medium, and what the fix itself breaks; log the minor
   findings in the pending file (`pendingFile`, else `log`), not reviewed again in this PR (`/code-review --max-findings
   all` lists them), or every fix brings new findings and the PR never ends. Its fixes are dealt too (next rule); only a

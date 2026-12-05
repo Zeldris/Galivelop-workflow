@@ -237,10 +237,11 @@ class Skills(unittest.TestCase):
         text = (SKILLS / "retro" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("in a project without `plan`, `next-id` fails: propose the id by hand", text)
 
-    def test_dealer_does_not_wrap_code_review_in_a_subagent(self):
+    def test_dealer_has_one_review_path(self):
         text = (SKILLS / "gw-orchestrate-dealer" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("`/code-review` is not wrapped in a reviewer subagent", text)
-        self.assertIn("the command already runs its own agents", text)
+        self.assertIn("**One review path (E141):**", text)
+        self.assertIn("**base and branch** (`<base>..<branch>`)", text)
+        self.assertNotIn("is not wrapped in a reviewer subagent", text)
 
 if __name__ == "__main__":
     unittest.main()
