@@ -611,3 +611,4 @@ comportamiento por defecto.
 - [ ] 2026-12-04 · (revisión E126, leve) en modo guía, `questions-guard.py` no olvida `git-stuck` ni `broken-config` en su marca: tras arreglarse y volver a romperse no avisa.
 - [ ] 2026-12-04 · (equipo local) sin `shellcheck`, `make` ni un Python anterior al 3.14: los ganchos de see E126 solo pasaron `bash -n`; lo cubre el CI.
 - [ ] (2026-12-04, leve) `ci-status.py --failed` no baja el registro con `gh` 2.103 («the response contains terminal escape sequences; pass --allow-escape-sequences»): pasar la opción cuando `gh` la pida, con su test.
+- [ ] 2026-12-05 · (revisión E147, leve) `push.sh`, rama de fallo tardío (~línea 168): `git fetch -q origin "$branch"` sigue sin límite de tiempo (`pushLsRemoteTimeout`); pasarlo por `limited_run`, con su test de fetch colgado.
