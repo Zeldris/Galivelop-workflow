@@ -122,7 +122,7 @@ En este orden, porque cada paso usa el anterior.
 | E133 | `pre-commit`: shellcheck (SC2016) acepta el patrón literal con el que busca la línea del `commit-msg`; el CI estaba en rojo (`0.10.2`) | hecho (2026-12-04) |
 | E134 | Recogida de la `0.10.2` sobre los proyectos públicos: `docs/proposals/2026-12-04-harvest-0.10.2.md` (P1-P16) y `state.json`; `portal-galivelop` espera alias para un privado que nombra (`0.10.2`) | hecho (2026-12-04; aprobadas por el usuario) |
 | E135 | `review-scope.py` no cuenta lo traído de `main` al fusionar (recogida P1) (`0.10.2`) | hecho (2026-12-04) |
-| E136 | `before-stop.py` calla el aviso del CI con un `ci-status.py --wait` en marcha o un CI más nuevo en verde (recogida P2) (`0.10.2`) | pendiente |
+| E136 | `before-stop.py` calla el aviso del CI con un `ci-status.py --wait` en marcha o un CI más nuevo en verde (recogida P2) (`0.10.2`) | hecho (2026-12-05) |
 | E137 | `merge-main.py`: nombra lo que bloquea un merge abortado y avisa de que no fusionó; sin `--refs` con `commitRefs: false` (recogida P3) (`0.10.2`) | pendiente |
 | E138 | `gw-update`: `gw-worker` para las lecturas, orden de la sección del idioma del CHANGELOG, conservar lo que remite a `gw.json` y `branchCheck` en la propuesta de `AGENTS.md` (recogida P4) (`0.10.2`) | pendiente |
 | E139 | `review-before-main`: matcher `^mcp__.*github.*__` y mensajes con la alternativa al cuerpo que no lee (recogida P5) (`0.10.2`) | pendiente |

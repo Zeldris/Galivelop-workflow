@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | Aplicar lo aprobado de la recogida de la `0.10.2` (usuario, 2026-12-04): **E135-E146** en el roadmap (E135 y E140 hechos), repartidos a `gw-worker` con `gw-orchestrate-dealer`; lo de la `0.11`, en `pending.md` («De la recogida del 2026-12-04»). Falta la recogida de los privados en la sesión local del usuario, con el alias nuevo `private-project-8`. Luego documentación y las tres fases; a `main` solo con confirmación del usuario. Después la `0.11` (E87-E92, E106-E112). Presupuesto de compactaciones: 2 |
+| Siguiente paso | Aplicar lo aprobado de la recogida de la `0.10.2` (usuario, 2026-12-04): **E135-E146** en el roadmap (E135, E136 y E140 hechos), repartidos a `gw-worker` con `gw-orchestrate-dealer`; lo de la `0.11`, en `pending.md` («De la recogida del 2026-12-04»). Falta la recogida de los privados en la sesión local del usuario, con el alias nuevo `private-project-8`. Luego documentación y las tres fases; a `main` solo con confirmación del usuario. Después la `0.11` (E87-E92, E106-E112). Presupuesto de compactaciones: 2 |
 
 ### Fases
 
@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-04 — E135 y E140: review-scope no cuenta lo traído de `main` al fusionar; other-repo-read no avisa de `--workflow`
-2. 2026-12-04 — E133: shellcheck del pre-commit, que dejaba el CI en rojo
-3. 2026-12-04 — E132: tests-for cuenta las clases saltadas en setUpClass (rechazaba la subida en este equipo)
-4. 2026-12-04 — E126, E129, E130 y E131 (0.10.2): guarda de alcance en el commit-msg, state.json solo con el alias y dos tests que fallaban en este equipo
-5. 2026-12-01 — E121: fila del roadmap en inglés
+1. 2026-12-05 — E136: before-stop calla el aviso del CI con un `--wait` en marcha o un CI más nuevo en verde
+2. 2026-12-04 — E135 y E140: review-scope no cuenta lo traído de `main` al fusionar; other-repo-read no avisa de `--workflow`
+3. 2026-12-04 — E133: shellcheck del pre-commit, que dejaba el CI en rojo
+4. 2026-12-04 — E132: tests-for cuenta las clases saltadas en setUpClass (rechazaba la subida en este equipo)
+5. 2026-12-04 — E126, E129, E130 y E131 (0.10.2): guarda de alcance en el commit-msg, state.json solo con el alias y dos tests que fallaban en este equipo
 
 ## Pendiente
 

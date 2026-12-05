@@ -1379,6 +1379,10 @@ class CiPending(Base):
     STUB = (
         "import json, os, sys, time\n"
         "text = open(%r).read()\n"
+        "for i, a in enumerate(sys.argv):\n"  # E136: `--sha X` answers from `ci-answer-<X[:7]>` when that file exists
+        "    sib = %r + '-' + sys.argv[i + 1][:7] if a == '--sha' and i + 1 < len(sys.argv) else ''\n"
+        "    if sib and os.path.exists(sib):\n"
+        "        text = open(sib).read()\n"
         "if text.startswith('sleep '):\n"
         "    time.sleep(float(text.split()[1]))\n"
         "    text = '{\"state\": \"pending\"}'\n"
@@ -1391,7 +1395,7 @@ class CiPending(Base):
         super().setUp()
         self.p.work_branch()  # pushed and level with its upstream: the rule a. has nothing to say
         self.answer_file = self.tmp / "ci-answer"  # outside the repo: changing it leaves the tree clean
-        self.p.write(".claude/gw/scripts/ci-status.py", self.STUB % str(self.answer_file))
+        self.p.write(".claude/gw/scripts/ci-status.py", self.STUB % (str(self.answer_file), str(self.answer_file)))
         self.p.commit("ci-status stub")
         self.p.git("push", "-q")
         self.answer("pending")
@@ -1553,6 +1557,114 @@ class CiPending(Base):
         code, out = self.stop()
         self.assertLetsStop(code, out)
         self.assertEqual(out.strip(), "")
+
+    # E136: no reminder while a `ci-status.py --wait` already reads this CI, or a newer commit is already green.
+
+    def waiter(self, *args, script=None):
+        """A live stub `ci-status.py --wait <args>` (it sleeps on the answer file), killed on cleanup."""
+        script = script or str(self.p.scripts / "ci-status.py")
+        self.answer_file.write_text("sleep 60")
+        proc = subprocess.Popen([sys.executable, script, "--wait", *args], stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, cwd=str(self.tmp))
+        self.addCleanup(proc.wait)
+        self.addCleanup(proc.kill)
+        time.sleep(0.3)
+        self.answer("pending")
+        return proc
+
+    def head(self):
+        return self.p.git("rev-parse", "HEAD").stdout.strip()
+
+    def assertQuiet(self, msg):
+        code, out = self.stop()
+        self.assertLetsStop(code, out)
+        self.assertEqual(out.strip(), "", msg)
+        self.assertFalse(self.mark().exists() and self.head() in self.mark().read_text(), "a silence is not remembered")
+
+    def test_a_live_waiter_of_this_repo_silences_the_reminder(self):
+        for args in (["--root", str(self.p.work)], ["--root", str(self.p.work), "--sha", self.head()[:12]],
+                     ["--root=" + str(self.p.work), "--branch", "claude/trabajo"], []):
+            with self.subTest(args=args):
+                proc = self.waiter(*args)  # no --root: the root that holds its (absolute) script path
+                self.assertQuiet("a waiter of this repo and commit already reads the CI")
+                proc.kill(); proc.wait()
+        self.assertBlocks(self.stop()[1], "still queued or running")  # no waiter left: as before
+
+    def test_a_waiter_of_another_repo_or_commit_or_without_wait_does_not_silence(self):
+        other = self.tmp / "other"
+        other.mkdir()
+        cases = (["--root", str(other)], ["--root", str(self.p.work), "--sha", "0123456789ab"],
+                 ["--root", str(self.p.work), "--branch", "another"])
+        for args in cases:
+            with self.subTest(args=args):
+                self.mark().unlink(missing_ok=True)
+                proc = self.waiter(*args)
+                self.assertBlocks(self.stop()[1], "still queued or running")
+                proc.kill(); proc.wait()
+        self.mark().unlink(missing_ok=True)
+        self.answer("sleep 60")
+        json_run = subprocess.Popen([sys.executable, str(self.p.scripts / "ci-status.py"), "--json", "--root",
+                                     str(self.p.work)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(json_run.wait)
+        self.addCleanup(json_run.kill)
+        time.sleep(0.3)
+        self.answer("pending")
+        self.assertBlocks(self.stop()[1], "still queued or running")  # a reader that does not --wait waits for nothing
+
+    def test_a_zombie_or_a_line_that_is_not_a_wait_is_not_a_waiter(self):
+        mod = self.load_hook()
+        self.assertEqual(mod._waiter_argv("123 S python3 /x/ci-status.py --wait --root /x"),
+                         (123, ["/x/ci-status.py", "--wait", "--root", "/x"]))
+        self.assertIsNone(mod._waiter_argv("123 Z python3 /x/ci-status.py --wait"), "a zombie waits for nothing")
+        self.assertIsNone(mod._waiter_argv("123 S"), "garbage")
+        self.assertIsNone(mod._waiter_argv("123 S vim /x/ci-status.py"), "no --wait")
+        self.assertIsNone(mod._waiter_argv("123 S grep --wait ci-status.pyc"), "another name")
+
+    def load_hook(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("before_stop_e136", ROOT / "scripts" / SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_without_ps_the_reminder_is_shown_as_before(self):
+        bindir = self.tmp / "bin"
+        bindir.mkdir()
+        (bindir / "git").symlink_to(shutil.which("git"))  # git only: no ps on this PATH
+        self.mark().unlink(missing_ok=True)
+        self.waiter("--root", str(self.p.work))
+        code, out = self.p.run(sys.executable, str(self.p.scripts / SCRIPT), env={"PATH": str(bindir)},
+                               stdin=json.dumps({"hook_event_name": "Stop", "stop_hook_active": False}))
+        self.assertBlocks(out, "still queued or running")
+
+    def push_newer(self):
+        """A commit above HEAD pushed by someone else: HEAD (still local) is behind its upstream; returns the newer sha."""
+        self.p.write("src/newer.py", "x = 1\n"); self.p.commit("newer")
+        self.p.git("push", "-q")
+        newer = self.head()
+        self.p.git("reset", "-q", "--hard", "HEAD~1")
+        self.mark().unlink(missing_ok=True)
+        return newer
+
+    def test_a_newer_commit_with_green_ci_silences_the_reminder(self):
+        newer = self.push_newer()
+        (self.tmp / ("ci-answer-" + newer[:7])).write_text(json.dumps({"state": "green"}))
+        self.assertQuiet("the upstream tip is newer than HEAD and green")
+        self.assertIn(newer + " green", self.mark().read_text())  # read once: the mark keeps it
+        (self.tmp / ("ci-answer-" + newer[:7])).write_text(json.dumps({"state": "red"}))
+        self.assertQuiet("the green read of the newer commit is kept in the mark")
+
+    def test_a_newer_commit_red_pending_unreadable_or_not_a_descendant_does_not_silence(self):
+        newer = self.push_newer()
+        sib = self.tmp / ("ci-answer-" + newer[:7])
+        for text in (json.dumps({"state": "red"}), json.dumps({"state": "pending"}), "crash"):
+            with self.subTest(newer_answer=text):
+                self.mark().unlink(missing_ok=True)
+                sib.write_text(text)
+                self.assertBlocks(self.stop()[1], "still queued or running")
+        sib.unlink()
+        self.mark().write_text("0" * 40 + " green\n")  # a green sha that is not above HEAD
+        self.assertBlocks(self.stop()[1], "still queued or running")
 
 
 if __name__ == "__main__":
