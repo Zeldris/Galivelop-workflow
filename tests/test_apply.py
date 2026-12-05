@@ -3112,17 +3112,61 @@ class GitignoreBlock(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertEqual(json.loads(self.p.read(".claude/gw.json"))["taskId"], "X-\\d+")
 
+    # E144 (P13): the common fragment ignores __pycache__/ and .claude/worktrees/ even with no stack detected
+    def lines_of_block(self):
+        lines, a, b = self.block(self.p.read(".gitignore"))
+        return lines[a:b]
+
+    def test_common_ignores_pycache_and_worktrees_with_no_stack(self):  # no .gitignore at all
+        code, out = self.init()
+        self.assertEqual(code, 0, out)
+        got = self.lines_of_block()
+        self.assertIn("__pycache__/", got)
+        self.assertIn(".claude/worktrees/", got)
+        self.assertNotIn("*.py[cod]", got)  # still no Python stack
+
+    def test_common_lines_survive_a_file_without_final_newline_and_a_second_run(self):
+        p = self.p
+        p.write(".gitignore", "mine/")
+        self.assertEqual(self.init()[0], 0)
+        first = p.read(".gitignore")
+        self.assertTrue(first.startswith("mine/\n" + self.PREFIX), first)
+        self.assertEqual(self.init()[0], 0)
+        again = p.read(".gitignore")
+        self.assertEqual(again, first)
+        self.assertEqual(again.splitlines().count(".claude/worktrees/"), 1)
+        self.assertEqual(again.splitlines().count("__pycache__/"), 1)
+
+    def test_common_lines_with_entries_already_outside_the_block(self):
+        p = self.p
+        p.write(".gitignore", "__pycache__/\n.claude/worktrees/\n")
+        self.assertEqual(self.init()[0], 0)
+        text = p.read(".gitignore")
+        self.assertTrue(text.startswith("__pycache__/\n.claude/worktrees/\n"))  # the user's lines stay
+        self.assertIn(".claude/worktrees/", self.lines_of_block())
+
+    def test_common_lines_with_windows_line_endings(self):
+        p = self.p
+        (p.work / ".gitignore").write_bytes(b"mine/\r\n")
+        self.assertEqual(self.init()[0], 0)
+        self.assertEqual(self.init()[0], 0)
+        data = (p.work / ".gitignore").read_bytes()
+        self.assertTrue(data.startswith(b"mine/\r\n"))
+        lines = data.decode().splitlines()
+        self.assertEqual(lines.count(".claude/worktrees/"), 1)
+        self.assertEqual(lines.count("# galivelop-workflow:gitignore end"), 1)
+
     def test_update_refreshes_a_block_already_there(self):  # E95 (D127)
         p = self.p
         p.write("package.json", "{}\n")
         self.assertEqual(self.init()[0], 0)
-        self.assertNotIn("__pycache__/", p.read(".gitignore"))
+        self.assertNotIn("*.py[cod]", p.read(".gitignore"))  # E144: __pycache__/ is common now
         p.write("setup.cfg", "\n")
         code, out = p.run_apply("--update")
         self.assertEqual(code, 0, out)
         self.assertIn(".gitignore block for common, python, node", out)
         lines, a, b = self.block(p.read(".gitignore"))
-        self.assertIn("__pycache__/", lines[a:b])
+        self.assertIn("*.py[cod]", lines[a:b])
         self.assertIn("node_modules/", lines[a:b])
 
     def test_with_no_stack_left_the_block_is_removed(self):  # E95 (D83 n.º 5)
@@ -3152,7 +3196,7 @@ class GitignoreBlock(unittest.TestCase):
         self.assertEqual(self.init()[0], 0)
         lines, a, b = self.block(p.read(".gitignore"))
         self.assertEqual(lines[a + 1:b], ["# common", ".env", ".env.*", "!.env.example", "!.env.sample",
-                                          "!.env.template", ".claude/settings.local.json", "*.gw-tmp"])
+                                          "!.env.template", ".claude/settings.local.json", "*.gw-tmp", "__pycache__/", ".claude/worktrees/"])
 
     def test_gitignore_common_is_a_boolean_key_true_by_default(self):
         # E28 (C4): configurable, like every behaviour; a non-boolean fails closed with the fix
