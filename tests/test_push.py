@@ -141,6 +141,86 @@ class PushSh(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotIn("CI of the previous push", r.stdout)
 
+    def other_pushes(self, text, parent=None):
+        """Another session: clones origin, commits on top of it (or of `parent`) and force-pushes to main."""
+        other = self.tmp / ("other-" + text)
+        self.git(self.tmp, "clone", "-q", str(self.origin), str(other))
+        self.git(other, "config", "user.name", "o")
+        self.git(other, "config", "user.email", "o@example.com")
+        if parent:
+            self.git(other, "reset", "-q", "--hard", parent)
+        (other / "g.txt").write_text(text)
+        self.git(other, "add", "-A")
+        self.git(other, "commit", "-q", "-m", text)
+        self.git(other, "push", "-q", "-f", "origin", "HEAD:main")
+        return self.git(other, "rev-parse", "HEAD").stdout.strip()
+
+    def test_remote_already_ahead_of_the_pushed_commit_counts_as_pushed(self):
+        """P15: another session got ahead (origin descends from the commit): ok, not a failure; ok is the last line."""
+        mine = self.head()
+        self.assertEqual(self.run_push().returncode, 0)
+        ahead = self.other_pushes("ahead")
+        self.steps("ok", "fail: ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs")
+        r = self.run_push()
+        self.assertEqual((r.returncode, self.remote()), (0, ahead), r.stdout + r.stderr)
+        self.assertEqual(self.pushes(), 2)
+        self.assertEqual(r.stdout.strip().splitlines()[-1], f"push: ok: origin/main already has {mine} (it is at {ahead})")
+
+    def test_remote_ahead_when_the_push_said_ok_is_also_ok(self):
+        mine = self.head()
+        self.assertEqual(self.run_push().returncode, 0)
+        ahead = self.other_pushes("ahead")
+        self.steps("ok", "lie")
+        r = self.run_push()
+        self.assertEqual((r.returncode, self.remote()), (0, ahead), r.stdout + r.stderr)
+        self.assertIn(f"already has {mine}", r.stdout)
+
+    def test_remote_diverged_still_fails(self):
+        self.assertEqual(self.run_push().returncode, 0)
+        self.other_pushes("theirs", parent=self.head())
+        self.commit("mine")  # local and remote both moved from the same base
+        self.steps("ok", "fail: ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs")
+        r = self.run_push()
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("push: ok", r.stdout)
+        self.assertIn("the remote has commits you lack", r.stderr)
+
+    def test_diverged_remote_after_an_ok_push_fails(self):
+        self.assertEqual(self.run_push().returncode, 0)
+        self.other_pushes("theirs", parent=self.head())
+        self.commit("mine")
+        self.steps("ok", "lie")
+        r = self.run_push()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("is not at " + self.head(), r.stderr)
+
+    def test_ahead_remote_after_a_transient_push_failure_is_ok_without_retrying(self):
+        mine = self.head()
+        self.assertEqual(self.run_push().returncode, 0)
+        ahead = self.other_pushes("ahead")
+        self.steps("ok", "fail: fatal: unable to access: Could not resolve host: x")
+        r = self.run_push()
+        self.assertEqual((r.returncode, self.remote(), self.pushes()), (0, ahead, 2), r.stdout + r.stderr)
+        self.assertIn(f"already has {mine}", r.stdout)
+
+    def test_ok_line_is_last_after_the_ci_status(self):
+        self.assertEqual(self.run_push().returncode, 0)
+        self.stub_ci(0)
+        self.commit("two")
+        r = self.run_push()
+        lines = r.stdout.strip().splitlines()
+        self.assertTrue(lines[-1].startswith("push: ok: origin/main is at " + self.head()), r.stdout)
+        self.assertTrue(any("stub ci for" in l for l in lines[:-1]), r.stdout)
+
+    def test_ok_line_is_last_without_ci_output(self):
+        r = self.run_push()  # first push: no CI block
+        self.assertTrue(r.stdout.strip().splitlines()[-1].startswith("push: ok: origin/main is at "), r.stdout)
+
+    def test_remote_equal_keeps_the_plain_message(self):
+        r = self.run_push()
+        self.assertIn("push: ok: origin/main is at " + self.head(), r.stdout)
+        self.assertNotIn("already has", r.stdout)
+
     def test_success_first_try(self):
         r = self.run_push()
         self.assertEqual(r.returncode, 0, r.stderr)
