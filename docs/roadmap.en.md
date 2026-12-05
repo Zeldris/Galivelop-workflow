@@ -122,7 +122,7 @@ In this order, because each step uses the previous one.
 | E134 | `0.10.2` harvest over the public projects: `docs/proposals/2026-12-04-harvest-0.10.2.md` (P1-P16) and `state.json`; `portal-galivelop` waited for an alias for a private project it names (`0.10.2`) | done (2026-12-04; approved by the user) |
 | E135 | `review-scope.py` does not count what came from `main` in a merge (harvest P1) (`0.10.2`) | done (2026-12-04) |
 | E136 | `before-stop.py` silences the CI reminder while a `ci-status.py --wait` runs or a newer CI is green (harvest P2) (`0.10.2`) | done (2026-12-05) |
-| E137 | `merge-main.py`: names what blocks an aborted merge and warns that it did not merge; no `--refs` with `commitRefs: false` (harvest P3) (`0.10.2`) | pending |
+| E137 | `merge-main.py`: names what blocks an aborted merge and warns that it did not merge; no `--refs` with `commitRefs: false` (harvest P3) (`0.10.2`) | done (2026-12-05) |
 | E138 | `gw-update`: `gw-worker` for the reads, command for the CHANGELOG language section, keep what refers to `gw.json`, and `branchCheck` in the `AGENTS.md` proposal (harvest P4) (`0.10.2`) | pending |
 | E139 | `review-before-main`: matcher `^mcp__.*github.*__` and messages with the alternative to the body it cannot read (harvest P5) (`0.10.2`) | pending |
 | E140 | `other-repo-read.py` does not warn on `review-scope.py --workflow` (harvest P6) (`0.10.2`) | done (2026-12-04) |

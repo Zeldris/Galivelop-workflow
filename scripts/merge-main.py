@@ -14,11 +14,14 @@ dirty with it, and a plain `git merge` then refuses or, after a `stash`, can los
      commit-msg hook accepts it); anything else -> exit 1 naming those paths and the command that fixes it
      (commit them, `git stash` or `git checkout -- <path>`). Nothing is committed or merged then.
      `<id>` is `--refs`, else the newest `Refs:` of the branch's own commits (`git log --first-parent --no-merges`);
-     with neither, exit 1. On a spike branch (`spikeBranch`) the commit has no scope and no `Refs:`.
+     with neither, exit 1, unless `commitRefs` is false (E137): then the commit just has no scope and no `Refs:`.
+     On a spike branch (`spikeBranch`) the commit has no scope and no `Refs:` either.
      With `metrics.commitLedger` false the ledger counts as any other dirty file, and nothing is committed when
      `origin/<protectedBranch>` brings nothing new.
   3. `git merge --no-edit origin/<protectedBranch>` (never a rebase); its exit status is this script's. After a
-     conflict the ledger commit stays and git's own instructions apply.
+     conflict the ledger commit stays and git's own instructions apply. When git aborts before merging anything (no
+     MERGE_HEAD: ignored or tracked files it would overwrite, unrelated histories...), the script says on stderr that
+     NOTHING was merged, names the files that block it and the command that fixes it (E137).
 
 Fails closed: a missing or invalid .claude/gw.json, not a git repository or no ledger setting -> exit 2 with the
 command that fixes it. Project root: --root, else config.find_root (never the current directory alone).
@@ -83,6 +86,33 @@ def head_refs(root):
     return []
 
 
+def blocking_files(text):
+    """The paths git lists, tab-indented, after its "would be overwritten by merge" headers (tracked changes or
+    untracked files), in order and without repeats."""
+    files, listing = [], False
+    for line in text.splitlines():
+        if line.startswith("\t") and listing:
+            if line.strip() not in files:
+                files.append(line.strip())
+        else:
+            listing = "would be overwritten by merge" in line
+    return files
+
+
+def aborted_merge(root, branch, text):
+    """E137: git stopped before merging anything (no MERGE_HEAD): say so, name what blocks it and how to go on."""
+    files = blocking_files(text)
+    again = f"python3 {Path(__file__).resolve()}"
+    msg = f"git merge origin/{branch} aborted: NOTHING was merged (HEAD is unchanged and has no part of origin/{branch})."
+    if files:
+        msg += (f" These files block it: {', '.join(files)}. Commit them or put them away with `git stash` (an untracked "
+                f"or ignored one: move it elsewhere or delete it), then run it again: {again}")
+    else:
+        msg += (f" git said: {text.strip() or 'nothing'}. Fix that, then run it again: {again}; "
+                f"or inspect the state with: git -C {root} status")
+    say(msg)
+
+
 def branch_as_option(branch):
     """E28 (A1): True (and say why) when git would read `branch` as an option (--upload-pack=...); the schema refuses
     it too, this guards a config that skipped validation."""
@@ -105,6 +135,7 @@ def main(argv=None):
         metrics = config.metrics(cfg)
         ledger = metrics.get("ledger")
         commit_ledger = bool(metrics.get("commitLedger", True))
+        commit_refs = bool(cfg.get("commitRefs", False))  # E137: false -> the ledger commit needs no task id
         spike_prefix = config.spike_prefix(cfg)
     except config.ConfigError as exc:
         say(f"cannot read the config: {exc}; fix it: python3 {HERE / 'config.py'} validate")
@@ -140,7 +171,7 @@ def main(argv=None):
         name = git(root, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip()
         spike = bool(name) and config.is_spike_branch(name, spike_prefix)
         ids = [] if spike else ([x.strip() for x in (args.refs or "").split(",") if x.strip()] or head_refs(root))
-        if not ids and not spike:
+        if not ids and not spike and commit_refs:
             say(f"the ledger ({ledger}) needs a commit but there is no task id for its Refs: trailer; pass one: "
                 f"python3 {Path(__file__).resolve()} --refs <id>")
             return 1
@@ -156,7 +187,12 @@ def main(argv=None):
                 return 1
         print(f"{PROG}: committed {ledger}")
 
-    return git(root, "merge", "--no-edit", f"origin/{branch}", capture=False).returncode
+    res = git(root, "merge", "--no-edit", f"origin/{branch}")
+    sys.stdout.write(res.stdout)
+    sys.stderr.write(res.stderr)
+    if res.returncode != 0 and git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD").returncode != 0:
+        aborted_merge(root, branch, res.stderr + res.stdout)  # a conflict leaves MERGE_HEAD: git's own text applies
+    return res.returncode
 
 
 if __name__ == "__main__":
