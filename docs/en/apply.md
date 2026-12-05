@@ -167,7 +167,10 @@ For each one:
 1. Show the person what the proposal brings that the file lacks (`git diff --no-index <file> <file>.gw-new`).
 2. **`AGENTS.md` and `CLAUDE.md`: merge by hand**, block by block. The project's rules stay; the workflow's blocks
    are added (session start, hand-offs, checking, commits, branches). `CLAUDE.md` ends up with `@AGENTS.md` plus
-   what is Claude's own. Keep the `<!-- galivelop-workflow vX.Y.Z -->` marker on the first line.
+   what is Claude's own. Keep the `<!-- galivelop-workflow vX.Y.Z -->` marker on the first line. The `AGENTS.md`
+   proposal shows `branchCheck` with the project's value (`related` when it does not write it, E138). A project deviation
+   whose text points to `.claude/gw.json` is kept: the file it points to rules. To summarise what each version brought,
+   `python3 <workflow>/scripts/changelog.py --from X --to Y --lang en` prints only those entries and only that language.
 3. Other files: accept the whole proposal (`mv <file>.gw-new <file>`) only if the person confirms.
 4. Delete the `.gw-new` when done. `apply.py --check` counts it as a difference while it exists. A file the project keeps as its own for good goes in `ownedFiles` (`config.md`) and is no longer proposed.
 

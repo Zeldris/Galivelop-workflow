@@ -51,7 +51,7 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
 ## Comprobar
 
 - **El check del proyecto:** {{check}}. `.githooks/pre-push` lo corre sobre el commit que se sube a `{{protectedBranch}}` o que
-  cambia el entorno; a otra rama, solo los tests relacionados (`branchCheck`). El CI (`.github/workflows/check.yml`) lo corre
+  cambia el entorno; a otra rama, `{{branchCheck}}` (`branchCheck`: `related` = solo los tests relacionados, `full` = el check completo). El CI (`.github/workflows/check.yml`) lo corre
   entero en cada pull request y, salvo con `ciOnPush: false`, en cada push fuera de `{{protectedBranch}}`.
 - **Antes de subir a `{{protectedBranch}}`, pásalo con `bash .claude/gw/scripts/check.sh`**: corre el check y, si sale en verde,
   lo apunta; el `pre-push` no lo repite sobre el mismo árbol (`GW_CHECK_CACHE=0` lo desactiva).

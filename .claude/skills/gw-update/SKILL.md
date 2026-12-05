@@ -62,7 +62,10 @@ the old names (skills without `gw-`, Spanish script names, `.claude/gw/<old>.md`
 an older `schemaVersion` (its reason lists each migration, `schemaVersion N → M`), files the workflow no longer has,
 and template updates, plus the
 user's personal notes (`~/.claude/gw/notas/`, see `docs/en/config.md`) it would create (`personal note`) or that differ
-from the project's copy. Summarise it for the user with the CHANGELOG entries between X and Y (`### ES` or `### EN` per the user's language).
+from the project's copy. Summarise it for the user with the CHANGELOG entries between X and Y, in the user's language:
+`python3 <workflow>/scripts/changelog.py --from X --to Y --lang es` (or `en`) prints only those entries and only that section;
+never `sed` the whole file (one such read cost ~81k tokens). It refuses a version with no entry, a reversed range and an
+entry without the language's section, and says what to pass instead.
 
 Before recommending to exclude or turn something off, check that the key exists (`python3 .claude/gw/scripts/config.py get
 <key>`, or grep `<workflow>/scripts/config.py` and `apply.py`); never recommend a key that is not there.
@@ -92,14 +95,16 @@ shows only the template's own change. Offer each hunk to the user; apply the one
 hand.
 
 **Deal the reading out** (`gw-orchestrate-dealer`): each template diff, each `.gw-new` against the project's file
-(step 4), and any diff or `--dry-run` output of more than ~200 lines go to a read-only subagent (the selector's
-"light" rung), one per file or per group of small files; the main session never reads them whole. The brief gives
+(step 4), and any diff or `--dry-run` output of more than ~200 lines go to a read-only `gw-worker` (the selector's
+"light" rung; `general-purpose` started at ~76k tokens against ~31k), one per file or per group of small files; the main session never reads them whole. The brief gives
 the paths to compare and the versions X and Y. The subagent returns only a table, one row per hunk, with line refs:
 
 | Drift (what the project changed locally) | Upstream (what the workflow changed) | Decision (proposed) |
 |---|---|---|
 
-The decision is `take upstream`, `keep project` or `merge: <how>`. The main session decides each merge with the
+The decision is `take upstream`, `keep project` or `merge: <how>`. A deviation in `AGENTS.md` or `CLAUDE.md` whose project text
+points to `.claude/gw.json` (a threshold or option the project set there) is `keep project`: the file the text refers to is the
+source, and the template's wording would contradict it. The main session decides each merge with the
 user from the tables and opens a file only for a row in doubt.
 
 ## 4. Apply what the user confirms

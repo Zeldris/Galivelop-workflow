@@ -167,7 +167,10 @@ Para cada uno:
 1. Muestra a la persona qué trae la propuesta que el archivo no tiene (`git diff --no-index <archivo> <archivo>.gw-new`).
 2. **`AGENTS.md` y `CLAUDE.md`: fusiona a mano**, bloque a bloque. Las reglas del proyecto se quedan; se añaden los
    bloques del flujo (inicio de sesión, relevos, comprobar, commits, ramas). `CLAUDE.md` acaba con `@AGENTS.md` más
-   lo propio de Claude. Mantén la marca `<!-- galivelop-workflow vX.Y.Z -->` de la primera línea.
+   lo propio de Claude. Mantén la marca `<!-- galivelop-workflow vX.Y.Z -->` de la primera línea. La propuesta de
+   `AGENTS.md` trae `branchCheck` con el valor del proyecto (`related` si no lo escribe, E138). Un desvío del proyecto cuyo
+   texto remite a `.claude/gw.json` se conserva: manda el archivo al que remite. Para resumir qué trajo cada versión,
+   `python3 <flujo>/scripts/changelog.py --from X --to Y --lang es` imprime solo esas entradas y solo ese idioma.
 3. Otros archivos: acepta la propuesta entera (`mv <archivo>.gw-new <archivo>`) solo si la persona lo confirma.
 4. Borra el `.gw-new` al terminar. `apply.py --check` lo cuenta como diferencia mientras exista. Si el proyecto quiere conservar un archivo propio para siempre, lo lista en `ownedFiles` (`config.md`) y deja de proponerse.
 

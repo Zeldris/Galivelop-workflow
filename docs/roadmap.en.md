@@ -123,7 +123,7 @@ In this order, because each step uses the previous one.
 | E135 | `review-scope.py` does not count what came from `main` in a merge (harvest P1) (`0.10.2`) | done (2026-12-04) |
 | E136 | `before-stop.py` silences the CI reminder while a `ci-status.py --wait` runs or a newer CI is green (harvest P2) (`0.10.2`) | done (2026-12-05) |
 | E137 | `merge-main.py`: names what blocks an aborted merge and warns that it did not merge; no `--refs` with `commitRefs: false` (harvest P3) (`0.10.2`) | done (2026-12-05) |
-| E138 | `gw-update`: `gw-worker` for the reads, command for the CHANGELOG language section, keep what refers to `gw.json`, and `branchCheck` in the `AGENTS.md` proposal (harvest P4) (`0.10.2`) | pending |
+| E138 | `gw-update`: `gw-worker` for the reads, command for the CHANGELOG language section, keep what refers to `gw.json`, and `branchCheck` in the `AGENTS.md` proposal (harvest P4) (`0.10.2`) | done (2026-12-05) |
 | E139 | `review-before-main`: matcher `^mcp__.*github.*__` and messages with the alternative to the body it cannot read (harvest P5) (`0.10.2`) | pending |
 | E140 | `other-repo-read.py` does not warn on `review-scope.py --workflow` (harvest P6) (`0.10.2`) | done (2026-12-04) |
 | E141 | `gw-reviewer` and `/code-review`: a single path, with base and branch in the brief (harvest P7) (`0.10.2`) | pending |

@@ -2867,6 +2867,29 @@ class PendingFileMigration(unittest.TestCase):
         self.assertIn("make old-check", proposal)
         self.assertNotIn("ci-local.py --validate", proposal)
 
+    def branch_check_line(self, **config):
+        p = self.project(pointer=False, **config)
+        p.write("AGENTS.md", "# Project rules, no marker\n")
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 0, out)
+        proposal = p.read("AGENTS.md.gw-new")
+        self.assertNotIn("{{", proposal)
+        return [l for l in proposal.splitlines() if "`branchCheck`:" in l]
+
+    def test_agents_proposal_renders_branchcheck_unset_as_related(self):  # E138
+        lines = self.branch_check_line()
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn("to another branch, `related` (`branchCheck`", lines[0])
+
+    def test_agents_proposal_renders_branchcheck_full(self):  # E138
+        lines = self.branch_check_line(branchCheck="full")
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn("to another branch, `full` (`branchCheck`", lines[0])
+
+    def test_agents_proposal_renders_branchcheck_related(self):  # E138
+        lines = self.branch_check_line(branchCheck="related")
+        self.assertIn("to another branch, `related` (`branchCheck`", lines[0])
+
     def test_a_mention_of_pendingfile_in_the_log_is_not_the_pointer(self):  # review: only the pointer line counts
         p = self.project(pointer=False)
         p.write("docs/log.md", p.read("docs/log.md") + "\n- Done: talked about `pendingFile` here\n")

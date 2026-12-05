@@ -1015,7 +1015,7 @@ def ci_ledger_path(ledger):
 
 def render(text, cfg, root, version, name):
     """Replace {{key}}: config keys (lists as an inline code list), {{version}} (the workflow's), {{project}},
-    {{ciPushIgnore}} (protectedBranch, or '**' with `ciOnPush: false`), {{ciLedgerPath}} (`metrics.ledger`, quoted).
+    {{branchCheck}} (`full`, else `related`), {{ciPushIgnore}} (protectedBranch, or '**' with `ciOnPush: false`), {{ciLedgerPath}} (`metrics.ledger`, quoted).
     First the `<!-- if key -->` blocks (conditional_blocks)."""
     text = conditional_blocks(text, cfg, name)
     def value(m):
@@ -1028,6 +1028,8 @@ def render(text, cfg, root, version, name):
             return str(cfg["protectedBranch"]) if cfg.get("ciOnPush", True) else "'**'"
         if key == "ciLedgerPath":  # D162: a push that only changes the metrics ledger does not run CI
             return json.dumps(ci_ledger_path(config.metrics(cfg)["ledger"]))
+        if key == "branchCheck":  # E138: what the pre-push runs on a branch; config.py push_scope reads anything but "full" as related
+            return "full" if cfg.get("branchCheck") == "full" else "related"
         if key == "version":
             return version
         if key == "project":
