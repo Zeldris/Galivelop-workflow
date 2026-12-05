@@ -1096,6 +1096,77 @@ class HandoffNextId(PlanRepo):
         self.p.git("checkout", "--", self.PLAN)
         self.assertEqual(self.next_id("INS"), (0, "INS-10"))  # the index too
 
+    DOTTED = ("--id-regex", r"[A-Z]\d+\.\d+")
+
+    def next_dotted(self, *args):
+        return self.handoff("--plan", self.PLAN, *self.DOTTED, "next-id", *args)
+
+    def commit_on(self, branch, message):
+        self.p.git("checkout", "-q", branch)
+        self.p.git("commit", "-q", "--no-verify", "--allow-empty", "-m", message)
+
+    def test_dotted_ids_letter_alone_gives_the_next_minor(self):  # E143
+        self.p.write(self.PLAN, "- [x] **R9.1** one\n- [x] **R9.2** two\n")
+        self.assertEqual(self.next_dotted("R"), (0, "R9.3"))
+        self.assertEqual(self.next_dotted("R9."), (0, "R9.3"))
+        self.p.write(self.PLAN, "- [x] **R9.2** two\n- [ ] **R10.1** three\n")
+        self.assertEqual(self.next_dotted("R"), (0, "R10.2"))  # the highest major, then its minor
+
+    def test_dotted_unknown_letter_starts_at_one_and_none_suggests_r1_dot(self):  # E143
+        self.p.write(self.PLAN, "- [x] **R9.1** one\n")
+        self.assertEqual(self.next_dotted("S"), (0, "S1.1"))
+        code, out = self.handoff("--plan", self.PLAN, "--id-regex", r"[A-H]\d+\.\d+", "next-id", "R")
+        self.assertEqual(code, 2, out)
+        self.assertNotIn("R1.", out.replace("R1.1", ""))
+        self.assertIn("pattern", out)
+
+    def test_dotted_error_suggests_the_letter_alone(self):  # E143
+        self.p.write(self.PLAN, "- [x] **D9.1** one\n")
+        code, out = self.handoff("--plan", self.PLAN, "--id-regex", r"[A-H]\d+\.\d+", "next-id", "ZZ")
+        self.assertEqual(code, 2, out)
+        self.assertIn("for example: handoff.py next-id D", out)
+        self.assertNotIn("D9.", out)
+
+    def test_id_only_in_a_commit_on_main_counts(self):  # E143: the plan row was archived, the commit stays
+        self.p.git("checkout", "-q", "-b", "feat-x")
+        self.commit_on("main", "feat(INS-7): export\n\nRefs: INS-7, INS-8\nSiguiente: x")
+        self.p.git("checkout", "-q", "feat-x")  # the work tree has neither the row nor the commit
+        self.assertEqual(self.next_id("INS"), (0, "INS-9"))
+
+    def test_dotted_id_only_in_a_commit_counts(self):  # E143
+        self.p.git("checkout", "-q", "-b", "feat-x")
+        self.commit_on("main", "fix(R9.2): x\n\nRefs: R9.2\nSiguiente: y")
+        self.p.git("checkout", "-q", "feat-x")
+        self.assertEqual(self.next_dotted("R"), (0, "R9.3"))
+
+    def test_id_only_in_a_commit_on_another_remote_branch_counts(self):  # E143
+        self.p.git("checkout", "-q", "-b", "feat-b")
+        self.commit_on("feat-b", "feat(INS-6): y\n\nRefs: INS-6\nSiguiente: z")
+        self.p.git("push", "-q", "--no-verify", "origin", "feat-b")
+        self.p.git("checkout", "-q", "main")
+        self.p.git("branch", "-q", "-D", "feat-b")
+        self.assertEqual(self.next_id("INS"), (0, "INS-7"))
+
+    def test_text_in_a_commit_body_is_not_a_used_id(self):  # E143: only the scope and Refs: count
+        self.commit_on("main", "chore: x\n\nlike INS-30 said\n\nRefs: INS-4")
+        self.assertEqual(self.next_id("INS"), (0, "INS-5"))
+
+    def test_shallow_clone_and_no_remote_do_not_fail(self):  # E143
+        self.p.git("remote", "remove", "origin")
+        self.assertEqual(self.next_id("INS"), (0, "INS-3"))
+        shallow = self.tmp / "shallow"
+        self.p.git("clone", "-q", "--depth", "1", "file://" + str(self.p.work), str(shallow))
+        self.assertTrue((shallow / ".git" / "shallow").exists())
+        code, out = self.p.script("handoff.py", "--root", str(shallow), "--plan", self.PLAN, "next-id", "INS")
+        self.assertEqual(code, 0, out)
+
+    def test_a_repo_without_commits_gives_the_first_id(self):  # E143
+        shutil.rmtree(self.tmp)
+        self.tmp.mkdir()
+        self.p = Utils(self.tmp, {})
+        self.p.write(self.PLAN, "# Plan\n")
+        self.assertEqual(self.next_dotted("R"), (0, "R1.1"))
+
     def test_id_in_a_later_table_cell_counts(self):  # B52
         self.p.write(self.PLAN, self.START + "| Phase | **INS-7** | the export |\n| 2 | Depends | see INS-9 later |\n")
         self.assertEqual(self.next_id("INS"), (0, "INS-8"))  # INS-7 is seen; INS-9 sits mid-text in a cell, not at its start
