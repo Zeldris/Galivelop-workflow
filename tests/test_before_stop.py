@@ -15,6 +15,7 @@ import time
 import unittest
 from pathlib import Path
 
+import waits
 from test_hooks import ROOT, Project
 
 SCRIPT = "before-stop.py"
@@ -1384,6 +1385,7 @@ class CiPending(Base):
         "    if sib and os.path.exists(sib):\n"
         "        text = open(sib).read()\n"
         "if text.startswith('sleep '):\n"
+        "    open(%r + '-ready', 'w').close()\n"  # E136: tells a test the stub is up
         "    time.sleep(float(text.split()[1]))\n"
         "    text = '{\"state\": \"pending\"}'\n"
         "if text.startswith('crash'):\n"
@@ -1395,7 +1397,7 @@ class CiPending(Base):
         super().setUp()
         self.p.work_branch()  # pushed and level with its upstream: the rule a. has nothing to say
         self.answer_file = self.tmp / "ci-answer"  # outside the repo: changing it leaves the tree clean
-        self.p.write(".claude/gw/scripts/ci-status.py", self.STUB % (str(self.answer_file), str(self.answer_file)))
+        self.p.write(".claude/gw/scripts/ci-status.py", self.STUB % (str(self.answer_file), str(self.answer_file), str(self.answer_file)))
         self.p.commit("ci-status stub")
         self.p.git("push", "-q")
         self.answer("pending")
@@ -1560,15 +1562,18 @@ class CiPending(Base):
 
     # E136: no reminder while a `ci-status.py --wait` already reads this CI, or a newer commit is already green.
 
-    def waiter(self, *args, script=None):
+    def waiter(self, *args, script=None, cwd=None):
         """A live stub `ci-status.py --wait <args>` (it sleeps on the answer file), killed on cleanup."""
         script = script or str(self.p.scripts / "ci-status.py")
+        ready = Path(str(self.answer_file) + "-ready")
+        ready.unlink(missing_ok=True)
         self.answer_file.write_text("sleep 60")
         proc = subprocess.Popen([sys.executable, script, "--wait", *args], stdout=subprocess.DEVNULL,
-                                stderr=subprocess.DEVNULL, cwd=str(self.tmp))
+                                stderr=subprocess.DEVNULL, cwd=str(cwd or self.tmp))
         self.addCleanup(proc.wait)
         self.addCleanup(proc.kill)
-        time.sleep(0.3)
+        waits.wait_for(ready.exists)  # the stub has read its answer: the file can change back
+        self.assertTrue(ready.exists(), "the stub waiter did not start")
         self.answer("pending")
         return proc
 
@@ -1581,20 +1586,39 @@ class CiPending(Base):
         self.assertEqual(out.strip(), "", msg)
         self.assertFalse(self.mark().exists() and self.head() in self.mark().read_text(), "a silence is not remembered")
 
-    def test_a_live_waiter_of_this_repo_silences_the_reminder(self):
-        for args in (["--root", str(self.p.work)], ["--root", str(self.p.work), "--sha", self.head()[:12]],
-                     ["--root=" + str(self.p.work), "--branch", "claude/trabajo"], []):
+    def test_a_live_waiter_of_this_repo_and_commit_silences_the_reminder(self):
+        sha = self.head()
+        for args in (["--root", str(self.p.work), "--sha", sha], ["--sha", sha[:12]],  # no --root: its script is here
+                     ["--root=" + str(self.p.work), "--sha=" + sha]):
             with self.subTest(args=args):
-                proc = self.waiter(*args)  # no --root: the root that holds its (absolute) script path
+                proc = self.waiter(*args)
                 self.assertQuiet("a waiter of this repo and commit already reads the CI")
                 proc.kill(); proc.wait()
         self.assertBlocks(self.stop()[1], "still queued or running")  # no waiter left: as before
 
-    def test_a_waiter_of_another_repo_or_commit_or_without_wait_does_not_silence(self):
+    @unittest.skipUnless(os.path.isdir("/proc/self"), "the waiter's cwd is read from /proc")
+    def test_a_relative_root_is_read_against_the_waiters_cwd(self):
+        sha = self.head()
         other = self.tmp / "other"
         other.mkdir()
-        cases = (["--root", str(other)], ["--root", str(self.p.work), "--sha", "0123456789ab"],
-                 ["--root", str(self.p.work), "--branch", "another"])
+        proc = self.waiter("--root", ".", "--sha", sha, cwd=self.p.work)
+        self.assertQuiet("--root . of a waiter that runs in this repo")
+        proc.kill(); proc.wait()
+        self.mark().unlink(missing_ok=True)
+        proc = self.waiter("--root", ".", "--sha", sha, cwd=other)  # the hook's cwd is this repo: not the waiter's
+        self.assertBlocks(self.stop()[1], "still queued or running")
+        proc.kill(); proc.wait()
+
+    def test_a_waiter_of_another_repo_or_commit_or_without_sha_or_wait_does_not_silence(self):
+        other = self.tmp / "other"
+        other.mkdir()
+        sha = self.head()
+        cases = (["--root", str(other), "--sha", sha],  # another repo
+                 ["--root", str(self.p.work), "--sha", "0123456789ab"],  # another commit
+                 ["--root", str(self.p.work)],  # no --sha: it resolved HEAD when it started, maybe an older one
+                 ["--root", str(self.p.work), "--branch", "claude/trabajo"],  # resolved at start too
+                 ["--root", str(self.p.work), "--sha", sha, "--repo", "someone/else"],  # another GitHub repo
+                 ["--root", str(self.p.work), "--sha", sha[:5]])  # a prefix too short to mean anything
         for args in cases:
             with self.subTest(args=args):
                 self.mark().unlink(missing_ok=True)
@@ -1602,12 +1626,14 @@ class CiPending(Base):
                 self.assertBlocks(self.stop()[1], "still queued or running")
                 proc.kill(); proc.wait()
         self.mark().unlink(missing_ok=True)
+        ready = Path(str(self.answer_file) + "-ready")
+        ready.unlink(missing_ok=True)
         self.answer("sleep 60")
-        json_run = subprocess.Popen([sys.executable, str(self.p.scripts / "ci-status.py"), "--json", "--root",
-                                     str(self.p.work)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        json_run = subprocess.Popen([sys.executable, str(self.p.scripts / "ci-status.py"), "--json", "--sha", sha,
+                                     "--root", str(self.p.work)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.addCleanup(json_run.wait)
         self.addCleanup(json_run.kill)
-        time.sleep(0.3)
+        waits.wait_for(ready.exists)
         self.answer("pending")
         self.assertBlocks(self.stop()[1], "still queued or running")  # a reader that does not --wait waits for nothing
 
@@ -1632,7 +1658,7 @@ class CiPending(Base):
         bindir.mkdir()
         (bindir / "git").symlink_to(shutil.which("git"))  # git only: no ps on this PATH
         self.mark().unlink(missing_ok=True)
-        self.waiter("--root", str(self.p.work))
+        self.waiter("--root", str(self.p.work), "--sha", self.head())
         code, out = self.p.run(sys.executable, str(self.p.scripts / SCRIPT), env={"PATH": str(bindir)},
                                stdin=json.dumps({"hook_event_name": "Stop", "stop_hook_active": False}))
         self.assertBlocks(out, "still queued or running")
@@ -1653,6 +1679,17 @@ class CiPending(Base):
         self.assertIn(newer + " green", self.mark().read_text())  # read once: the mark keeps it
         (self.tmp / ("ci-answer-" + newer[:7])).write_text(json.dumps({"state": "red"}))
         self.assertQuiet("the green read of the newer commit is kept in the mark")
+
+    def test_a_newer_commit_not_green_is_read_once_and_remembered(self):
+        newer = self.push_newer()
+        sib = self.tmp / ("ci-answer-" + newer[:7])
+        sib.write_text(json.dumps({"state": "red"}))
+        self.assertBlocks(self.stop()[1], "still queued or running")
+        self.assertIn(newer + " red", self.mark().read_text())
+        sib.write_text("crash")  # asked again it would fail: the stored red is what answers
+        self.mark().write_text("".join(l + "\n" for l in self.mark().read_text().splitlines() if self.head() not in l))
+        self.assertBlocks(self.stop()[1], "still queued or running")
+        self.assertNotIn("could not run", self.stop()[1])
 
     def test_a_newer_commit_red_pending_unreadable_or_not_a_descendant_does_not_silence(self):
         newer = self.push_newer()

@@ -556,7 +556,14 @@ def _waiter_argv(line):
 def _waiter_root(pid, argv):
     """The project root a waiter works on: its `--root`, else the root that holds its script, else (Linux) its cwd."""
     def real(path):
-        return os.path.realpath(path) if path else None
+        if not path:
+            return None
+        if os.path.isabs(path):
+            return os.path.realpath(path)
+        try:  # a relative root is relative to the WAITER's cwd, never the hook's: unknown without /proc
+            return os.path.realpath(os.path.join(os.readlink(f"/proc/{pid}/cwd"), path))
+        except OSError:
+            return None
     for i, a in enumerate(argv):
         if a == "--root" and i + 1 < len(argv):
             return real(argv[i + 1])
@@ -570,15 +577,15 @@ def _waiter_root(pid, argv):
         return None
 
 
-def ci_waiter_running(root, sha, branch):
+def ci_waiter_running(root, sha):
     """E136: True when a live `ci-status.py --wait` already waits for this commit of this repo, so a reminder to
     schedule the check would only repeat it. Portable `ps -A -o pid= -o stat= -o command=` (Linux and macOS); a waiter
-    counts only when its target is HEAD (no --sha/--branch, or --sha a prefix of HEAD, or --branch this branch) and its
-    root (--root, the root holding its script, or its cwd) is this one. Anything unclear (no ps, other repo, other
+    counts only when its --sha is a prefix of HEAD (7+ characters; no --branch, no --repo) and its root (--root, the root
+    holding its script, or its cwd) is this one. Known limit: paths with spaces and macOS without /proc go unrecognised. Anything unclear (no ps, other repo, other
     commit, a zombie) is False, so the reminder is shown as before."""
     try:
         r = subprocess.run(["ps", "-A", "-o", "pid=", "-o", "stat=", "-o", "command="], capture_output=True, text=True,
-                           timeout=10, env={**os.environ, "LC_ALL": "C"})
+                           timeout=5, env={**os.environ, "LC_ALL": "C"})
     except (OSError, subprocess.SubprocessError):
         return False
     here = os.path.realpath(str(root))
@@ -589,13 +596,14 @@ def ci_waiter_running(root, sha, branch):
         pid, argv = found
         target = None
         for i, a in enumerate(argv):
-            if a in ("--sha", "--branch") and i + 1 < len(argv):
-                target = (a, argv[i + 1])
-            elif a.startswith(("--sha=", "--branch=")):
-                target = tuple(a.split("=", 1))
-        if target and target[0] == "--sha" and not (len(target[1]) >= 7 and sha.startswith(target[1])):
-            continue
-        if target and target[0] == "--branch" and target[1] != branch:
+            if a == "--sha" and i + 1 < len(argv):
+                target = argv[i + 1]
+            elif a.startswith("--sha="):
+                target = a[6:]
+        # Without --sha, ci-status.py resolves HEAD when it STARTS: a live one may wait for an older commit. --branch is
+        # resolved at start too, and --repo may name another repository: neither proves it waits for this HEAD here.
+        if not target or len(target) < 7 or not sha.startswith(target) \
+                or any(a == "--repo" or a.startswith(("--repo=", "--branch")) for a in argv):
             continue
         where = _waiter_root(pid, argv)
         if where and (where == here or (os.path.isabs(argv[0]) and where.startswith(here + os.sep))):
@@ -637,11 +645,14 @@ def newer_green(root, script, timeout, sha, seen, remember_sha):
     tip = git(root, "rev-parse", "-q", "--verify", "@{u}^{commit}", check=False)[1].strip()
     if not tip or tip == sha or git(root, "merge-base", "--is-ancestor", sha, tip, check=False)[0] != 0:
         return False
+    if seen.get(tip) in ("red", "none"):
+        return False  # a verdict already read: not asked again on every stop
     data, error = _ci_state(script, root, timeout, "--sha", tip)
-    if error or data["state"] != "green":
+    if error:
         return False
-    remember_sha(tip, "green")
-    return True
+    if data["state"] != "error":
+        remember_sha(tip, data["state"])
+    return data["state"] == "green"
 
 
 def ci_pending(root, cfg, mode):
@@ -676,12 +687,12 @@ def ci_pending(root, cfg, mode):
         return remember_sha(sha, state)
 
     timeout = cfg["stopCiTimeout"]
-    branch = git(root, "symbolic-ref", "-q", "--short", "HEAD", check=False)[1].strip()
-    if ci_waiter_running(root, sha, branch):
+    began = time.monotonic()
+    if ci_waiter_running(root, sha):
         return None, None  # E136: a `ci-status.py --wait` already reads this CI and will report it
-    if newer_green(root, script, timeout, sha, seen, remember_sha):
+    if newer_green(root, script, max(1, timeout / 2), sha, seen, remember_sha):  # half the budget, the rest for HEAD
         return None, None  # E136: a newer commit already has the CI green: HEAD's verdict no longer matters
-    data, error = _ci_state(script, root, timeout)
+    data, error = _ci_state(script, root, max(1, timeout - (time.monotonic() - began)))
     if error:
         return None, error
     state = data["state"]
