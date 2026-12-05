@@ -237,6 +237,11 @@ class Skills(unittest.TestCase):
         text = (SKILLS / "retro" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("in a project without `plan`, `next-id` fails: propose the id by hand", text)
 
+    def test_selector_review_row_asks_medium_for_a_trivial_diff(self):
+        text = (SKILLS / "gw-selector" / "SKILL.md").read_text(encoding="utf-8")
+        row = next(l for l in text.splitlines() if l.startswith("| Review before the protected branch"))
+        self.assertIn("large; medium (Sonnet) when the diff is trivial | high; medium when the diff is trivial (`medium medium`)", row)
+
     def test_dealer_has_one_review_path(self):
         text = (SKILLS / "gw-orchestrate-dealer" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("**One review path (E141):**", text)
