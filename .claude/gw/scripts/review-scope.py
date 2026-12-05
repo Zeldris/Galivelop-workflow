@@ -73,10 +73,15 @@ def default_base(root, cfg):
 def brought_from_protected(root, cfg, paths):
     """E135: `paths` without the ones whose content at HEAD is the protected branch's (what a merge brought from it:
     already reviewed and published). A path a conflict resolution changed differs from it and stays. Without a
-    protected branch to compare, or when HEAD is that branch's own tip, nothing is left out."""
+    protected branch to compare, or when HEAD is the protected branch's tip or its ancestor (a range of that branch
+    under review), nothing is left out. A file the branch changed that the protected branch holds identical (a
+    cherry-pick, an earlier squash) is left out too."""
     try:
         protected = default_base(root, cfg)
     except ScopeError:
+        return paths
+    if subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", "HEAD", protected],
+                      capture_output=True).returncode == 0:
         return paths
     differ = {p for p in git(root, "diff", "--name-only", "-z", "--no-renames", protected, "HEAD").split("\0") if p}
     return [p for p in paths if p in differ]
@@ -227,7 +232,7 @@ def main(argv=None):
             raise ScopeError("--worktree cannot be combined with --trivial (it reads commits); commit first, then: "
                              f"python3 {Path(__file__).name} --trivial")
         paths = changed(root, base, args.worktree)
-        if not args.worktree:
+        if not args.worktree and not args.all:
             paths = brought_from_protected(root, cfg, paths)
         pending = [] if args.worktree else dirty(root)
         if pending:

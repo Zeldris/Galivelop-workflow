@@ -397,7 +397,7 @@ class MergedMain(ScopeBase):
         self.assertEqual(code, 0, out)
         self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], ["src/shared.py"])
 
-    def test_fast_forward_to_main_lists_nothing(self):
+    def test_fast_forward_to_main_keeps_the_range(self):
         self.p.run("git", "checkout", "-q", "main")
         self.p.run("git", "merge", "-q", "--ff-only", "work")
         self.main_commit("src/from_main.py", "m\n")
@@ -405,7 +405,8 @@ class MergedMain(ScopeBase):
         self.assertEqual(self.p.run("git", "merge", "-q", "--ff-only", "main")[0], 0)
         code, out = self.since_tip()
         self.assertEqual(code, 0, out)
-        self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], [])
+        # HEAD is the protected tip: it is read as a range of that branch under review, nothing is left out
+        self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], ["src/from_main.py"])
 
     def test_no_protected_branch_keeps_the_whole_diff(self):
         self.p.run("git", "branch", "-m", "main", "trunk")
@@ -414,6 +415,21 @@ class MergedMain(ScopeBase):
         code, out = self.since_tip()
         self.assertEqual(code, 0, out)
         self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], ["src/after.py"])
+
+    def test_head_at_the_protected_tip_keeps_the_whole_range(self):
+        self.p.run("git", "checkout", "-q", "main")
+        self.assertEqual(self.p.run("git", "merge", "-q", "--ff-only", "work")[0], 0)
+        code, out = self.p.run("python3", str(self.p.work / ".claude/gw/scripts/review-scope.py"), "--base", "HEAD~1",
+                               "--workflow", str(ROOT))
+        self.assertEqual(code, 0, out)
+        self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], ["src/own.py"])
+
+    def test_all_keeps_what_main_brought(self):
+        self.main_commit("src/from_main.py", "m\n")
+        self.assertEqual(self.merge()[0], 0)
+        code, out = self.since_tip("--all")
+        self.assertEqual(code, 0, out)
+        self.assertIn("src/from_main.py", out.splitlines())
 
     def test_empty_diff_lists_nothing(self):
         code, out = self.since_tip()
