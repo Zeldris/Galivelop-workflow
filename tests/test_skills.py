@@ -243,5 +243,11 @@ class Skills(unittest.TestCase):
         self.assertIn("**base and branch** (`<base>..<branch>`)", text)
         self.assertNotIn("is not wrapped in a reviewer subagent", text)
 
+    def test_dealer_brief_has_trailer_explore_and_resume_rules(self):
+        text = (SKILLS / "gw-orchestrate-dealer" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("trailers together in the last paragraph", text)
+        self.assertIn("`Explore` subagent is asked for at most 350 words", text)
+        self.assertIn("past ~100k of context the writer is not resumed", text)
+
 if __name__ == "__main__":
     unittest.main()
