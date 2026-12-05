@@ -179,6 +179,15 @@ class Doctor(Snapshot):
         self.assertEqual(code, 1, out)
         self.assertLine(out, "FAIL", "PreToolUse", "review-before-main.sh")
 
+    def test_e139_pr_guard_with_a_matcher_that_names_no_tool_is_found(self):
+        s = self.settings()
+        for e in s["hooks"]["PreToolUse"]:
+            if "review-before-main.sh" in json.dumps(e):
+                e["matcher"] = "^mcp__.*github.*__|^Bash$"
+        self.save_settings(s)
+        code, out = self.doctor()
+        self.assertNotIn("no PreToolUse entry for create_pull_request", out)
+
     def test_older_stop_hook_runs_twice(self):
         s = self.settings()
         s["hooks"]["Stop"].append({"hooks": [{"type": "command", "command": "python3 .claude/hooks/before-stop.py"}]})

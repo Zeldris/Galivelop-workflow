@@ -51,6 +51,16 @@ HEADER = re.compile(r"^# galivelop-workflow v(\S+)\s*$", re.M)
 NEXT_STEP = re.compile(r"siguientes? pasos?|next steps?", re.I)
 PR_TOOLS = ("create_pull_request", "merge_pull_request")
 PR_GUARD = "review-before-main.sh"
+
+
+def _matches(matcher, tool):
+    """Does a hook matcher (a regex) select the tool? E139: `^mcp__.*github.*__` has no tool names to look for."""
+    try:
+        return bool(re.search(matcher or "", tool))
+    except re.error:
+        return False
+
+
 INTERPRETERS = {"bash", "sh", "zsh", "python", "python3", "node", "env", "exec"}
 SOURCES = re.compile(r"galivelop|workflow|mattpocock", re.I)
 OWN_SOURCES = ("Galivelop workshop", "mattpocock/skills@")  # metadata.source of the shipped skills
@@ -734,7 +744,7 @@ def check_settings(rep, root):
         problems += 1
         rep.warn(f"settings {event}", f"'{command}' runs a workflow script from outside .claude/gw/scripts/ "
                  f"(an older copy?), so it may run twice", "delete that entry from .claude/settings.json")
-    guard = any(isinstance(e, dict) and all(t in (e.get("matcher") or "") for t in PR_TOOLS)
+    guard = any(isinstance(e, dict) and all(_matches(e.get("matcher"), f"mcp__github__{t}") for t in PR_TOOLS)
                 and any(PR_GUARD in (h.get("command") or "") for h in e.get("hooks") or [] if isinstance(h, dict))
                 for e in hooks.get("PreToolUse") or [])
     if not guard:

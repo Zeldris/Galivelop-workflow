@@ -124,7 +124,7 @@ In this order, because each step uses the previous one.
 | E136 | `before-stop.py` silences the CI reminder while a `ci-status.py --wait` runs or a newer CI is green (harvest P2) (`0.10.2`) | done (2026-12-05) |
 | E137 | `merge-main.py`: names what blocks an aborted merge and warns that it did not merge; no `--refs` with `commitRefs: false` (harvest P3) (`0.10.2`) | done (2026-12-05) |
 | E138 | `gw-update`: `gw-worker` for the reads, command for the CHANGELOG language section, keep what refers to `gw.json`, and `branchCheck` in the `AGENTS.md` proposal (harvest P4) (`0.10.2`) | done (2026-12-05) |
-| E139 | `review-before-main`: matcher `^mcp__.*github.*__` and messages with the alternative to the body it cannot read (harvest P5) (`0.10.2`) | pending |
+| E139 | `review-before-main`: matcher `^mcp__.*github.*__` and messages with the alternative to the body it cannot read (harvest P5) (`0.10.2`) | done (2026-12-05) |
 | E140 | `other-repo-read.py` does not warn on `review-scope.py --workflow` (harvest P6) (`0.10.2`) | done (2026-12-04) |
 | E141 | `gw-reviewer` and `/code-review`: a single path, with base and branch in the brief (harvest P7) (`0.10.2`) | pending |
 | E142 | `gw-orchestrate-dealer` brief template: trailers together, `Explore` in 350 words, a new writer past ~100k (harvest P9) (`0.10.2`) | pending |
