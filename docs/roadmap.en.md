@@ -12,7 +12,7 @@ task's design is in [`docs/design/`](design/README.md) (Spanish); the split, in 
 
 - Each task has its design block's letter and a number with no hyphen: `B3` is question 3 of
   [`B-measurement.md`](design/B-measurement.md). The blocks: A framework, B measurement and models, C questions and modes, D
-  git, E quality, G Management Center (MMC), H roadmap, I lifecycle and authority ([`I-lifecycle.md`](design/I-lifecycle.md)).
+  git, E quality, G Management Center (dropped: covered by galivelop-ade), H roadmap, I lifecycle and authority ([`I-lifecycle.md`](design/I-lifecycle.md)).
 - A new task takes the next free number of its block (`handoff.py next-id <letter>`, which also looks at the other
   branches); a number is never reused, not even a dropped task's. Block A's
   tasks that come from its sections rather than a question start at `A7` (its questions go up to `A-6`).
@@ -25,8 +25,8 @@ task's design is in [`docs/design/`](design/README.md) (Spanish); the split, in 
 
 Only the latest published minor gets patches; new features go to the next minor (H14, plan §7) not yet under way: with `0.6` already being built, a
 harvest's go to `0.7` (user, 2026-11-05). Work moves through
-`0.x`, where a minor may break: **everything that breaks goes into `0.5`**, so projects migrate once. `1.0` is the
-MMC: each patch leaves what it touches configurable (thresholds, paths, behaviours) so the MMC can edit it (G4;
+`0.x`, where a minor may break: **everything that breaks goes into `0.5`**, so projects migrate once. `1.0.0` is the
+base version, with no MMC (dropped on 2026-12-06: galivelop-ade covers it); each patch leaves what it touches configurable (thresholds, paths, behaviours) so the ADE can read and edit it (G4;
 user, 2026-11-04). At most one release a day (A-6). `0.10` "Stable" takes only fixes and reviews; new
 features that arrive then go to `1.x` (user, 2026-11-18).
 
@@ -140,6 +140,7 @@ In this order, because each step uses the previous one.
 | E152 | install and `doctor.py`: ignore `__pycache__/` and `.claude/worktrees/`, `merge-main.py` `Refs:`, `--no-track` and the `doctor.py` warnings (P21 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
 | E153 | the `handoff.md` version mark does not clash on merge (check first) (P22 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
 | E154 | startup alarm without `CLAUDE_CODE_REMOTE` and default `wholeReadPaths` with `.claude/gw.json` (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E165 | Drop the MMC in the docs: galivelop-ade covers it; after 0.11.0 comes 1.0.0 as the base and the roadmap up to 2.0.0 is redone (`0.10.2`) | pending |
 
 ## `0.5.1` — patch
 
@@ -526,8 +527,7 @@ New features that do not fit `0.10` (fixes only): the next minor not in progress
 | E91 | `/clear` warning per sub-step (`Findings:`), decided together with D176 and Q-64 (harvest `2026-11-24`, user 2026-11-24) | pending |
 | E92 | Local front-end CI: study how `ci-local.py` and `check.sh` can cover lint, types, tests, build and browser tests (Playwright) of a front-end project, and what is missing (`uses:` steps, Node and Chromium on the machine); to be developed when `0.11` starts (user, 2026-11-25) | pending |
 | E93 | Guard decision log: each hook that warns or blocks (`careful`, `scope-guard`, `questions-guard`…) appends a line to an append-only JSONL (time, hook, tool, decision, reason), and `/retro` reads it; also, each proposal of `/retro` and `gw-opt-tokens` carries its evidence and is not approved by whoever proposed it (ideas from ARTEX, user 2026-11-26) | pending |
-| G2 | Versioned JSON output in the scripts the MMC uses | pending |
-| E34 | `scripts/audit.py`: overlaps and duplicates across `AGENTS.md`, skills and `docs/`, with each datum's owner and the tokens it saves; used by `gw-opt-tokens`, E31 and the MMC (H17 P9) | pending |
+| E34 | `scripts/audit.py`: overlaps and duplicates across `AGENTS.md`, skills and `docs/`, with each datum's owner and the tokens it saves; used by `gw-opt-tokens`, E31 and the ADE (H17 P9) | pending |
 | E36 | Behaviour tests for the skills (a couple of cases per skill, run by hand before each version) (H17 P13) | pending |
 | E37 | Repo citations: `docs/design` and `docs/research` keep only public repos with a link and the user's private projects become "pilot project A/B"; the rule in one line of `AGENTS.md` and the `privateNames` key of `.claude/gw.json` checked by `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 and Q12; user, 2026-11-08) | pending |
 | E32 | Read `permissions.deny` for secrets and a `PreToolUse` hook on `cat`/`grep` of those files, with a test; in `docs/en/`, what goes out to the provider (H17 P6) | pending (moves from `0.7`) |
@@ -554,39 +554,39 @@ New features that do not fit `0.10` (fixes only): the next minor not in progress
 | E163 | `PreToolUse` hook against `mv`/`cp` to `/dev/` (P20 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
 | E164 | connector breakdown in `measure.py`, startup read with `recover.py --state` and a `Read` without `limit` notice (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
 
-## `1.0` — MMC 1, read-only
+## `1.0.0` — Base version
+
+The roadmap from 1.0.0 to 2.0.0 is redone after 0.11.0 (user, 2026-12-06).
+
+No MMC. The rows below are input material for the 1.0.0-2.0.0 roadmap.
 
 | Id | Task | State |
 |---|---|---|
-| G1 | `mmc.py` on `127.0.0.1` | pending |
-| G3 | `mmc.py --static` for the cloud | pending |
-| G6 | Data views | pending |
-| G7 | Git view: branches, environments, tags, check and CI | pending |
+| G2 | Versioned JSON output in the scripts the ADE uses (`1.0.0`) | pending |
 | E79 | The metrics ledger is written outside the tree and dumped into the commit at `pre-commit` (today each turn dirties the tree and the cloud `Stop` hook asks to push); designed with B2, without losing the ledger if the container dies (H26 harvest, image-generator P1 and 3 more projects) | pending |
 | E80 | Stale or closed task marker: the `scope-guard` warning suggests `task.py current <id>` when the commit names another task, and `gw-update` clears a closed task's marker (H26 harvest, world-maker-fantasy P7) | pending |
 | E81 | `reviewed.sh` warns about the version's open rows before closing it (the `recover.py` line, D166) (H26 harvest, private-project-5 P1) | pending |
 | E82 | Short review skill for small changes: a deterministic pass and a light review, with a design first (H26 harvest, private-project-2 P5) | pending |
 | E83 | The legacy-names warning detects citations of other repos and does not fire on them (the text, D165) (H26 harvest, image-generator P3) | pending |
-
-## `1.1` — MMC 2, config
-
-| Id | Task | State |
-|---|---|---|
-| G4 | Config from the MMC through `config.py`, with the diff and no commit | pending |
-| G11 | Instructions rendered from the config: the sources (`templates/`, `skills/`) carry both branches of each switch (`<!-- gw:if key -->…<!-- gw:else -->…<!-- gw:end -->`) and `apply.py` leaves only the one that applies in the installed copy; changing a key (an MMC button) re-renders what it affects and `doctor.py` warns when a copy does not match the config. Only behaviour switches (booleans and enums); documents for people keep both branches. First: a trial on one switch (B11's restricted mode) and a measure of the saving; decide what the plugin's skills do (Phase 9), since they are not rendered per project (user, 2026-11-11) | pending |
-
-## `1.2` — MMC 3: profiles, environments and roles
-
-| Id | Task | State |
-|---|---|---|
-| G5 | Layered profiles | pending |
-| G8 | Environments and roles in the MMC | pending |
 | D9 | Configurable (`environments` in `gw.json`) and new environments | pending |
 | D10 | `rc` tags on `uat` | pending |
 | D17 | Roles, with the git user check per environment (a warning layer; authority comes from branch protection; reopened in [`I-lifecycle.md`](design/I-lifecycle.md)) | pending |
 | D67 | Done per environment and approvals: `environments[].done/approvers/requires`, `promote.py` (same sha, `Approved-by: <role> <user>` trailer, tag), destination `pre-push` that requires it; merging outside the development environment is done by a person with a role (H17 P4; user, 2026-11-08) | pending |
 | I1 | `riskPaths`: risky paths that require a rollback plan in the record and a human approver in any environment | pending |
 | I2 | Project declarations for `prod` (`environments[].requires`: rollback, observability, smoke) in `docs/records/declarations/`, dated and expiring | pending |
+
+### Dropped: Management Center
+
+| Id | Task | State |
+|---|---|---|
+| G1 | `mmc.py` on `127.0.0.1` | dropped (2026-12-06: covered by galivelop-ade) |
+| G3 | `mmc.py --static` for the cloud | dropped (2026-12-06: covered by galivelop-ade) |
+| G4 | Config from the MMC through `config.py`, with the diff and no commit | dropped (2026-12-06: covered by galivelop-ade) |
+| G5 | Layered profiles | dropped (2026-12-06: covered by galivelop-ade) |
+| G6 | Data views | dropped (2026-12-06: covered by galivelop-ade) |
+| G7 | Git view: branches, environments, tags, check and CI | dropped (2026-12-06: covered by galivelop-ade) |
+| G8 | Environments and roles in the MMC | dropped (2026-12-06: covered by galivelop-ade) |
+| G11 | Instructions rendered from the config: the sources (`templates/`, `skills/`) carry both branches of each switch (`<!-- gw:if key -->…<!-- gw:else -->…<!-- gw:end -->`) and `apply.py` leaves only the one that applies in the installed copy; changing a key (an MMC button) re-renders what it affects and `doctor.py` warns when a copy does not match the config. Only behaviour switches (booleans and enums); documents for people keep both branches. First: a trial on one switch (B11's restricted mode) and a measure of the saving; decide what the plugin's skills do (Phase 9), since they are not rendered per project (user, 2026-11-11) | dropped (2026-12-06: covered by galivelop-ade) |
 
 ## Later, no version yet
 
@@ -599,6 +599,6 @@ It gets a version when the minor it fits in opens and what it needs exists.
 | B12 | "Scouts" pattern in `gw-orchestrate-dealer`, measured before and after | Ledger |
 | C9 | `modes.freeze <folder>` | C7 |
 | E94 | Closed-question judge for `careful`: the model answers fixed questions (read-only, data loss, credentials) and code decides (idea from ARTEX, `intercept/closed_judge.go`; user 2026-11-26) | E93 data showing `careful` failures |
-| G10 | Multi-project MMC | `1.0` |
+| G10 | Multi-project MMC | dropped (2026-12-06: covered by galivelop-ade) |
 | — | OpenTelemetry as an option for B1 | B1 |
 | — | Harvest of the private repos (R3) | Read access |
