@@ -550,6 +550,49 @@ def closed_tasks(root, cfg, since):
         return []
 
 
+def stretch_calls(path):
+    """E151: measured assistant turns of the current stretch (after the last boundary) of the transcript; 0 when it
+    cannot be read."""
+    count = 0
+    try:
+        for entry in entries(path):
+            if is_boundary(entry):
+                count = 0
+            elif usage_of(entry) is not None:
+                count += 1
+    except (OSError, TypeError, ValueError, OverflowError, MemoryError):
+        return 0
+    return count
+
+
+def reviewed_points(root, cfg, since):
+    """E151: short ids of the first-parent commits of HEAD since `since` (ISO timestamp, "" = any) that carry a
+    `Findings:` trailer (a /code-review stretch, as gw-orchestrate-dealer counts it) and are already pushed (ancestors
+    of the upstream branch), oldest first. [] without git or upstream. Never raises."""
+    try:
+        import datetime
+        import subprocess
+        limit = config.context_guard(cfg or {})["gitTimeout"]
+
+        def git(*args):
+            r = subprocess.run(["git", "-C", str(root)] + list(args), capture_output=True, text=True, timeout=limit)
+            return r
+
+        start = (datetime.datetime.fromisoformat(since.replace("Z", "+00:00")).timestamp() if since else None)
+        listed = git("log", "--first-parent", "--no-merges", "--reverse", "--format=%h %ct %(trailers:key=Findings,valueonly,separator=)",
+                     "HEAD").stdout
+        found = []
+        for line in listed.splitlines():
+            parts = line.split(None, 2)
+            if len(parts) < 3 or (start is not None and int(parts[1]) < start):
+                continue
+            if git("merge-base", "--is-ancestor", parts[0], "@{u}").returncode == 0:
+                found.append(parts[0])
+        return found
+    except Exception:  # only a warning: never raises
+        return []
+
+
 def clear_after_task(root, cfg, transcript, tail_bytes=None):
     """E66: (closed task ids, message, stretch start) when a task was closed in the current stretch (closed_tasks
     since the stretch started) and the conversation the stretch added since its startup, which a /clear drops, reaches
@@ -574,13 +617,20 @@ def clear_after_task(root, cfg, transcript, tail_bytes=None):
         seg = Measure(root, cfg, transcript).last
         if not seg:
             return None
+        minimum = config.measure(cfg)["minCalls"]
+        if minimum and stretch_calls(transcript) < minimum:  # E151: a session that has barely started (after a /clear)
+            return None
         grown = tokens - seg["first_usage"]
         if grown < ratio * cutoff:
             return None
         tasks = closed_tasks(root, cfg, seg["start"])
+        what = f"Task {', '.join(tasks)} closed"
+        if not tasks:  # E151: a reviewed (Findings:) and pushed stretch is a /clear point too
+            tasks = reviewed_points(root, cfg, seg["start"])
+            what = f"Review {', '.join(tasks)} (Findings:) pushed"
         if not tasks:
             return None
-        message = (f"Task {', '.join(tasks)} closed in this stretch and the conversation since its start weighs "
+        message = (f"{what} in this stretch and the conversation since its start weighs "
                    f"{fmt(grown)} tokens ({round(100 * grown / cutoff)} % of the compaction cutoff {fmt(cutoff)}; "
                    f"contextGuard.clearAfterTask {ratio}): with the log up to date and everything pushed, do not chain "
                    f"the next task; ask the user for /clear in one line (a long context is almost all the spend; "
