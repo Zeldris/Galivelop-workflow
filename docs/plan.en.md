@@ -50,7 +50,7 @@ What the workflow solves:
 
 **End of the road:** this repo is the product and it is **public**, with all its versions: the goal is reach and
 use, not sales (decided by the user, 2026-10-30/31; A1). **Every version is published here**, with its tag and its
-release (§7), in the order of [`roadmap.en.md`](roadmap.en.md); `1.0` is the Management Center. The workflow comes in
+release (§7), in the order of [`roadmap.en.md`](roadmap.en.md); `1.0.0` is the base version (visual management is covered by galivelop-ade, decided 2026-12-06). The workflow comes in
 two ways, and both are valid: as a **plugin** or as a **managed copy** in the project's repo (`gw-init`,
 `gw-update`). The launch (Phase 10) brings a page on the Galivelop portal (Spanish, Galician and English), npm if it
 is done (§11) and posts with `gw-media-content`. *(Replaces what was decided on 2026-10-22: only `1.0.0`, in a
@@ -342,7 +342,7 @@ milestone roadmap, several accounts, PR) and the Tarkor installer (Rust/Tauri: t
   2026-10-25). Every harvest sorts what it brings: fixes to what already exists go to that minor's next patch (`0.9.x`
   while the latest published minor is `0.9`); a new feature or improvement (skill, hook, enhancement) goes to the next
   minor not in progress (`0.11`; `0.10` only fixes), and the patches are merged into it too. Work moves through `0.x` (`0.5` "Base", `0.6`
-  "Measure"…): in `0.y.z` a minor may break. `1.0` is the Management Center and ships when what
+  "Measure"…): in `0.y.z` a minor may break. `1.0.0` is the base version (the MMC was dropped on 2026-12-06: galivelop-ade covers it) and ships when what
   the roadmap assigns to it is done (A-5); the §10 criteria measure the maturity of the `1.x` line and do not block
   the tag. The last minor before `1.0`, `0.10` "Stable", takes only fixes and reviews: new features the harvests
   bring meanwhile go to `0.11` (user, 2026-11-24; earlier, to `1.x`, 2026-11-18). The split by version is in [`roadmap.en.md`](roadmap.en.md) (design in `docs/design/H-roadmap.md`).
@@ -383,6 +383,8 @@ claude plugin install galivelop-workflow@galivelop-workflow
 > before Claude starts does load.
 
 ## 9. Build phases
+
+> **Note (decision 2026-12-06):** phases 7-10 become input material for the roadmap from `1.0.0` to `2.0.0`.
 
 Each phase: working branch, steps with commit + push at every stable point, log in the same commit, tests green,
 and on closing `/code-review` before going to `main` (with confirmation). Model per the `gw-selector`: design and hooks

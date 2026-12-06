@@ -399,8 +399,7 @@ python3 .claude/gw/scripts/profile.py assign ana@example.org --profile ana   # o
 python3 .claude/gw/scripts/profile.py show [ana@example.org]                 # which profile applies and its layer
 ```
 
-Writing commands edit `.claude/gw.json` in place and validate the result (an invalid one is rolled back). The `1.0`
-MMC (G4) will use the same commands.
+Writing commands edit `.claude/gw.json` in place and validate the result (an invalid one is rolled back). galivelop-ade reads them.
 
 ### Privacy
 

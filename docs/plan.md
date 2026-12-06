@@ -47,7 +47,7 @@ Lo que resuelve el flujo:
 
 **Fin del camino:** este repo es el producto y es **público**, con todas sus versiones: se busca difusión y uso, no
 venta (decidido por el usuario, 2026-10-30/31; A1). **Cada versión se publica aquí**, con su etiqueta y su release
-(§7), en el orden de [`roadmap.md`](roadmap.md); la `1.0` es el Management Center. El flujo se obtiene de dos
+(§7), en el orden de [`roadmap.md`](roadmap.md); la `1.0.0` es la versión base (la gestión visual la cubre galivelop-ade, decisión 2026-12-06). El flujo se obtiene de dos
 formas, que valen las dos: como **plugin** o como **copia gestionada** en el repo del proyecto (`gw-init`,
 `gw-update`). El lanzamiento (Fase 10) lleva ficha en el portal Galivelop (castellano, gallego e inglés), npm si se
 hace (§11) y publicaciones con `gw-media-content`. *(Sustituye a lo decidido el 2026-10-22: solo la `1.0.0`, en un
@@ -338,7 +338,7 @@ Ejemplos que los pilotos tienen que cubrir: el portal (Node, subida directa, tre
   `0.x`» del 2026-10-25). Cada recogida reparte lo que trae: las correcciones de lo que ya hay van al siguiente parche
   de esa menor (`0.9.x` mientras la última publicada sea la `0.9`); un evolutivo o algo nuevo (skill, gancho, mejora) va a
   la siguiente menor que no esté en obra (la `0.11`; la `0.10` solo corrige), y los parches se fusionan también en ella. Se avanza por la `0.x` (`0.5` «Base»,
-  `0.6` «Measure»…): en `0.y.z` una menor puede romper. La `1.0` es el Management Center y sale cuando está hecho lo
+  `0.6` «Measure»…): en `0.y.z` una menor puede romper. La `1.0.0` es la versión base (el MMC se descartó el 2026-12-06: lo cubre galivelop-ade) y sale cuando está hecho lo
   que el roadmap le asigna (A-5); los criterios de la §10 miden la madurez de la línea `1.x` y no bloquean la
   etiqueta. La última menor antes de la `1.0`, la `0.10` «Estable», solo admite correcciones y revisiones: lo evolutivo
   que traigan las recogidas mientras tanto va a la `0.11` (usuario, 2026-11-24; antes, a la `1.x`, 2026-11-18). El reparto por versiones está en [`roadmap.md`](roadmap.md) (diseño en `docs/design/H-roadmap.md`).
@@ -379,6 +379,8 @@ claude plugin install galivelop-workflow@galivelop-workflow
 > instalado antes de que arranque Claude sí carga.
 
 ## 9. Fases de construcción
+
+> **Nota (decisión 2026-12-06):** las fases 7-10 pasan a ser material de entrada del roadmap de la `1.0.0` a la `2.0.0`.
 
 Cada fase: rama de trabajo, pasos con commit + push en cada punto estable, bitácora en el mismo commit, tests en
 verde, y al cerrar `/code-review` antes de subir a `main` (con confirmación). Modelo según el `gw-selector`: diseño y

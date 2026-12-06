@@ -121,7 +121,7 @@ recogida al abrir versión, `metadata.version` en cada skill y cabecera de versi
 
 La `1.0.0` lleva **todo lo que rompe compatibilidad y la base de la medición**; lo demás va en menores `1.x`, con el
 mapa entero de versiones decidido ahora (bloque H). Así todo lo decidido en esta sesión tiene versión desde hoy, pero
-la `1.0.0` no espera al Management Center.
+la `1.0.0` no espera al Management Center (descartado 2026-12-06: lo cubre galivelop-ade).
 
 Motivos:
 

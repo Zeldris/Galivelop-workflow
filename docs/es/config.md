@@ -402,7 +402,7 @@ python3 .claude/gw/scripts/profile.py show [ana@example.org]                 # q
 ```
 
 Las órdenes que escriben editan `.claude/gw.json` en su sitio y validan el resultado (si queda inválido, lo
-devuelven). El MMC de la `1.0` (G4) usará las mismas.
+devuelven). galivelop-ade las lee.
 
 ### Privacidad
 
