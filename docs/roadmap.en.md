@@ -120,6 +120,18 @@ In this order, because each step uses the previous one.
 | E132 | `tests-for.py`: a class skipped whole in `setUpClass` counts its tests, as in `test-run.py`, instead of rejecting the push with «a -k pattern missed» (`0.10.2`) | done (2026-12-04) |
 | E133 | `pre-commit`: shellcheck (SC2016) accepts the literal pattern it uses to find the `commit-msg` line; CI was red (`0.10.2`) | done (2026-12-04) |
 | E134 | Harvest of `0.10.2` (`gw-harvest`, 19 projects): proposals P1-P23 in `docs/proposals/2026-12-06-harvest-0.10.2.md` (`0.10.2`) | done (2026-12-06; proposals to decide) |
+| E135 | `gw-orchestrate-dealer`: one single path for `/code-review` (line 52 vs 137), the reviewer returns findings in its reply, `gw-selector` and the brief template line up (P1 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E136 | `other-repo-read.py` exempts `review-scope.py --workflow <workflow repo>` (P2 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E137 | friction with a dirty ledger: `reviewed.sh`, `check.sh`, `merge-main.py`, `apply.py --update` and `pre-commit` no longer refuse a tree whose only change is the ledger (P7 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E138 | `before-stop.py` does not ask to wait for CI when a later one is green, a `--wait` is running or the commit only touches content (P8 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E139 | `review-before-main.sh`: `^mcp__.*github.*__` matcher in `hooks.json` and `settings.json`, and a warning or file body for `gh api --input` (P9 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E140 | `gw-orchestrate-dealer` brief template (worktree, `red-without-fix.sh`, `Explore` ≤350 words, known minors in `pendingFile`, `Findings:` only on the fix commit) (P11 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E141 | `clearAfterTask`: the startup notice stays quiet until the session reaches `measure.minCalls` (P14 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E142 | `handoff.py next-id` with partial prefix, table roadmap and repeated ids; check the `roadmap.py list` cut (P16 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E143 | install and `doctor.py`: ignore `__pycache__/` and `.claude/worktrees/`, `merge-main.py` `Refs:`, `--no-track` and the `doctor.py` warnings (P21 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E144 | the `handoff.md` version mark does not clash on merge (check first) (P22 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E145 | startup alarm without `CLAUDE_CODE_REMOTE` and default `wholeReadPaths` with `.claude/gw.json` (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E146 | `gw-update` (patch parts): shallow clone in a temp folder, light `gw-worker`, `### ES`/`### EN` command, `settings.json` merge without duplicates and `gw.json` pointers (P4 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
 
 ## `0.5.1` — patch
 
@@ -523,6 +535,16 @@ New features that do not fit `0.10` (fixes only): the next minor not in progress
 | E124 | `config.py doc <key>`: one key's section of `docs/es/config.md` or `docs/en/config.md` without reading the file (`gw-opt-tokens` of the `0.10.1` block, P4; user 2026-12-02; `0.11`) | pending |
 | E127 | Metrics ledger outside the tree: new lines go to `<git common dir>/gw/` and `merge-main.py` or `before-stop.py` move them into the versioned ledger; a key for the path (retro of `0.10.1`, P4; user 2026-12-02; `0.11`) | pending |
 | E128 | `PreToolUse` warning when `push.sh` or `check.sh` run without `run_in_background`; the command list, a key (retro of `0.10.1`, P5; user 2026-12-02; `0.11`) | pending |
+| E147 | `apply.py` prints the word diff of the merged `AGENTS.md`/`CLAUDE.md` (P3 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
+| E148 | `gw-update` (minor parts): warning for a branch cut from the working branch, check before applying and new `gw.json` keys in the dry run (P4 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
+| E149 | `versionBranch` and `version.py open/close` (needs a task sheet) (P5 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
+| E150 | `handoff.py set-field` (P6 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
+| E151 | `review-scope.py --unreviewed` and drop what came from `main` (P10 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
+| E152 | the dealer notes notice at startup and in `gw-selector` (P12 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
+| E153 | `gw-init` saves the project description (P17 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
+| E154 | `commit-msg` and `pre-push` warnings (Siguiente, red check, double `changeSize.block`) (P19 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
+| E155 | `PreToolUse` hook against `mv`/`cp` to `/dev/` (P20 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
+| E156 | connector breakdown in `measure.py`, startup read with `recover.py --state` and a `Read` without `limit` notice (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
 
 ## `1.0` — MMC 1, read-only
 

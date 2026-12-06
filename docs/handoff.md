@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-06 — E134: recogida de la 0.10.2 de 19 proyectos; propuestas P1-P23 sin decidir en docs/proposals/2026-12-06-harvest-0.10.2.md
-2. 2026-12-04 — E133: shellcheck del pre-commit, que dejaba el CI en rojo
-3. 2026-12-04 — E132: tests-for cuenta las clases saltadas en setUpClass (rechazaba la subida en este equipo)
-4. 2026-12-04 — E126, E129, E130 y E131 (0.10.2): guarda de alcance en el commit-msg, state.json solo con el alias y dos tests que fallaban en este equipo
-5. 2026-12-01 — E121: fila del roadmap en inglés
+1. 2026-12-06 — E134: propuestas aprobadas por el usuario (2026-12-06): E135-E146 a la 0.10.2 y E147-E156 a la 0.11; P18 es E87; P23 sin decidir
+2. 2026-12-06 — E134: recogida de la 0.10.2 de 19 proyectos; propuestas P1-P23 sin decidir en docs/proposals/2026-12-06-harvest-0.10.2.md
+3. 2026-12-04 — E133: shellcheck del pre-commit, que dejaba el CI en rojo
+4. 2026-12-04 — E132: tests-for cuenta las clases saltadas en setUpClass (rechazaba la subida en este equipo)
+5. 2026-12-04 — E126, E129, E130 y E131 (0.10.2): guarda de alcance en el commit-msg, state.json solo con el alias y dos tests que fallaban en este equipo
 
 ## Pendiente
 
