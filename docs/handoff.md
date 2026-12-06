@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | Aplicar lo aprobado de la recogida de la `0.10.2` (usuario, 2026-12-04): **E135-E146** en el roadmap (hechas el 2026-12-05, check y CI en verde), lo de la `0.11`, en `pending.md` («De la recogida del 2026-12-04»). Luego repaso de documentación de la `0.10.2`. **Antes de las tres fases hacia `main` hay que volver a hacer una recogida (`gw-harvest`) en local, en la sesión del usuario, de todos los repos nuevos** (usuario, 2026-12-06): hay otros nuevos que añadir a la lista (y el alias `private-project-8`, en `pending.md`); sustituye a la recogida de los privados, anulada. Después las tres fases; a `main` solo con confirmación del usuario. Después la `0.11` (E87-E92, E106-E112). Presupuesto de compactaciones: 2 |
+| Siguiente paso | Fusionada la recogida local del 2026-12-06 (`ccr-d1e2d496-0vzck8`, 19 proyectos, propuestas aprobadas por el usuario): **E149** (recogida), **E150-E154** pendientes de la `0.10.2` (ledger sucio, `clearAfterTask`, instalación/`doctor.py`, marca de versión de `handoff.md`, alarma sin `CLAUDE_CODE_REMOTE` y `wholeReadPaths`), **E155-E164** a la `0.11`; el resto de lo aprobado ya estaba hecho en E136-E146. Hacer E150-E154, repaso de documentación y las tres fases; a `main` solo con confirmación del usuario. Después la `0.11` (E87-E92, E106-E112, E155-E164). Presupuesto de compactaciones: 2 |
 
 ### Fases
 
@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-06 — E148: repaso de documentación de la `0.10.2` (`config.md` ES/EN con E135-E147) y entrada del CHANGELOG
-2. 2026-12-05 — E147: arreglos de la `/code-review` de E135-E146 (10 aceptados): `push.sh` limita el `fetch`, `next-id` con ids exactos y `WIP:`, `changelog.py` con preámbulo, matcher `*` en `doctor.py`, `branchCheck` vía `push_scope`, merge-main nombra «removed by merge», `<base>...<branch>` y diff trivial en el dealer
-3. 2026-12-05 — E142-E146 (recogida P9, P10, P13, P15, P16.2): plantilla del dealer (trailers juntos, `Explore` 350 palabras, escritor nuevo pasados ~100k), `next-id` con ids de todas las ramas y letra sola, `.gitignore` con `__pycache__/` y `.claude/worktrees/` (`commitRefs` ya coherente por E137), `push.sh` acepta remoto descendiente, `gw-selector` revisión trivial en `medium medium`
-4. 2026-12-05 — E141: una sola ruta de revisión, `gw-reviewer` con `/code-review`, base y rama en el encargo y rango revisado en la respuesta
-5. 2026-12-05 — E139: `review-before-main` guarda cualquier servidor MCP de GitHub (`^mcp__.*github.*__`) y su bloqueo por un cuerpo ilegible dice la salida
+1. 2026-12-06 — E149: fusionada la recogida local de 19 proyectos (P1-P23) y renumerados sus ids para no chocar con E134-E148
+2. 2026-12-06 — E148: repaso de documentación de la `0.10.2` (`config.md` ES/EN con E135-E147) y entrada del CHANGELOG
+3. 2026-12-05 — E147: arreglos de la `/code-review` de E135-E146 (10 aceptados): `push.sh` limita el `fetch`, `next-id` con ids exactos y `WIP:`, `changelog.py` con preámbulo, matcher `*` en `doctor.py`, `branchCheck` vía `push_scope`, merge-main nombra «removed by merge», `<base>...<branch>` y diff trivial en el dealer
+4. 2026-12-05 — E142-E146 (recogida P9, P10, P13, P15, P16.2): plantilla del dealer (trailers juntos, `Explore` 350 palabras, escritor nuevo pasados ~100k), `next-id` con ids de todas las ramas y letra sola, `.gitignore` con `__pycache__/` y `.claude/worktrees/` (`commitRefs` ya coherente por E137), `push.sh` acepta remoto descendiente, `gw-selector` revisión trivial en `medium medium`
+5. 2026-12-05 — E141: una sola ruta de revisión, `gw-reviewer` con `/code-review`, base y rama en el encargo y rango revisado en la respuesta
 
 ## Pendiente
 

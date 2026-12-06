@@ -135,6 +135,12 @@ En este orden, porque cada paso usa el anterior.
 | E146 | `gw-selector`: revisión antes de la rama protegida con diff trivial en `medium medium` (recogida P16.2) (`0.10.2`) | hecho (2026-12-05) |
 | E147 | Arreglos de la `/code-review` de E135-E146: `push.sh` limita el `fetch`, `next-id` con ids exactos, `changelog.py` con el preámbulo, matcher `*` en `doctor.py`, `branchCheck` como `push_scope`, merge-main con ficheros por borrar (`0.10.2`) | hecho (2026-12-05) |
 | E148 | Repaso de documentación de la `0.10.2`: `config.md` ES/EN al día con E135-E147 y entrada del CHANGELOG (`0.10.2`) | hecho (2026-12-06) |
+| E149 | Recogida de la `0.10.2` (`gw-harvest`, 19 proyectos): propuestas P1-P23 en `docs/proposals/2026-12-06-harvest-0.10.2.md` (`0.10.2`) | hecho (2026-12-06; aprobadas por el usuario) |
+| E150 | fricciones con el ledger sucio: `reviewed.sh`, `check.sh`, `merge-main.py`, `apply.py --update` y `pre-commit` no se niegan por un árbol cuyo único cambio es el ledger (P7 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
+| E151 | `clearAfterTask`: el aviso de arranque se calla mientras la sesión no llegue a `measure.minCalls` (P14 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
+| E152 | instalación y `doctor.py`: ignorar `__pycache__/` y `.claude/worktrees/`, `Refs:` de `merge-main.py`, `--no-track` y los avisos de `doctor.py` (P21 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
+| E153 | la marca de versión de `handoff.md` no choca al fusionar (verificar primero) (P22 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
+| E154 | alarma de arranque sin `CLAUDE_CODE_REMOTE` y `wholeReadPaths` por defecto con `.claude/gw.json` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
 
 ## `0.5.1` — parche
 
@@ -538,6 +544,16 @@ Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente men
 | E124 | `config.py doc <clave>`: la sección de una clave en `docs/es/config.md` o `docs/en/config.md` sin leer el archivo (`gw-opt-tokens` del bloque `0.10.1`, P4; usuario 2026-12-02; `0.11`) | pendiente |
 | E127 | Ledger de métricas fuera del árbol: las líneas nuevas van a `<git common dir>/gw/` y `merge-main.py` o `before-stop.py` las pasan al ledger versionado; clave para la ruta (retro de la `0.10.1`, P4; usuario 2026-12-02; `0.11`) | pendiente |
 | E128 | Aviso de `PreToolUse` cuando `push.sh` o `check.sh` van sin `run_in_background`; la lista de órdenes, una clave (retro de la `0.10.1`, P5; usuario 2026-12-02; `0.11`) | pendiente |
+| E155 | `apply.py` imprime el diff por palabras de `AGENTS.md`/`CLAUDE.md` fusionados (P3 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E156 | `gw-update` (partes minor): aviso de rama cortada de la de trabajo, check antes de aplicar y claves nuevas de `gw.json` en el dry run (P4 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E157 | `versionBranch` y `version.py open/close` (necesita ficha) (P5 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E158 | `handoff.py set-field` (P6 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E159 | `review-scope.py --unreviewed` y descartar lo traído de `main` (P10 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E160 | el aviso de las notas del dealer, en el arranque y en `gw-selector` (P12 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E161 | `gw-init` guarda la descripción del proyecto (P17 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E162 | avisos de `commit-msg` y `pre-push` (Siguiente, check en rojo, doble de `changeSize.block`) (P19 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E163 | gancho `PreToolUse` contra `mv`/`cp` hacia `/dev/` (P20 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E164 | desglose de conectores en `measure.py`, lectura de arranque con `recover.py --state` y aviso de `Read` sin `limit` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
 
 ## `1.0` — MMC 1, solo lectura
 
