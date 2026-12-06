@@ -13,6 +13,32 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versions: [S
 entry has `### ES` and `### EN`. The version lives only in `.claude-plugin/plugin.json`; CI checks it has an entry
 here.
 
+## [0.10.2] - 2026-12-06
+
+### ES
+
+- **Guarda de alcance en el `commit-msg` (E126):** `scope-guard.py` acepta los `## Files` de cualquier id de `Refs:`, corre desde el `commit-msg` con respaldo en el `pre-commit` y tolera ganchos de versiones mezcladas; barrido de sus leves C13.
+- **Arreglos de pruebas y CI (E130-E133):** `test_doctor` sin `make`, `test_merge_main` sin depender del idioma de git, `tests-for.py` cuenta las clases saltadas en `setUpClass` y el `pre-commit` pasa shellcheck (SC2016).
+- **Recogida (E129, E134):** `state.json` solo con el alias de los repos privados y `harvest.py` los guarda anonimizados; recogida de la `0.10.2` sobre los proyectos públicos (`docs/proposals/2026-12-04-harvest-0.10.2.md`).
+- **Revisión y subida (E135, E140, E145):** `review-scope.py` no cuenta lo traído de `main` al fusionar; `other-repo-read.py` no avisa de `review-scope.py --workflow`; `push.sh` acepta un remoto descendiente y deja `push: ok` al final.
+- **Cierre de turno y fusión (E136, E137):** `before-stop.py` calla el aviso del CI con un `ci-status.py --wait` en marcha o un CI más nuevo en verde; `merge-main.py` nombra lo que bloquea un merge abortado y no pide `--refs` con `commitRefs: false`.
+- **`gw-update` y skills (E138, E141, E142, E146):** `gw-update` usa `gw-worker` y `changelog.py` para el rango por idioma y conserva `branchCheck` en la propuesta de `AGENTS.md`; `gw-reviewer` y `/code-review` van por una sola vía con base y rama en el encargo; plantilla del encargo del dealer (trailers juntos, `Explore` en 350 palabras, escritor nuevo pasados ~100k); `gw-selector` revisa un diff trivial en `medium medium`.
+- **Ganchos y ids (E139, E143, E144):** `review-before-main` guarda cualquier servidor MCP de GitHub (`^mcp__.*github.*__`); `handoff.py next-id` lee los ids de todas las ramas y de `main`; `--init` ignora siempre `__pycache__/` y `.claude/worktrees/`.
+- **Revisión del bloque (E147):** arreglos de la `/code-review` de E135-E146 (`push.sh` limita el `fetch`, `next-id` con ids exactos, `changelog.py` con el preámbulo, matcher `*` en `doctor.py`, `branchCheck` como `push_scope`, merge-main con ficheros por borrar).
+- **Documentación (E148):** `docs/es/config.md` y `docs/en/config.md` al día con E135-E147.
+
+### EN
+
+- **Scope guard in the `commit-msg` (E126):** `scope-guard.py` accepts the `## Files` of any `Refs:` id, runs from the `commit-msg` with a fallback in the `pre-commit`, and tolerates mixed-version hooks; sweep of its minor C13 findings.
+- **Test and CI fixes (E130-E133):** `test_doctor` without `make`, `test_merge_main` independent of git's language, `tests-for.py` counts classes skipped in `setUpClass`, and the `pre-commit` passes shellcheck (SC2016).
+- **Harvest (E129, E134):** `state.json` holds only the alias of private repos and `harvest.py` stores them anonymized; `0.10.2` harvest over the public projects (`docs/proposals/2026-12-04-harvest-0.10.2.md`).
+- **Review and push (E135, E140, E145):** `review-scope.py` does not count what a merge of `main` brought in; `other-repo-read.py` does not warn about `review-scope.py --workflow`; `push.sh` accepts a descendant remote and prints `push: ok` last.
+- **Turn end and merge (E136, E137):** `before-stop.py` silences the CI warning when a `ci-status.py --wait` is running or a newer CI is green; `merge-main.py` names what blocks an aborted merge and does not ask for `--refs` with `commitRefs: false`.
+- **`gw-update` and skills (E138, E141, E142, E146):** `gw-update` uses `gw-worker` and `changelog.py` for the per-language range and keeps `branchCheck` in the `AGENTS.md` proposal; `gw-reviewer` and `/code-review` take one route with base and branch in the brief; dealer brief template (trailers together, `Explore` at 350 words, new writer past ~100k); `gw-selector` reviews a trivial diff at `medium medium`.
+- **Hooks and ids (E139, E143, E144):** `review-before-main` guards any GitHub MCP server (`^mcp__.*github.*__`); `handoff.py next-id` reads the ids of all branches and `main`; `--init` always ignores `__pycache__/` and `.claude/worktrees/`.
+- **Block review (E147):** fixes from the `/code-review` of E135-E146 (`push.sh` limits its `fetch`, `next-id` with exact ids, `changelog.py` keeps the intro, `*` matcher in `doctor.py`, `branchCheck` as `push_scope`, merge-main names files to be removed).
+- **Documentation (E148):** `docs/es/config.md` and `docs/en/config.md` up to date with E135-E147.
+
 ## [0.10.1] - 2026-12-02
 
 ### ES

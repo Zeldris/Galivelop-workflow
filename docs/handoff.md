@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-05 — E147: arreglos de la `/code-review` de E135-E146 (10 aceptados): `push.sh` limita el `fetch`, `next-id` con ids exactos y `WIP:`, `changelog.py` con preámbulo, matcher `*` en `doctor.py`, `branchCheck` vía `push_scope`, merge-main nombra «removed by merge», `<base>...<branch>` y diff trivial en el dealer
-2. 2026-12-05 — E142-E146 (recogida P9, P10, P13, P15, P16.2): plantilla del dealer (trailers juntos, `Explore` 350 palabras, escritor nuevo pasados ~100k), `next-id` con ids de todas las ramas y letra sola, `.gitignore` con `__pycache__/` y `.claude/worktrees/` (`commitRefs` ya coherente por E137), `push.sh` acepta remoto descendiente, `gw-selector` revisión trivial en `medium medium`
-3. 2026-12-05 — E141: una sola ruta de revisión, `gw-reviewer` con `/code-review`, base y rama en el encargo y rango revisado en la respuesta
-4. 2026-12-05 — E139: `review-before-main` guarda cualquier servidor MCP de GitHub (`^mcp__.*github.*__`) y su bloqueo por un cuerpo ilegible dice la salida
-5. 2026-12-05 — E138: gw-update (`gw-worker`, `changelog.py`, desvíos que remiten a `gw.json`) y `branchCheck` en la propuesta de `AGENTS.md`
+1. 2026-12-06 — E148: repaso de documentación de la `0.10.2` (`config.md` ES/EN con E135-E147) y entrada del CHANGELOG
+2. 2026-12-05 — E147: arreglos de la `/code-review` de E135-E146 (10 aceptados): `push.sh` limita el `fetch`, `next-id` con ids exactos y `WIP:`, `changelog.py` con preámbulo, matcher `*` en `doctor.py`, `branchCheck` vía `push_scope`, merge-main nombra «removed by merge», `<base>...<branch>` y diff trivial en el dealer
+3. 2026-12-05 — E142-E146 (recogida P9, P10, P13, P15, P16.2): plantilla del dealer (trailers juntos, `Explore` 350 palabras, escritor nuevo pasados ~100k), `next-id` con ids de todas las ramas y letra sola, `.gitignore` con `__pycache__/` y `.claude/worktrees/` (`commitRefs` ya coherente por E137), `push.sh` acepta remoto descendiente, `gw-selector` revisión trivial en `medium medium`
+4. 2026-12-05 — E141: una sola ruta de revisión, `gw-reviewer` con `/code-review`, base y rama en el encargo y rango revisado en la respuesta
+5. 2026-12-05 — E139: `review-before-main` guarda cualquier servidor MCP de GitHub (`^mcp__.*github.*__`) y su bloqueo por un cuerpo ilegible dice la salida
 
 ## Pendiente
 
