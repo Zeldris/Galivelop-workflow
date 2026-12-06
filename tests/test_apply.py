@@ -80,6 +80,19 @@ class Apply(unittest.TestCase):
         self.assertEqual(code, 0, out)
         return out
 
+    def test_e150_update_with_only_the_ledger_dirty_needs_no_stash(self):
+        p = self.p
+        self.applied()
+        p.run("git", "add", "-A")
+        p.run("git", "commit", "-qm", "base")
+        p.write("docs/metrics/ledger.jsonl", '{"a":1}\n')
+        p.run("git", "add", "docs/metrics/ledger.jsonl")
+        p.run("git", "commit", "-qm", "ledger")
+        p.write("docs/metrics/ledger.jsonl", '{"a":1}\n{"a":2}\n')  # tracked and dirty: the only dirt
+        out = self.applied("--update")
+        self.assertNotIn("stash", out)
+        self.assertEqual(p.read("docs/metrics/ledger.jsonl"), '{"a":1}\n{"a":2}\n')
+
     def test_fresh_apply_passes_doctor_and_is_idempotent(self):
         p = self.p
         out = self.applied()

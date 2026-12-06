@@ -4592,6 +4592,32 @@ class PreCommitLedger(Base):
         self.assertIn("a deletion is never staged for you", r.stderr)
         self.assertTrue(self.in_head(self.LEDGER))
 
+    def test_e150_a_ledger_that_loses_lines_goes_with_the_commit(self):
+        self.p.write(self.LEDGER, self.ROW * 3)
+        self.p.git("add", self.LEDGER); self.commit("--no-verify")
+        self.p.write(self.LEDGER, self.ROW)  # a rewrite that drops rows
+        self.work_change()
+        r = self.commit()
+        self.assertEqual(self.p.git("show", f"HEAD:{self.LEDGER}").stdout, self.ROW)
+        self.assertTrue(self.clean(self.LEDGER))
+
+    def test_e150_a_staged_ledger_that_loses_lines_alone_commits(self):
+        self.p.write(self.LEDGER, self.ROW * 3)
+        self.p.git("add", self.LEDGER); self.commit("--no-verify")
+        self.p.write(self.LEDGER, self.ROW)
+        self.p.git("add", self.LEDGER)
+        r = self.commit()
+        self.assertEqual(self.p.git("show", f"HEAD:{self.LEDGER}").stdout, self.ROW)
+
+    def test_e150_commit_a_with_a_ledger_that_loses_lines(self):
+        self.p.write(self.LEDGER, self.ROW * 3)
+        self.p.write("src/a.py", "a = 1\n")
+        self.p.git("add", ".", "-f"); self.commit("--no-verify")
+        self.p.write(self.LEDGER, self.ROW)
+        self.p.write("src/a.py", "a = 2\n")
+        self.commit("-a")
+        self.assertEqual(self.p.git("show", f"HEAD:{self.LEDGER}").stdout, self.ROW)
+
     def test_without_python3_it_fails_closed(self):
         bindir = self.tmp / "bin-no-python"
         bindir.mkdir()
