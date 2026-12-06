@@ -651,7 +651,7 @@ class ClearAfterTask(Base):  # E66: a task closed in the stretch with a long con
     def setUp(self):
         super().setUp()
         self.write_config({"roadmapFiles": [{"path": "docs/roadmap.md", "done": "done", "open": ["open"]}],
-                           "contextGuard": {"cutoff": 100000}})
+                           "contextGuard": {"cutoff": 100000}, "measure": {"minCalls": 2}})
         self.roadmap("open", "open", "start")
 
     def roadmap(self, e1, e2, message, extra=""):
@@ -706,6 +706,41 @@ class ClearAfterTask(Base):  # E66: a task closed in the stretch with a long con
                          "log up to date and everything pushed, do not chain the next task; ask the user for /clear in "
                          "one line (a long context is almost all the spend; the log is enough to resume), and answer a "
                          "\"next\" after a close the same way.")
+
+    def test_e151_silent_while_the_session_is_below_measure_minCalls(self):
+        self.roadmap("done", "open", "close E1")
+        self.write_config({"roadmapFiles": [{"path": "docs/roadmap.md", "done": "done", "open": ["open"]}],
+                           "contextGuard": {"cutoff": 100000}, "measure": {"minCalls": 3}})
+        self.assertIsNone(cg.clear_after_task(self.root, self.cfg(), self.session()))  # 2 calls < 3
+
+    def test_e151_speaks_at_minCalls_and_when_minCalls_is_off(self):
+        self.roadmap("done", "open", "close E1")
+        for given in (2, 0):
+            self.write_config({"roadmapFiles": [{"path": "docs/roadmap.md", "done": "done", "open": ["open"]}],
+                               "contextGuard": {"cutoff": 100000}, "measure": {"minCalls": given}})
+            self.assertEqual(cg.clear_after_task(self.root, self.cfg(), self.session())[0], ["E1"], given)
+
+    def test_e151_calls_count_only_after_the_last_boundary(self):
+        self.roadmap("done", "open", "close E1")
+        path = self.transcript([turn(10000, timestamp="2000-01-01T00:00:00Z"), turn(20000), BOUNDARY,
+                                turn(10000, timestamp="2000-01-02T00:00:00Z"), turn(40000)])
+        self.assertEqual(cg.stretch_calls(path), 2)
+        self.assertEqual(cg.stretch_calls(self.tmp / "missing.jsonl"), 0)
+
+    def test_e151_a_pushed_stretch_with_findings_asks_for_clear(self):
+        remote = self.tmp / "remote.git"
+        env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull)
+        git = ["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True, env=env)
+        subprocess.run(git + ["remote", "add", "origin", str(remote)], check=True, env=env)
+        (self.root / "f.txt").write_text("x")
+        subprocess.run(git + ["add", "-A"], check=True, env=env)
+        subprocess.run(git + ["commit", "-q", "-m", "fix(E1): review\n\nFindings: 2"], check=True, env=env)
+        self.assertIsNone(cg.clear_after_task(self.root, self.cfg(), self.session()))  # not pushed yet
+        subprocess.run(git + ["push", "-q", "-u", "origin", "HEAD"], check=True, env=env)
+        tasks, message, _ = cg.clear_after_task(self.root, self.cfg(), self.session())
+        self.assertEqual(len(tasks), 1)
+        self.assertIn("(Findings:) pushed in this stretch", message)
 
     def test_silent_below_the_growth_even_with_a_big_startup(self):
         self.roadmap("done", "open", "close E1")
