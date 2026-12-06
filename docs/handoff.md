@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | Fusionada la recogida local del 2026-12-06 (`ccr-d1e2d496-0vzck8`, 19 proyectos, propuestas aprobadas por el usuario): **E149** (recogida), **E150-E154** pendientes de la `0.10.2` (ledger sucio, `clearAfterTask`, instalación/`doctor.py`, marca de versión de `handoff.md`, alarma sin `CLAUDE_CODE_REMOTE` y `wholeReadPaths`), **E155-E164** a la `0.11`; el resto de lo aprobado ya estaba hecho en E136-E146. Hacer E150-E154, repaso de documentación y las tres fases; a `main` solo con confirmación del usuario. Después la `0.11` (E87-E92, E106-E112, E155-E164). Presupuesto de compactaciones: 2 |
+| Siguiente paso | **E165**: descartar el MMC en los docs (usuario, 2026-12-06: lo cubre `galivelop-ade`; tras la `0.11.0` va la `1.0.0` como base y se rehace el roadmap hasta la `2.0.0`; fases 7-10 = material de entrada), según la auditoría. Luego E150-E154, repaso de documentación y las tres fases; a `main` solo con confirmación del usuario. Después la `0.11` (E87-E92, E106-E112, E155-E164). Compactaciones: 2 |
 
 ### Fases
 
