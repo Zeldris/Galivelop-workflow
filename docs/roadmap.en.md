@@ -140,6 +140,7 @@ In this order, because each step uses the previous one.
 | E152 | install and `doctor.py`: ignore `__pycache__/` and `.claude/worktrees/`, `merge-main.py` `Refs:`, `--no-track` and the `doctor.py` warnings (P21 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
 | E153 | the `handoff.md` version mark does not clash on merge (check first) (P22 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
 | E154 | startup alarm without `CLAUDE_CODE_REMOTE` and default `wholeReadPaths` with `.claude/gw.json` (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E166 | optional GVSDealer integration (request `P-xva4sd`): `gvsd` key in `.claude/gw.json`; `session-start` shows the Inbox (`gvsd inbox --ack --json`, 15 s cap, never blocks); `gw-init` and `gw-update` install the skills (`gvsd skills install --json`); install hint with the tag (user 2026-12-06; `0.10.2`) | pending |
 | E165 | Drop the MMC in the docs: galivelop-ade covers it; after 0.11.0 comes 1.0.0 as the base and the roadmap up to 2.0.0 is redone (`0.10.2`) | pending |
 
 ## `0.5.1` — patch
