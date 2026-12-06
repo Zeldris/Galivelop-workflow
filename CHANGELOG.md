@@ -26,6 +26,7 @@ here.
 - **Ganchos y ids (E139, E143, E144):** `review-before-main` guarda cualquier servidor MCP de GitHub (`^mcp__.*github.*__`); `handoff.py next-id` lee los ids de todas las ramas y de `main`; `--init` ignora siempre `__pycache__/` y `.claude/worktrees/`.
 - **Revisión del bloque (E147):** arreglos de la `/code-review` de E135-E146 (`push.sh` limita el `fetch`, `next-id` con ids exactos, `changelog.py` con el preámbulo, matcher `*` en `doctor.py`, `branchCheck` como `push_scope`, merge-main con ficheros por borrar).
 - **Documentación (E148):** `docs/es/config.md` y `docs/en/config.md` al día con E135-E147.
+- **Recogida y MMC (E149, E165):** recogida local de 19 proyectos fusionada (`docs/proposals/2026-12-06-harvest-0.10.2.md`, P1-P23); el Management Center se descarta porque lo cubre galivelop-ade y la `1.0.0` pasa a ser la versión base.
 
 ### EN
 
@@ -38,6 +39,7 @@ here.
 - **Hooks and ids (E139, E143, E144):** `review-before-main` guards any GitHub MCP server (`^mcp__.*github.*__`); `handoff.py next-id` reads the ids of all branches and `main`; `--init` always ignores `__pycache__/` and `.claude/worktrees/`.
 - **Block review (E147):** fixes from the `/code-review` of E135-E146 (`push.sh` limits its `fetch`, `next-id` with exact ids, `changelog.py` keeps the intro, `*` matcher in `doctor.py`, `branchCheck` as `push_scope`, merge-main names files to be removed).
 - **Documentation (E148):** `docs/es/config.md` and `docs/en/config.md` up to date with E135-E147.
+- **Harvest and MMC (E149, E165):** local harvest of 19 projects merged (`docs/proposals/2026-12-06-harvest-0.10.2.md`, P1-P23); the Management Center is dropped because galivelop-ade covers it, and `1.0.0` becomes the base version.
 
 ## [0.10.1] - 2026-12-02
 
