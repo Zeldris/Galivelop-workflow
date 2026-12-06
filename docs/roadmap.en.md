@@ -119,6 +119,7 @@ In this order, because each step uses the previous one.
 | E131 | `test_merge_main`: the nothing-to-merge case no longer depends on the language of git (red on a Spanish machine; `0.10.2`) | done (2026-12-04) |
 | E132 | `tests-for.py`: a class skipped whole in `setUpClass` counts its tests, as in `test-run.py`, instead of rejecting the push with «a -k pattern missed» (`0.10.2`) | done (2026-12-04) |
 | E133 | `pre-commit`: shellcheck (SC2016) accepts the literal pattern it uses to find the `commit-msg` line; CI was red (`0.10.2`) | done (2026-12-04) |
+| E134 | Harvest of `0.10.2` (`gw-harvest`, 19 projects): proposals P1-P23 in `docs/proposals/2026-12-06-harvest-0.10.2.md` (`0.10.2`) | done (2026-12-06; proposals to decide) |
 
 ## `0.5.1` — patch
 
