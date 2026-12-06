@@ -236,6 +236,21 @@ class MergeMain(unittest.TestCase):
         self.assertEqual(self.git(self.work, "rev-parse", "HEAD"), head)
         self.assertFalse((self.work / "b.txt").exists())
 
+    def test_e150_an_agent_worktree_folder_is_not_a_change(self):
+        self.upstream()
+        self.put(self.work, ".claude/worktrees/agent-1/f.txt", "x\n")
+        self.put(self.work, LEDGER, '{"n":1}\n{"n":2}\n')
+        code, out = self.run_it()
+        self.assertEqual(code, 0, out)
+        self.assertIn("committed " + LEDGER, out)
+        self.assertTrue((self.work / "b.txt").is_file())
+
+    def test_e150_a_file_outside_the_worktrees_folder_still_counts(self):
+        self.put(self.work, ".claude/other/f.txt", "x\n")
+        code, out = self.run_it()
+        self.assertEqual(code, 1)
+        self.assertIn(".claude/other/f.txt", out)
+
     def test_untracked_file_counts_as_dirty(self):
         self.put(self.work, "new.txt", "x\n")
         code, out = self.run_it()

@@ -54,7 +54,7 @@ def git(root, *args, capture=True):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=capture, text=True, env=env)
 
 
-def dirty_paths(root):
+def dirty_paths(root, worktrees=()):
     """Repo-relative paths with uncommitted changes (staged, unstaged or untracked), or None when git fails."""
     res = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
     if res.returncode != 0:
@@ -67,7 +67,8 @@ def dirty_paths(root):
         i += 1
         if len(entry) < 4:
             continue
-        paths.append(entry[3:])
+        if not (entry.startswith("?? ") and posixpath.normpath(entry[3:]).startswith(worktrees)):  # E150: agents' worktrees are not changes
+            paths.append(entry[3:])
         if entry[0] in "RC":  # a rename lists the old path next
             i += 1
     return paths
@@ -137,6 +138,7 @@ def main(argv=None):
         commit_ledger = bool(metrics.get("commitLedger", True))
         commit_refs = bool(cfg.get("commitRefs", False))  # E137: false -> the ledger commit needs no task id
         spike_prefix = config.spike_prefix(cfg)
+        worktrees = tuple(w.rstrip("/") + "/" for w in config.modes(cfg)["carefulWorktrees"] if w.rstrip("/"))
     except config.ConfigError as exc:
         say(f"cannot read the config: {exc}; fix it: python3 {HERE / 'config.py'} validate")
         return 2
@@ -156,7 +158,7 @@ def main(argv=None):
             f"network, then run it again: python3 {Path(__file__).resolve()}")
         return 1
 
-    paths = dirty_paths(root)
+    paths = dirty_paths(root, worktrees)
     if paths is None:
         say(f"git status failed in {root}; is it a git repository? run: git -C {root} status")
         return 2
