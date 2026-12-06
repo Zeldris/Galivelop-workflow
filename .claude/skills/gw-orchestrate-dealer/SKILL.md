@@ -50,7 +50,7 @@ A read of more than ~200 lines, or a long output, in the main session is a chunk
    session or to global variables. Where `.claude/agents/gw-worker.md` exists, every chunk uses
    `subagent_type: gw-worker` with its rung as `model` and `effort` (the call's win over the definition's
    `sonnet low`), and every reviewer `subagent_type: gw-reviewer` (`.claude/agents/gw-reviewer.md`: `/code-review`
-   without MCP tools); a chunk that needs skills, web or MCP tools stays `general-purpose`. Both start with far less context than `general-purpose` (see the retros in `docs/records/`). `subagent-cap.py` reminds it. With `sonnet` in `models.disabled`, the call's `model` names the next rung (the definition's `sonnet` is denied). Fixes from a
+   without MCP tools); a chunk that needs skills, web or MCP tools stays `general-purpose`. `subagent-cap.py` reminds it. With `sonnet` in `models.disabled`, the call's `model` names the next rung (the definition's `sonnet` is denied). Fixes from a
    review go to `sonnet` too: the reviewer already closed the plan (where and what to change). The brief carries
    **pointers, not copies**: where the material is (the log row, the plan task, a doc, a commit, a file and
    function), never the pasted text. Template:
@@ -109,14 +109,15 @@ A read of more than ~200 lines, or a long output, in the main session is a chunk
    (its commit carries `Retries: <n>` for `metrics.py quality`); two failures, stop and tell the user. Chunks that
    depended on it are marked "cancelled: blocked by X" and listed to the user. For every subagent branch built in a
    worktree, **before merging it**, a subagent reviewer runs a short `/code-review` of its diff and returns only the
-   findings; nothing merges until they are fixed. The reviewer's brief carries `git diff --stat` and asks it to compare the
-   diff with the **contract**: the doc that describes it and the real callers outside the branch (grep on the working
-   branch), not the diff alone. Per-branch reviews miss cross-branch breaks (a script vs. its backend, a doc vs. its code,
-   two branches editing one rule). Findings come as `path:line | severity | anchor | problem. fix.` (anchor: a rule, a
-   `docs/tasks/<id>.md` criterion, a plan line or a demonstrated failure; none: «Observations», no severity). It also asks
-   it to flag data that expire (versions, prices, quotas, limits of an outside service) written without date and source, and
-   to write its findings to a file outside the tree (scratchpad, or `"$(git rev-parse --git-dir)/review.md"`) as well as
-   replying: a compaction or handover loses them, and fix briefs and minor ones for `log` come from that file. The fixes go
+   findings; nothing merges until they are fixed. The reviewer's brief carries `git diff --stat`, the base and branch to
+   pass `/code-review` (it checks the diff range first) and asks it to compare the diff with the **contract**: the doc
+   that describes it and the real callers outside the branch (grep on the working branch), not the diff alone.
+   Per-branch reviews miss cross-branch breaks (a script vs. its backend, a doc vs. its code, two branches editing one
+   rule). Findings come as `path:line | severity | anchor | problem. fix.` (anchor: a rule, a `docs/tasks/<id>.md`
+   criterion, a plan line or a demonstrated failure; none: «Observations», no severity). It also asks it to flag data
+   that expire (versions, prices, quotas, limits of an outside service) written without date and source, and to reply
+   with its findings, writing no file (the harness blocks a subagent's report files): you save them to the scratchpad (or
+   `"$(git rev-parse --git-dir)/review.md"`) and to `pendingFile`/`log`; fix briefs come from that file. The fixes go
    back to **the subagent that wrote the chunk** (SendMessage to its id): it still holds the context, and a fresh subagent
    per round pays the startup and the rediscovery again. After the merge (`merge-branch.sh` removes the worktree) they go to
    a new subagent with the findings file's path. Log what comes back: `FOUND` and `TOOLS` into `log` (or the project's records). `QUESTIONS` go to the user as
@@ -132,9 +133,9 @@ A read of more than ~200 lines, or a long output, in the main session is a chunk
 - **Code from a subagent gets its own review:** every chunk that changes code (always the hooks, push/merge guards
   and the scripts they call; also code a subagent commits on the working branch, not only worktree branches)
   passes a short `/code-review` by a reviewer subagent as soon as the chunk returns, before the next chunk starts
-  (commit it first, as `WIP:` if needed). The reviewer compares the diff with the contract (step 3); its fixes land
-  before moving on. If the whole-branch review follows right away and is decided, the last block skips its own.
-- **`/code-review` is not wrapped in a reviewer subagent:** the command already runs its own agents; run it as is.
+  (commit it first, as `WIP:` if needed), compared with the contract (step 3); its fixes land before moving on. If the
+  whole-branch review follows right away and is decided, the last block skips its own.
+- **One way to review (E135):** every reviewer is a `gw-reviewer` running `/code-review` as is: never wrapped in a generic subagent, and never launching another reviewer inside itself.
 - **Before the PR, only what matters:** fix what is serious or medium, and what the fix itself breaks; log the minor
   findings in the pending file (`pendingFile`, else `log`), not reviewed again in this PR (`/code-review --max-findings
   all` lists them), or every fix brings new findings and the PR never ends. Its fixes are dealt too (next rule); only a
@@ -188,8 +189,7 @@ A read of more than ~200 lines, or a long output, in the main session is a chunk
   once the limit resets; it continues from its transcript (a new one would redo the work). Commit its partial work as
   `WIP:` meanwhile.
 - **Intermediate state stays out of git:** dumps, screenshots, scratch logs and bench outputs go to a scratch folder
-  (or a path in `.gitignore`); only results, tests and the log are committed. Each subagent gets its own
-  `{scratch}/<id>-<topic>/` (like its branch): in a shared folder an agent overwrote another's files.
+  (or an ignored path); only results, tests and the log are committed. Each subagent gets its own `{scratch}/<id>-<topic>/`.
 - **Measure:** `/gw-opt-tokens` before each PR compares context, compactions and model split; if they do not fall, dealing stays here.
 - **A batch of approved rows is dealt, not worked inline:** the rows of an approved proposal or a findings list go
   one per subagent (or 2 small related rows), in series on the working branch, each reviewed as in step 3. A row the

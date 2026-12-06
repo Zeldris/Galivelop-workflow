@@ -121,7 +121,7 @@ En este orden, porque cada paso usa el anterior.
 | E132 | `tests-for.py`: una clase saltada entera en `setUpClass` cuenta sus tests, como en `test-run.py`, y no rechaza la subida con «a -k pattern missed» (`0.10.2`) | hecho (2026-12-04) |
 | E133 | `pre-commit`: shellcheck (SC2016) acepta el patrón literal con el que busca la línea del `commit-msg`; el CI estaba en rojo (`0.10.2`) | hecho (2026-12-04) |
 | E134 | Recogida de la `0.10.2` (`gw-harvest`, 19 proyectos): propuestas P1-P23 en `docs/proposals/2026-12-06-harvest-0.10.2.md` (`0.10.2`) | hecho (2026-12-06; propuestas por decidir) |
-| E135 | `gw-orchestrate-dealer`: una sola vía para `/code-review` (línea 52 frente a 137), el revisor devuelve los hallazgos en la respuesta y `gw-selector` y la plantilla se alinean (P1 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
+| E135 | `gw-orchestrate-dealer`: una sola vía para `/code-review` (línea 52 frente a 137), el revisor devuelve los hallazgos en la respuesta y `gw-selector` y la plantilla se alinean (P1 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) |hecho (2026-12-06) |
 | E136 | `other-repo-read.py` exceptúa `review-scope.py --workflow <repo del flujo>` (P2 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
 | E137 | fricciones con el ledger sucio: `reviewed.sh`, `check.sh`, `merge-main.py`, `apply.py --update` y `pre-commit` no se niegan por un árbol cuyo único cambio es el ledger (P7 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
 | E138 | `before-stop.py` no pide esperar al CI si hay uno posterior en verde, ya corre un `--wait` o el commit solo toca contenido (P8 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |

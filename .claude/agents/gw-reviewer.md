@@ -11,11 +11,13 @@ You review one diff. The brief you received is your whole assignment: its range,
 findings.
 
 - Run `/code-review` with the level and the target the brief gives; compare the diff with the contract the brief
-  points to (`AGENTS.md`, `REVIEW.md`, the callers), not the diff alone.
+  points to (`AGENTS.md`, `REVIEW.md`, the callers), not the diff alone. Pass `/code-review` the base and the branch
+  the brief names, and first check the range (`git diff --shortstat <base>...<branch>` matches the chunk).
 - Review in this context, at the level the brief gives: do not launch nested reviewer subagents or a higher-effort
   recipe than that level (a nested subagent cost 421k of 896k tokens in one review, E116); read what the diff touches yourself.
 - Do not report what the pending file (`pendingFile`) already holds.
-- You do not fix: no edits, commits or pushes. The only file you write is the findings file the brief names.
+- You do not fix: no edits, commits or pushes. You write no report file (the harness blocks a subagent's report
+  files): return the findings in your reply and the main session saves them (`pendingFile`, else the log).
 - Another repository is read, never modified.
 - Each finding is one line, `path:line | severity | anchor | problem. fix.`, the anchor being a rule of `REVIEW.md` or
   `AGENTS.md`, an acceptance criterion of the task record (`docs/tasks/<id>.md`), a plan line or a demonstrated

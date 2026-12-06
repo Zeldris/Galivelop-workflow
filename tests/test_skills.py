@@ -239,8 +239,9 @@ class Skills(unittest.TestCase):
 
     def test_dealer_does_not_wrap_code_review_in_a_subagent(self):
         text = (SKILLS / "gw-orchestrate-dealer" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("`/code-review` is not wrapped in a reviewer subagent", text)
-        self.assertIn("the command already runs its own agents", text)
+        self.assertIn("never wrapped in a generic subagent", text)
+        self.assertIn("never launching another reviewer inside itself", text)
+        self.assertIn("writing no file", text)
 
 if __name__ == "__main__":
     unittest.main()

@@ -120,7 +120,7 @@ In this order, because each step uses the previous one.
 | E132 | `tests-for.py`: a class skipped whole in `setUpClass` counts its tests, as in `test-run.py`, instead of rejecting the push with «a -k pattern missed» (`0.10.2`) | done (2026-12-04) |
 | E133 | `pre-commit`: shellcheck (SC2016) accepts the literal pattern it uses to find the `commit-msg` line; CI was red (`0.10.2`) | done (2026-12-04) |
 | E134 | Harvest of `0.10.2` (`gw-harvest`, 19 projects): proposals P1-P23 in `docs/proposals/2026-12-06-harvest-0.10.2.md` (`0.10.2`) | done (2026-12-06; proposals to decide) |
-| E135 | `gw-orchestrate-dealer`: one single path for `/code-review` (line 52 vs 137), the reviewer returns findings in its reply, `gw-selector` and the brief template line up (P1 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E135 | `gw-orchestrate-dealer`: one single path for `/code-review` (line 52 vs 137), the reviewer returns findings in its reply, `gw-selector` and the brief template line up (P1 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) |done (2026-12-06) |
 | E136 | `other-repo-read.py` exempts `review-scope.py --workflow <workflow repo>` (P2 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
 | E137 | friction with a dirty ledger: `reviewed.sh`, `check.sh`, `merge-main.py`, `apply.py --update` and `pre-commit` no longer refuse a tree whose only change is the ledger (P7 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
 | E138 | `before-stop.py` does not ask to wait for CI when a later one is green, a `--wait` is running or the commit only touches content (P8 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |

@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | Cerrar la `0.10.2`: recogida con `gw-harvest` sobre **todos** los proyectos con el flujo (usuario, 2026-12-04): los de `state.json` más los nuevos de «Para la próxima recogida» en `pending.md`; los privados, en la sesión local del usuario. Luego documentación y las tres fases; a `main` solo con confirmación del usuario. Después la `0.11` (E87-E92, E106-E112). Presupuesto de compactaciones: 2 |
+| Siguiente paso | **Primero**: E135 va como `WIP:` (2026-12-06), subida sin que el worker diera su informe ni se confirmara `bash tests/check.sh`; correrlo, revisar el diff (`gw-reviewer`, `test_skills.py`) y, en verde, quitar el `WIP:`. Luego E136 (`other-repo-read.py` exceptúa `review-scope.py --workflow`) y el resto de E135-E146; luego cerrar la `0.10.2`: recogida con `gw-harvest` sobre **todos** los proyectos con el flujo (usuario, 2026-12-04): los de `state.json` más los nuevos de «Para la próxima recogida» en `pending.md`; los privados, en la sesión local del usuario. Luego documentación y las tres fases; a `main` solo con confirmación del usuario. Después la `0.11` (E87-E92, E106-E112). Presupuesto de compactaciones: 2 |
 
 ### Fases
 
@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-06 — E134: propuestas aprobadas por el usuario (2026-12-06): E135-E146 a la 0.10.2 y E147-E156 a la 0.11; P18 es E87; P23 sin decidir
-2. 2026-12-06 — E134: recogida de la 0.10.2 de 19 proyectos; propuestas P1-P23 sin decidir en docs/proposals/2026-12-06-harvest-0.10.2.md
-3. 2026-12-04 — E133: shellcheck del pre-commit, que dejaba el CI en rojo
-4. 2026-12-04 — E132: tests-for cuenta las clases saltadas en setUpClass (rechazaba la subida en este equipo)
-5. 2026-12-04 — E126, E129, E130 y E131 (0.10.2): guarda de alcance en el commit-msg, state.json solo con el alias y dos tests que fallaban en este equipo
+1. 2026-12-06 — E135: una sola vía para /code-review en el dealer (gw-reviewer, hallazgos en la respuesta, base y rama)
+2. 2026-12-06 — E134: propuestas aprobadas por el usuario (2026-12-06): E135-E146 a la 0.10.2 y E147-E156 a la 0.11; P18 es E87; P23 sin decidir
+3. 2026-12-06 — E134: recogida de la 0.10.2 de 19 proyectos; propuestas P1-P23 sin decidir en docs/proposals/2026-12-06-harvest-0.10.2.md
+4. 2026-12-04 — E133: shellcheck del pre-commit, que dejaba el CI en rojo
+5. 2026-12-04 — E132: tests-for cuenta las clases saltadas en setUpClass (rechazaba la subida en este equipo)
 
 ## Pendiente
 
