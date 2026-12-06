@@ -72,7 +72,7 @@ $changed
   dirty="$dirty$changed
 "
 done <<EOF2
-$(git diff-index --name-only HEAD -- 2>/dev/null)
+$(git update-index -q --refresh 2>/dev/null; git diff-index --name-only HEAD -- 2>/dev/null)
 EOF2
 if [ -n "$dirty" ]; then
   git status --short --untracked-files=no >&2
