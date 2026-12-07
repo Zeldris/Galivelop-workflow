@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# galivelop-workflow v0.10.1
+# galivelop-workflow v0.10.2
 """Optional GVSDealer integration (E166), off unless `gvsd.enabled` is true in .claude/gw.json.
 
   python3 gvsd.py inbox           # SessionStart: `gvsd inbox --json`, one line per item, then `--ack` once printed; never fails

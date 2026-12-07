@@ -1,4 +1,4 @@
-<!-- galivelop-workflow v0.10.1 -->
+<!-- galivelop-workflow v0.10.2 -->
 # Log (hand-off)
 
 > Read it whole at the start of every session. What is not pushed does not exist: commit + push at every stable
