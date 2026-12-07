@@ -308,6 +308,17 @@ class MergeMain(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("--refs <id>", out)
 
+    def test_branch_tracking_the_protected_one_is_warned_about(self):
+        # E152 (P21): a bare `git push` of a branch that tracks origin/main would aim at main
+        self.git(self.work, "checkout", "-q", "-b", "topic")
+        self.git(self.work, "branch", "--set-upstream-to=origin/main")
+        code, out = self.run_it()
+        self.assertIn("tracks origin/main", out)
+        self.assertIn("git branch --unset-upstream", out)
+        self.assertIn("--no-track origin/main", out)
+        self.git(self.work, "branch", "--unset-upstream")
+        self.assertNotIn("tracks origin/main", self.run_it()[1])
+
     # E137 point 2: commitRefs false needs no task id for the ledger commit
     def fresh_history(self, **cfg):
         self.put(self.work, ".claude/gw.json", json.dumps(self.config(**cfg)))

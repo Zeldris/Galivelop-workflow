@@ -35,6 +35,12 @@ sesiones en la nube, que no cargan plugins declarados en el repo.
    debajo de esa línea las excepciones (`!.claude/gw/`, `!.claude/gw.json`, `!.claude/settings.json`,
    `!.claude/skills/`) y comprueba con `git check-ignore -v <ruta>` que ninguna sale ignorada. `doctor.py` lo da por
    `FAIL` (`ignored`) con las líneas exactas si se olvida.
+5. **Un entorno por repo** (E152): el gancho de inicio (`SessionStart`) corre solo si la sesión se abre desde la carpeta
+   de **un** repo con el flujo. Con dos repos en la misma sesión o entorno, no corre en ninguno: abre una sesión por
+   repo.
+6. **Rama de trabajo sin seguimiento de la protegida:** crea las ramas con
+   `git switch -c <rama> --no-track origin/<protegida>`; sin `--no-track`, `git push` sin argumentos apuntaría a la
+   protegida. `merge-main.py` lo avisa si la rama actual sigue a `origin/<protegida>`.
 
 Criterio de fin: puedes ejecutar `python3 <flujo>/scripts/apply.py --help` y `git -C <proyecto> status` sin error.
 

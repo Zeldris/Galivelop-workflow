@@ -35,6 +35,12 @@ which do not load plugins declared in the repo.
    Before copying, add the exceptions below that line (`!.claude/gw/`, `!.claude/gw.json`, `!.claude/settings.json`,
    `!.claude/skills/`) and check with `git check-ignore -v <path>` that none is still ignored. `doctor.py` reports it
    as a `FAIL` (`ignored`) with the exact lines if forgotten.
+5. **One environment per repo** (E152): the start hook (`SessionStart`) runs only when the session is opened from the
+   folder of **one** repo with the workflow. With two repos in the same session or environment it runs in neither: open
+   one session per repo.
+6. **Work branch that does not track the protected one:** create branches with
+   `git switch -c <branch> --no-track origin/<protected>`; without `--no-track`, a bare `git push` would aim at the
+   protected branch. `merge-main.py` warns when the current branch tracks `origin/<protected>`.
 
 Done when: `python3 <workflow>/scripts/apply.py --help` and `git -C <project> status` run without error.
 
