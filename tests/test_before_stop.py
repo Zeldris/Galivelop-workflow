@@ -1330,6 +1330,7 @@ class ClearAfterTask(Base):  # E66: blocks once per closed task when the stretch
             shutil.copy2(ROOT / "scripts" / name, self.p.scripts / name)
         cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
         cfg["contextGuard"] = {"cutoff": 100000}
+        cfg["measure"] = {"minCalls": 2}  # E151: the notice stays silent below measure.minCalls calls
         cfg["roadmapFiles"] = [{"path": "docs/roadmap.md", "done": "done", "open": ["open"]}]
         self.p.write(".claude/gw.json", json.dumps(cfg))
         self.p.write("docs/roadmap.md", "| Id | Task | Status |\n|---|---|---|\n| E1 | one | open |\n")
