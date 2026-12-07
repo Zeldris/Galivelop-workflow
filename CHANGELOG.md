@@ -27,6 +27,7 @@ here.
 - **Revisión del bloque (E147):** arreglos de la `/code-review` de E135-E146 (`push.sh` limita el `fetch`, `next-id` con ids exactos, `changelog.py` con el preámbulo, matcher `*` en `doctor.py`, `branchCheck` como `push_scope`, merge-main con ficheros por borrar).
 - **Documentación (E148):** `docs/es/config.md` y `docs/en/config.md` al día con E135-E147.
 - **Recogida y MMC (E149, E165):** recogida local de 19 proyectos fusionada (`docs/proposals/2026-12-06-harvest-0.10.2.md`, P1-P23); el Management Center se descarta porque lo cubre galivelop-ade y la `1.0.0` pasa a ser la versión base.
+- **Fricciones de los scripts y alarma (E150-E154):** un árbol cuyo único cambio es el ledger no frena `reviewed.sh`, `check.sh` ni `merge-main.py`; `clearAfterTask` espera a `measure.minCalls`; `doctor.py` y `merge-main.py` avisan de más casos (`--no-track`, filas de bitácora ya fusionadas); `merge-main.py` resuelve solo el conflicto de la marca de versión de la bitácora; la alarma de bucle mide solo la parte controlable y `wholeReadPaths` vigila `.claude/gw.json` (`contextGuard.remoteSystemAdvice`).
 
 ### EN
 
@@ -40,6 +41,7 @@ here.
 - **Block review (E147):** fixes from the `/code-review` of E135-E146 (`push.sh` limits its `fetch`, `next-id` with exact ids, `changelog.py` keeps the intro, `*` matcher in `doctor.py`, `branchCheck` as `push_scope`, merge-main names files to be removed).
 - **Documentation (E148):** `docs/es/config.md` and `docs/en/config.md` up to date with E135-E147.
 - **Harvest and MMC (E149, E165):** local harvest of 19 projects merged (`docs/proposals/2026-12-06-harvest-0.10.2.md`, P1-P23); the Management Center is dropped because galivelop-ade covers it, and `1.0.0` becomes the base version.
+- **Script frictions and alarm (E150-E154):** a tree whose only change is the ledger no longer stops `reviewed.sh`, `check.sh` or `merge-main.py`; `clearAfterTask` waits for `measure.minCalls`; `doctor.py` and `merge-main.py` warn in more cases (`--no-track`, log rows already merged); `merge-main.py` resolves on its own the conflict of the log's version mark; the loop alarm measures only the controllable part and `wholeReadPaths` watches `.claude/gw.json` (`contextGuard.remoteSystemAdvice`).
 
 ## [0.10.1] - 2026-12-02
 

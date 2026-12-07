@@ -135,11 +135,11 @@ In this order, because each step uses the previous one.
 | E147 | Fixes from the `/code-review` of E135-E146: `push.sh` limits its `fetch`, `next-id` with exact ids, `changelog.py` keeps the intro, `*` matcher in `doctor.py`, `branchCheck` as `push_scope`, merge-main names files to be removed (`0.10.2`) | done (2026-12-05) |
 | E148 | `0.10.2` documentation review: `config.md` ES/EN up to date with E135-E147 and the CHANGELOG entry (`0.10.2`) | done (2026-12-06) |
 | E149 | Harvest of `0.10.2` (`gw-harvest`, 19 projects): proposals P1-P23 in `docs/proposals/2026-12-06-harvest-0.10.2.md` (`0.10.2`) | done (2026-12-06; approved by the user) |
-| E150 | friction with a dirty ledger: `reviewed.sh`, `check.sh`, `merge-main.py`, `apply.py --update` and `pre-commit` no longer refuse a tree whose only change is the ledger (P7 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
-| E151 | `clearAfterTask`: the startup notice stays quiet until the session reaches `measure.minCalls` (P14 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
-| E152 | install and `doctor.py`: ignore `__pycache__/` and `.claude/worktrees/`, `merge-main.py` `Refs:`, `--no-track` and the `doctor.py` warnings (P21 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
-| E153 | the `handoff.md` version mark does not clash on merge (check first) (P22 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
-| E154 | startup alarm without `CLAUDE_CODE_REMOTE` and default `wholeReadPaths` with `.claude/gw.json` (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) | pending |
+| E150 | friction with a dirty ledger: `reviewed.sh`, `check.sh`, `merge-main.py`, `apply.py --update` and `pre-commit` no longer refuse a tree whose only change is the ledger (P7 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) || done (2026-12-07) |
+| E151 | `clearAfterTask`: the startup notice stays quiet until the session reaches `measure.minCalls` (P14 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) || done (2026-12-07) |
+| E152 | install and `doctor.py`: ignore `__pycache__/` and `.claude/worktrees/`, `merge-main.py` `Refs:`, `--no-track` and the `doctor.py` warnings (P21 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) || done (2026-12-07) |
+| E153 | the `handoff.md` version mark does not clash on merge (check first) (P22 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) || done (2026-12-07) |
+| E154 | startup alarm without `CLAUDE_CODE_REMOTE` and default `wholeReadPaths` with `.claude/gw.json` (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) || done (2026-12-07) |
 | E166 | optional GVSDealer integration (request `P-xva4sd`): `gvsd` key in `.claude/gw.json`; `session-start` shows the Inbox (`gvsd inbox --ack --json`, 15 s cap, never blocks); `gw-init` and `gw-update` install the skills (`gvsd skills install --json`); install hint with the tag (user 2026-12-06; `0.10.2`) | pending |
 | E165 | Drop the MMC in the docs: galivelop-ade covers it; after 0.11.0 comes 1.0.0 as the base and the roadmap up to 2.0.0 is redone (`0.10.2`) | pending |
 

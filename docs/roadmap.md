@@ -136,11 +136,11 @@ En este orden, porque cada paso usa el anterior.
 | E147 | Arreglos de la `/code-review` de E135-E146: `push.sh` limita el `fetch`, `next-id` con ids exactos, `changelog.py` con el preámbulo, matcher `*` en `doctor.py`, `branchCheck` como `push_scope`, merge-main con ficheros por borrar (`0.10.2`) | hecho (2026-12-05) |
 | E148 | Repaso de documentación de la `0.10.2`: `config.md` ES/EN al día con E135-E147 y entrada del CHANGELOG (`0.10.2`) | hecho (2026-12-06) |
 | E149 | Recogida de la `0.10.2` (`gw-harvest`, 19 proyectos): propuestas P1-P23 en `docs/proposals/2026-12-06-harvest-0.10.2.md` (`0.10.2`) | hecho (2026-12-06; aprobadas por el usuario) |
-| E150 | fricciones con el ledger sucio: `reviewed.sh`, `check.sh`, `merge-main.py`, `apply.py --update` y `pre-commit` no se niegan por un árbol cuyo único cambio es el ledger (P7 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E151 | `clearAfterTask`: el aviso de arranque se calla mientras la sesión no llegue a `measure.minCalls` (P14 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E152 | instalación y `doctor.py`: ignorar `__pycache__/` y `.claude/worktrees/`, `Refs:` de `merge-main.py`, `--no-track` y los avisos de `doctor.py` (P21 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E153 | la marca de versión de `handoff.md` no choca al fusionar (verificar primero) (P22 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E154 | alarma de arranque sin `CLAUDE_CODE_REMOTE` y `wholeReadPaths` por defecto con `.claude/gw.json` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
+| E150 | fricciones con el ledger sucio: `reviewed.sh`, `check.sh`, `merge-main.py`, `apply.py --update` y `pre-commit` no se niegan por un árbol cuyo único cambio es el ledger (P7 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E151 | `clearAfterTask`: el aviso de arranque se calla mientras la sesión no llegue a `measure.minCalls` (P14 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E152 | instalación y `doctor.py`: ignorar `__pycache__/` y `.claude/worktrees/`, `Refs:` de `merge-main.py`, `--no-track` y los avisos de `doctor.py` (P21 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E153 | la marca de versión de `handoff.md` no choca al fusionar (verificar primero) (P22 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E154 | alarma de arranque sin `CLAUDE_CODE_REMOTE` y `wholeReadPaths` por defecto con `.claude/gw.json` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
 | E166 | integración opcional con GVSDealer (petición `P-xva4sd`): clave `gvsd` en `.claude/gw.json`; `session-start` muestra el Buzón (`gvsd inbox --ack --json`, tope 15 s, nunca bloquea); `gw-init` y `gw-update` instalan las skills (`gvsd skills install --json`); pista de instalación con la etiqueta (usuario 2026-12-06; `0.10.2`) | pendiente |
 | E165 | Descartar el MMC en los docs: lo cubre galivelop-ade; tras la 0.11.0 viene la 1.0.0 como base y se rehace el roadmap hasta la 2.0.0 (`0.10.2`) | pendiente |
 
