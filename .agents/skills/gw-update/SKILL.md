@@ -127,6 +127,9 @@ user from the tables and opens a file only for a row in doubt.
    of the project's own outside `.claude/gw/` (a script or folder it defines under that name) is not renamed: leave it
    and say so. `legacyNames: false` turns the list off.
 6. `apply.py` already set `version` in `.claude/gw.json` (step 4.1); check it says Y once the proposals are reviewed.
+7. GVSDealer (optional, E166): when `python3 .claude/gw/scripts/config.py get gvsd.enabled` prints `true`, run
+   `python3 .claude/gw/scripts/gvsd.py skills-install` (`gvsd skills install --json`: `gvsd-send` and `gvsd-inbox` in
+   `.claude/skills/`, idempotent). A `conflict` or a missing `gvsd` is a one-line warning: tell the user and go on.
 
 ## 5. Check and commit
 

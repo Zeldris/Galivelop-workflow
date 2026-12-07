@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+import waits
 from pathlib import Path
 
 from test_hooks import BASE_CONFIG, ROOT
@@ -72,7 +73,7 @@ class Base(unittest.TestCase):
         env = dict(os.environ, PATH=str(self.bin) + os.pathsep + "/usr/bin" + os.pathsep + "/bin",
                    FAKE_GVSD=mode, FAKE_LOG=str(self.log))
         r = subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "gvsd.py"), "--root", str(self.repo), command],
-                           capture_output=True, text=True, env=env, timeout=60)
+                           capture_output=True, text=True, env=env, timeout=waits.timeout(60))
         return r.returncode, r.stdout
 
 
@@ -212,7 +213,7 @@ class SessionStartLine(Base):
         shutil.copytree(ROOT / "schema", self.repo / ".claude" / "gw" / "schema")
         env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ["PATH"], FAKE_GVSD="", FAKE_LOG=str(self.log))
         r = subprocess.run(["bash", str(scripts / "session-start.sh")], capture_output=True, text=True, env=env,
-                           cwd=str(self.repo), stdin=subprocess.DEVNULL, timeout=120)
+                           cwd=str(self.repo), stdin=subprocess.DEVNULL, timeout=waits.timeout(120))
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("gvsd inbox: P-abc123", r.stdout)
         self.assertIn("gvsd inbox: N-def456", r.stdout)

@@ -28,6 +28,7 @@ here.
 - **Documentación (E148):** `docs/es/config.md` y `docs/en/config.md` al día con E135-E147.
 - **Recogida y MMC (E149, E165):** recogida local de 19 proyectos fusionada (`docs/proposals/2026-12-06-harvest-0.10.2.md`, P1-P23); el Management Center se descarta porque lo cubre galivelop-ade y la `1.0.0` pasa a ser la versión base.
 - **Fricciones de los scripts y alarma (E150-E154):** un árbol cuyo único cambio es el ledger no frena `reviewed.sh`, `check.sh` ni `merge-main.py`; `clearAfterTask` espera a `measure.minCalls`; `doctor.py` y `merge-main.py` avisan de más casos (`--no-track`, filas de bitácora ya fusionadas); `merge-main.py` resuelve solo el conflicto de la marca de versión de la bitácora; la alarma de bucle mide solo la parte controlable y `wholeReadPaths` vigila `.claude/gw.json` (`contextGuard.remoteSystemAdvice`).
+- **Integración opcional con GVSDealer (E166, petición `P-xva4sd`):** clave `gvsd` en `.claude/gw.json` (apagada por defecto; `timeoutSeconds`, `installRef`, `fieldMaxChars`); `scripts/gvsd.py inbox` muestra el Buzón en `session-start` (`gvsd inbox --ack --json`, tope real que mata también a los procesos hijos, campos saneados, nunca bloquea) y `skills-install` lo usan `gw-init` y `gw-update`; sin `gvsd`, pista de instalación con la etiqueta.
 
 ### EN
 
@@ -42,6 +43,7 @@ here.
 - **Documentation (E148):** `docs/es/config.md` and `docs/en/config.md` up to date with E135-E147.
 - **Harvest and MMC (E149, E165):** local harvest of 19 projects merged (`docs/proposals/2026-12-06-harvest-0.10.2.md`, P1-P23); the Management Center is dropped because galivelop-ade covers it, and `1.0.0` becomes the base version.
 - **Script frictions and alarm (E150-E154):** a tree whose only change is the ledger no longer stops `reviewed.sh`, `check.sh` or `merge-main.py`; `clearAfterTask` waits for `measure.minCalls`; `doctor.py` and `merge-main.py` warn in more cases (`--no-track`, log rows already merged); `merge-main.py` resolves on its own the conflict of the log's version mark; the loop alarm measures only the controllable part and `wholeReadPaths` watches `.claude/gw.json` (`contextGuard.remoteSystemAdvice`).
+- **Optional GVSDealer integration (E166, request `P-xva4sd`):** `gvsd` key in `.claude/gw.json` (off by default; `timeoutSeconds`, `installRef`, `fieldMaxChars`); `scripts/gvsd.py inbox` shows the Inbox in `session-start` (`gvsd inbox --ack --json`, a real cap that also kills child processes, sanitized fields, never blocks) and `gw-init` and `gw-update` use `skills-install`; without `gvsd`, an install hint with the tag.
 
 ## [0.10.1] - 2026-12-02
 

@@ -32,7 +32,7 @@ recogerlos. Un proyecto que era privado y ya es público sigue con su alias de `
 - [ ] `0.11` · **recogida 0.10.2 P14**: clave `branchPrefix` para las ramas de sesión de la plantilla de `AGENTS.md` ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
 - [ ] `0.11` · **recogida 0.10.2 P16.1, .3-.5**: `questions.py amend`; `Siguiente:` frente al «Siguiente paso» de la bitácora; guarda de `mv`/`cp` a `/dev/`; conectores MCP del arranque en `metrics.py`, solo si el transcript lo deja medir ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
 - [ ] `0.10.2` · **alias `private-project-8`** (usuario, 2026-12-04): añadir a `anonymize` de `gw.local.json` y de `GW_LOCAL_JSON` del entorno de la nube el privado que nombra `portal-galivelop`.
-- [ ] `0.10.2` · **aviso al portal** (usuario, 2026-12-06): el *management center* (MMC) lo sustituye galivelop-ade (E165 ya lo descartó en este repo). Portal-Galivelop tiene que reflejarlo en su documentación y plan; desde aquí no se modifica (otro repo): se le hace llegar como Petición con `gvsd-send` una vez hecha E166 (preferido; hace falta `gvsd` y escritura en `Zeldris/gvsd-data`), o en una sesión abierta en ese repo (con lo de E165 como fuente), o en la próxima recogida/actualización del flujo, y aquí se tacha cuando el usuario confirme que llegó.
+- [ ] `0.10.2` · Related: E166 · **aviso al portal** (usuario, 2026-12-06): el *management center* (MMC) lo sustituye galivelop-ade (E165 ya lo descartó en este repo). Portal-Galivelop tiene que reflejarlo en su documentación y plan; desde aquí no se modifica (otro repo): se le hace llegar como Petición con `gvsd-send` una vez hecha E166 (preferido; hace falta `gvsd` y escritura en `Zeldris/gvsd-data`), o en una sesión abierta en ese repo (con lo de E165 como fuente), o en la próxima recogida/actualización del flujo, y aquí se tacha cuando el usuario confirme que llegó.
 
 ## De la revisión de seguridad E28
 
@@ -571,6 +571,7 @@ El importante se arregló en D172 (el aviso de D169 solo corre en el repo del fl
   que el cierre de una tarea (commit con `Refs:` de una tarea que pasa a hecha) pida el `/clear` por regla, sin
   depender del umbral, o bajar `clearAfterTask`.
 - `0.10` · **D173 (`whole-read.py`, revisión de la fase 1 de la `0.9`):** la condición de un solo operando se evalúa antes de expandir los globs: `cat docs/*.md | head -n 200` aplica el rango a cada archivo expandido. Arreglo: aplicar el rango solo si el operando no tiene `*?[` o se expande a un único archivo.
+- `0.10.2` · **E166, pasos de P-xva4sd** (usuario, 2026-12-06): `gvsd show P-xva4sd`, `gvsd accept P-xva4sd --person` y, tras publicar, `gvsd deliver P-xva4sd --version <versión>`; piden escritura en `Zeldris/gvsd-data` (esta sesión no la tiene: `gvsd show` falla al clonar). Con ello, el aviso al portal de arriba. No se probó `gvsd inbox --ack` contra un data repo real, solo con un `gvsd` falso.
 
 
 ## De la revisión de la fase 1 de la `0.9.1` (D179)
