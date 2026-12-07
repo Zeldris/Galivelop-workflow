@@ -141,7 +141,7 @@ En este orden, porque cada paso usa el anterior.
 | E152 | instalación y `doctor.py`: ignorar `__pycache__/` y `.claude/worktrees/`, `Refs:` de `merge-main.py`, `--no-track` y los avisos de `doctor.py` (P21 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
 | E153 | la marca de versión de `handoff.md` no choca al fusionar (verificar primero) (P22 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
 | E154 | alarma de arranque sin `CLAUDE_CODE_REMOTE` y `wholeReadPaths` por defecto con `.claude/gw.json` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
-| E166 | integración opcional con GVSDealer (petición `P-xva4sd`): clave `gvsd` en `.claude/gw.json`; `session-start` muestra el Buzón (`gvsd inbox --ack --json`, tope 15 s, nunca bloquea); `gw-init` y `gw-update` instalan las skills (`gvsd skills install --json`); pista de instalación con la etiqueta (usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E166 | integración opcional con GVSDealer (petición `P-xva4sd`): clave `gvsd` en `.claude/gw.json`; `session-start` muestra el Buzón (`gvsd inbox --json` y, ya impreso, `gvsd inbox --ack --json`; un fallo antes de imprimir deja los items sin leer, tope 15 s, nunca bloquea); `gw-init` y `gw-update` instalan las skills (`gvsd skills install --json`); pista de instalación con la etiqueta (usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
 | E165 | Descartar el MMC en los docs: lo cubre galivelop-ade; tras la 0.11.0 viene la 1.0.0 como base y se rehace el roadmap hasta la 2.0.0 (`0.10.2`) | pendiente |
 
 ## `0.5.1` — parche

@@ -857,7 +857,7 @@ def questions(config):
 
 
 def gvsd(config):
-    """The `gvsd` key as a dict (enabled, timeoutSeconds, installRef) (E166): the optional GVSDealer integration, off by default."""
+    """The `gvsd` key as a dict (enabled, timeoutSeconds, installRef, fieldMaxChars) (E166): the optional GVSDealer integration, off by default."""
     return _section(config, "gvsd")
 
 

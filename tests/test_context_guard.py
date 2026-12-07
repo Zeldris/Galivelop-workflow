@@ -292,6 +292,16 @@ class Report(Base):
         out = self.report([turn(100000), BOUNDARY, turn(20000)], source="startup")
         self.assertFalse(any("compaction loop" in l for l in out), out)
 
+    def test_loop_subtracts_the_system_from_both_stretches(self):  # review 7
+        self.write_config({"contextGuard": {"alarm": 25}})
+        with mock.patch.object(cg, "culprits", return_value=[(cg.SYSTEM, 48000, "x")]):  # 30 % of 160,000
+            out = self.report([turn(64000), BOUNDARY, turn(96000)], source="startup")  # 40 %, then 60 %
+            self.assertFalse(any("compaction loop" in l for l in out), out)  # previous: 10 % controllable
+            out = self.report([turn(96000), BOUNDARY, turn(96000)], source="startup")
+        loop = [l for l in out if "compaction loop" in l]
+        self.assertEqual(len(loop), 1, out)
+        self.assertIn("previous stretch already started at 30 % of", loop[0])
+
     def test_own_thresholds_and_cutoff(self):
         self.write_config({"contextGuard": {"cutoff": 140000, "warn": 10, "alarm": 20, "systemAdvice": False}})
         out = self.report([turn(30000)])
@@ -767,6 +777,42 @@ class ClearAfterTask(Base):  # E66: a task closed in the stretch with a long con
                                 turn(10000, timestamp="2000-01-02T00:00:00Z"), turn(40000)])
         self.assertEqual(cg.stretch_calls(path), 2)
         self.assertEqual(cg.stretch_calls(self.tmp / "missing.jsonl"), 0)
+
+    def test_review7_calls_count_responses_not_lines(self):
+        def block(i):
+            e = turn(10000)
+            e["message"]["id"] = f"msg_{i}"
+            return e
+        path = self.transcript([block(1), block(1), block(1), block(2), block(2), block(2)])
+        self.assertEqual(cg.stretch_calls(path), 2)
+        self.roadmap("done", "open", "close E1")
+        self.write_config({"roadmapFiles": [{"path": "docs/roadmap.md", "done": "done", "open": ["open"]}],
+                           "contextGuard": {"cutoff": 100000}, "measure": {"minCalls": 5}})
+        t = self.transcript([dict(block(1), timestamp="2000-01-01T00:00:00Z"), block(1), block(1), block(2), block(2),
+                             dict(turn(40000), message=dict(turn(40000)["message"], id="msg_2"))])
+        self.assertIsNone(cg.clear_after_task(self.root, self.cfg(), t))  # 2 calls < 5, not 6 lines
+
+    def test_review8_reviewed_points_without_since_is_empty(self):
+        env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull)
+        git = ["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t"]
+        remote = self.tmp / "remote.git"
+        subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True, env=env)
+        subprocess.run(git + ["remote", "add", "origin", str(remote)], check=True, env=env)
+        (self.root / "f.txt").write_text("x")
+        subprocess.run(git + ["add", "-A"], check=True, env=env)
+        subprocess.run(git + ["commit", "-q", "-m", "fix(E1): review\n\nFindings: 2"], check=True, env=env)
+        subprocess.run(git + ["push", "-q", "-u", "origin", "HEAD"], check=True, env=env)
+        self.assertEqual(cg.reviewed_points(self.root, self.cfg(), ""), [])
+        self.assertEqual(len(cg.reviewed_points(self.root, self.cfg(), "2000-01-01T00:00:00Z")), 1)
+
+    def test_review4_each_kind_of_warning_has_its_own_count(self):
+        state, path = self.tmp / "warn", self.session()
+        with mock.patch.object(cg, "clear_after_task",
+                               return_value=(["a", "b"], "Review a, b (Findings:) pushed", "s")):
+            self.assertIn("Review", cg.clear_after_task_once(self.root, self.cfg(), path, state))
+            self.assertIsNone(cg.clear_after_task_once(self.root, self.cfg(), path, state))
+        with mock.patch.object(cg, "clear_after_task", return_value=(["E1"], "Task E1 closed", "s")):
+            self.assertEqual(cg.clear_after_task_once(self.root, self.cfg(), path, state), "Task E1 closed")
 
     def test_e151_a_pushed_stretch_with_findings_asks_for_clear(self):
         remote = self.tmp / "remote.git"

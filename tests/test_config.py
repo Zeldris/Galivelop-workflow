@@ -535,6 +535,12 @@ class Config(unittest.TestCase):
             self.assertIn(key, schema["fullCheckSkipKeys"]["default"], key)
             self.assertIn(key, template["fullCheckSkipKeys"], key)
 
+    def test_the_template_gvsd_block_is_the_schema_default(self):
+        schema = json.loads((ROOT / "schema" / "gw.schema.json").read_text())["properties"]
+        template = json.loads((ROOT / "templates" / "gw.json").read_text())
+        self.assertEqual(template["gvsd"], schema["gvsd"]["default"])
+        self.assertEqual(template["gvsd"]["fieldMaxChars"], 200)
+
     def test_the_template_fullCheckSkipKeys_is_the_schema_default(self):
         # E121: subagentProjectNote, wholeReadShortLines and review were missing from the template's list.
         schema = json.loads((ROOT / "schema" / "gw.schema.json").read_text())["properties"]

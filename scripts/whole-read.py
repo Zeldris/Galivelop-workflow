@@ -129,6 +129,9 @@ def settings(root):
         return dict(value) if ok else dict(props[key]["default"])
 
     pointers = pick_map("readPointers")
+    if pointers == props["readPointers"]["default"]:  # the default pointer follows `log`, not docs/handoff.md
+        log = pick("log", "docs/handoff.md")
+        pointers = {(log if k == "docs/handoff.md" else k): v for k, v in pointers.items()}
     repeat = cfg.get("wholeReadRepeatOnly")
     stale = cfg.get("wholeReadStaleDays")
     return {"limit": config.whole_read_warn_bytes(cfg), "log": pick("log", "docs/handoff.md"),

@@ -1566,6 +1566,37 @@ def plan_ci_validate(plan):
     plan.actions.append(("merge", config.CONFIG_REL, dump(base), False, "; ".join(details)))
 
 
+OLD_EMPTY_DEFAULTS = (("wholeReadPaths", []), ("readPointers", {}))
+
+
+def plan_empty_defaults(plan):
+    """With --update, a gw.json written by an earlier --init holds `wholeReadPaths: []` and `readPointers: {}`, which
+    hide the schema defaults that now carry values. Those keys are dropped while they hold exactly the old empty
+    value; a customised value is never touched. Joins a `merge` of gw.json already planned (one write)."""
+    if not plan.update:
+        return
+    path = plan.root / config.CONFIG_REL
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if not isinstance(raw, dict):
+        return
+    mine = [i for i, a in enumerate(plan.actions) if a[0] == "merge" and Path(a[1]) == config.CONFIG_REL]
+    base, details = raw, []
+    if mine:
+        base = json.loads(plan.actions[mine[-1]][2].decode("utf-8"))
+        details = [plan.actions[i][4] for i in mine]
+    dropped = [k for k, old in OLD_EMPTY_DEFAULTS if k in base and base[k] == old and type(base[k]) is type(old)]
+    if not dropped:
+        return
+    if mine:
+        plan.actions = [a for i, a in enumerate(plan.actions) if i not in mine]
+    base = {k: v for k, v in base.items() if k not in dropped}
+    details.append("dropped the old empty " + ", ".join(dropped) + " (the schema defaults apply)")
+    plan.actions.append(("merge", config.CONFIG_REL, dump(base), False, "; ".join(details)))
+
+
 def plan_media_folder(plan, keep):
     """A8 (0.x): docs/difusion, the old default folder of gw-media-content, moves to docs/media when the project's note
     does not name a folder (a folder the note names is never touched). keep (--keep-paths, or keepLegacyPaths in the
@@ -1858,6 +1889,7 @@ def build(root, version, update, extra_skills, cfg, personal=True, check=False, 
     plan_version(plan)
     plan_ci_validate(plan)
     plan_pending_file(plan)
+    plan_empty_defaults(plan)
     renamed = [e for e in extra_skills if e in OLD_SKILLS]
     for old in renamed:
         plan.warnings.append(f"--with {old} is the old name; use --with {OLD_SKILLS[old]}")
@@ -2119,6 +2151,9 @@ def init_config(args, version, root=None):
     new["log"] = args.log or LOG_BY_LANGUAGE.get(block["docs"]["primary"], new["log"])
     new["check"] = args.check_commands
     new["install"] = args.install
+    pointers = new.get("readPointers")
+    if isinstance(pointers, dict) and "docs/handoff.md" in pointers:  # the log pointer follows `log`
+        new["readPointers"] = {(new["log"] if k == "docs/handoff.md" else k): v for k, v in pointers.items()}
     for key, flag in (("protectedBranch", args.protected_branch), ("pushToProtected", args.push_to_protected),
                       ("reviewMark", args.review_mark), ("content", args.content or None),
                       ("designReferences", args.design_references or None),

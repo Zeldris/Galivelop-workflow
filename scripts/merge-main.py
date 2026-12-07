@@ -107,7 +107,12 @@ def resolve_log_mark(root, log):
     """E153: when the only unmerged file is `log` and its only conflict is the version-mark line (both sides one line
     naming a version), keep the higher one, `git add` it and commit the merge. True when it did, False otherwise
     (nothing is touched then)."""
-    import apply  # lazy: version_key and HEADER live there, one definition
+    try:
+        import apply  # lazy: version_key and HEADER live there, one definition
+    except ImportError:  # apply.py is not copied to .claude/gw/scripts: leave git's own conflict state untouched
+        say(f"cannot auto-resolve the version mark of {log}: apply.py is not next to this script; resolve it by hand "
+            f"(keep the higher version), then: git add -- {log} && git commit --no-edit")
+        return False
     res = git(root, "diff", "--name-only", "--diff-filter=U", "-z")
     if res.returncode != 0 or [x for x in res.stdout.split("\0") if x] != [log]:
         return False
@@ -133,7 +138,11 @@ def resolve_log_mark(root, log):
     keep = ours[0] if apply.version_key(versions[0]) >= apply.version_key(versions[1]) else theirs[0]
     path.write_bytes((keep + "".join(lines[end + 1:])).encode("utf-8"))
     for cmd in (["add", "--", log], ["commit", "--no-edit"]):
-        if git(root, *cmd).returncode != 0:
+        done = git(root, *cmd)
+        if done.returncode != 0:
+            kept = "" if cmd[0] == "add" else f" {log} was rewritten with the higher version and staged;"
+            say(f"git {cmd[0]} failed while finishing the merge:{kept} git said: {(done.stderr or done.stdout).strip()}; "
+                f"fix that, then finish with: git -C {root} commit --no-edit")
             return False
     say(f"E153: {log} conflicted only on its version mark; kept {max(versions, key=apply.version_key)}")
     return True

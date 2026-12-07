@@ -299,6 +299,42 @@ class MergeMain(unittest.TestCase):
         self.assertEqual(self.git(self.work, "rev-parse", "-q", "--verify", "HEAD^2").strip(),
                          self.git(self.work, "rev-parse", "origin/main").strip())
 
+    def mark_conflict(self):
+        self.mark_log(self.work, "0.9.0")
+        self.git(self.work, "push", "-q", "origin", "work:main")
+        self.git(self.other, "pull", "-q", "origin", "main")
+        self.mark_log(self.other, "0.10.1")
+        self.git(self.other, "push", "-q", "origin", "main")
+        self.git(self.work, "reset", "-q", "--hard", "HEAD~1")
+        self.mark_log(self.work, "0.10.0")
+
+    def test_e153_without_apply_py_fails_closed_without_a_traceback(self):
+        self.mark_conflict()
+        scripts = self.tmp / "installed"
+        scripts.mkdir()
+        for name in ("merge-main.py", "config.py"):
+            shutil.copy(ROOT / "scripts" / name, scripts / name)
+        shutil.copy(ROOT / "schema" / "gw.schema.json", scripts / "gw.schema.json")  # installed layout: next to config.py
+        res = subprocess.run([sys.executable, str(scripts / "merge-main.py"), "--root", str(self.work), "--refs", "E1"],
+                             capture_output=True, text=True, env=ENV)
+        self.assertEqual(res.returncode, 1, res.stderr)
+        self.assertNotIn("Traceback", res.stderr)
+        self.assertNotIn("ModuleNotFoundError", res.stderr)
+        self.assertIn("apply.py is not next to this script", res.stderr)
+        self.assertTrue(self.git(self.work, "rev-parse", "-q", "--verify", "MERGE_HEAD").strip())
+
+    def test_e153_failed_merge_commit_says_what_is_staged_and_how_to_finish(self):
+        self.mark_conflict()
+        hook = self.work / ".git" / "hooks" / "commit-msg"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\necho hook-says-no >&2\nexit 1\n")
+        hook.chmod(0o755)
+        code, out = self.run_it("--refs", "E1")
+        self.assertEqual(code, 1, out)
+        self.assertIn("rewritten with the higher version and staged", out)
+        self.assertIn("hook-says-no", out)
+        self.assertIn("commit --no-edit", out)
+
     def test_e153_mark_plus_another_conflict_aborts_as_before(self):
         self.mark_log(self.work, "0.9.0")
         self.git(self.work, "push", "-q", "origin", "work:main")

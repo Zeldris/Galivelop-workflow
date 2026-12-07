@@ -2,7 +2,7 @@
 # galivelop-workflow v0.10.1
 """Optional GVSDealer integration (E166), off unless `gvsd.enabled` is true in .claude/gw.json.
 
-  python3 gvsd.py inbox           # SessionStart: `gvsd inbox --ack --json`, one line per Inbox item; never fails
+  python3 gvsd.py inbox           # SessionStart: `gvsd inbox --json`, one line per item, then `--ack` once printed; never fails
   python3 gvsd.py skills-install  # gw-init / gw-update: `gvsd skills install --json`; a `conflict` is a warning
 
 Without the key, or with enabled false, both print nothing and exit 0. Lines go to stdout (they enter the agent's
@@ -91,7 +91,8 @@ def clean(value, limit):
 def inbox_lines(cfg):
     if shutil.which("gvsd") is None:
         return ["gw gvsd: `gvsd` is not on the PATH, so the Inbox is not read; install it: %s" % hint(cfg["installRef"])]
-    doc, problem = run_gvsd(["inbox", "--ack", "--json"], cfg["timeoutSeconds"])
+    # Read first, ack after the lines are printed (see ack_inbox): a failure in between must not lose items.
+    doc, problem = run_gvsd(["inbox", "--json"], cfg["timeoutSeconds"])
     if problem:
         return ["gw gvsd: Inbox not read (%s); check it by hand: gvsd inbox --json" % problem]
     items = doc.get("items") if isinstance(doc, dict) else None
@@ -99,7 +100,15 @@ def inbox_lines(cfg):
         return ["gw gvsd: Inbox not read (unexpected output); check it by hand: gvsd inbox --json"]
     n = cfg["fieldMaxChars"]
     return ["gvsd inbox: %s | channel %s | from %s | %s | %s" % tuple(
-        clean(i.get(k), n) for k in ("short", "channel", "from", "title", "status")) for i in items if isinstance(i, dict)]
+        clean(i.get(k) or "", n) for k in ("short", "channel", "from", "title", "status")) for i in items if isinstance(i, dict)]
+
+
+def ack_inbox(cfg):
+    """Mark the Inbox read, only after its lines were printed. Per-id ack is not in the contract docs we have, so this
+    uses the narrowest known form, `gvsd inbox --ack --json` (acks everything pending, so an item that arrived between
+    the read and this call is acked unseen; a rare race, accepted). Failures are ignored: the items stay unread and
+    show again next session. NOTE: only tested against a fake gvsd, never a real data repo (pending.md item 574)."""
+    run_gvsd(["inbox", "--ack", "--json"], max(cfg["timeoutSeconds"], 1))
 
 
 def skills_lines(cfg):
@@ -125,16 +134,24 @@ def main(argv=None):
     ap.add_argument("--root", default=None)
     ap.add_argument("command", choices=("inbox", "skills-install"))
     a = ap.parse_args(argv)
+    acked = False
     try:
         cfg = settings(a.root)
         if not cfg["enabled"]:
             return 0
         lines = inbox_lines(cfg) if a.command == "inbox" else skills_lines(cfg)
+        acked = a.command == "inbox" and bool(lines) and lines[0].startswith("gvsd inbox:")
     except Exception as e:  # never blocks the start
         lines = ["gw gvsd: integration failed (%s: %s); check the config: python3 %s --root <repo> get gvsd" % (
             type(e).__name__, " ".join(str(e).split()), HERE / "config.py")]
     for line in lines:
         print(line)
+    try:
+        sys.stdout.flush()
+        if a.command == "inbox" and cfg["enabled"] and acked:
+            ack_inbox(cfg)
+    except Exception:  # a failed print or ack leaves the items unread: they show again next session
+        pass
     return 0
 
 

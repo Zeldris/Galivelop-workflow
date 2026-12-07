@@ -39,6 +39,10 @@ if sys.argv[1:3] == ["skills", "install"]:
         print(json.dumps({"error": {"code": "conflict", "message": "x"}})); sys.exit(2)
     print(json.dumps({"ok": True, "skills": [{"name": "gvsd-send", "result": "installed"}]})); sys.exit(0)
 open(os.environ["FAKE_LOG"], "a").write(" ".join(sys.argv[1:]) + "\\n")
+if mode == "logthenbad":
+    print("not json"); sys.exit(1)
+if mode == "missing":
+    print(json.dumps({"items": [{"short": "P-9"}]})); sys.exit(0)
 print(json.dumps({"kind": "gvsd.inbox/1", "items": [
     {"short": "P-abc123", "channel": "request", "from": "Zeldris/other", "title": "Hello", "status": "open"},
     {"short": "N-def456", "channel": "notice", "from": "Zeldris/x", "title": "Second", "status": "seen"}]}))
@@ -109,7 +113,24 @@ class Inbox(Base):
         for part in ("P-abc123", "request", "Zeldris/other", "Hello", "open"):
             self.assertIn(part, lines[0])
         self.assertIn("N-def456", lines[1])
-        self.assertEqual(self.log.read_text().strip(), "inbox --ack --json")
+        self.assertEqual(self.log.read_text().splitlines(), ["inbox --json", "inbox --ack --json"])
+
+    def test_unparsable_output_does_not_ack(self):
+        self.config({"enabled": True})
+        out = self.run_cmd("inbox", "logthenbad")[1]
+        self.assertIn("Inbox not read", out)
+        self.assertEqual(self.log.read_text().splitlines(), ["inbox --json"])
+
+    def test_timeout_does_not_ack(self):
+        self.config({"enabled": True, "timeoutSeconds": 1})
+        self.run_cmd("inbox", "slow")
+        self.assertFalse(self.log.exists())
+
+    def test_a_missing_field_is_empty_not_none(self):
+        self.config({"enabled": True})
+        out = self.run_cmd("inbox", "missing")[1]
+        self.assertIn("P-9", out)
+        self.assertNotIn("None", out)
 
     def test_an_error_is_one_line_with_its_code(self):
         self.config({"enabled": True})

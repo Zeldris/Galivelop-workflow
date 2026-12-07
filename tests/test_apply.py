@@ -2777,6 +2777,49 @@ class CiValidateMigration(unittest.TestCase):
         self.assertEqual(p.read(".claude/gw.json"), before)
 
 
+class EmptyDefaultsMigration(unittest.TestCase):
+    """--update drops the old explicit `wholeReadPaths: []` and `readPointers: {}` so the schema defaults apply."""
+
+    def project(self, **config):
+        tmp = Path(tempfile.mkdtemp(prefix="gw-ed-")).resolve()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        return Fixture(tmp, dict(config, version=VERSION))
+
+    def test_old_empty_values_are_removed_on_update(self):
+        p = self.project(wholeReadPaths=[], readPointers={})
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 0, out)
+        written = json.loads(p.read(".claude/gw.json"))
+        self.assertNotIn("wholeReadPaths", written)
+        self.assertNotIn("readPointers", written)
+        self.assertIn("dropped the old empty wholeReadPaths, readPointers", out)
+
+    def test_custom_values_are_kept(self):
+        p = self.project(wholeReadPaths=["docs/x.md"], readPointers={"docs/y.md": "cmd"})
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 0, out)
+        written = json.loads(p.read(".claude/gw.json"))
+        self.assertEqual(written["wholeReadPaths"], ["docs/x.md"])
+        self.assertEqual(written["readPointers"], {"docs/y.md": "cmd"})
+        self.assertNotIn("dropped the old empty", out)
+
+    def test_without_update_nothing_is_dropped(self):
+        p = self.project(wholeReadPaths=[], readPointers={})
+        p.run_apply()
+        written = json.loads(p.read(".claude/gw.json"))
+        self.assertEqual((written["wholeReadPaths"], written["readPointers"]), ([], {}))
+
+    def test_init_pointer_follows_the_log(self):
+        module = load_apply()
+        args = unittest.mock.Mock(check_commands=["true"], language=None, code_languages=None, docs_languages=None,
+                                  public_languages=None, visible_languages=None, log="docs/traspaso.md",
+                                  install=[], protected_branch=None, push_to_protected=None, review_mark=None,
+                                  content=None, design_references=None, stacks=None, require_retro=None,
+                                  agent_signatures=None, project_skill_prefix=None, task_id_from=None, task_id=None)
+        new, _schema = module.init_config(args, VERSION)
+        self.assertEqual(list(new["readPointers"]), ["docs/traspaso.md"])
+
+
 class PendingFileMigration(unittest.TestCase):
     """D129: --update writes `pendingFile` when the log points to the pending file; D130: the AGENTS.md proposal is
     rendered with the already migrated gw.json."""

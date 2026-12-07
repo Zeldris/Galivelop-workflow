@@ -304,6 +304,7 @@ def report(root, cfg, path, source, hook_chars=0, measure=None):
         pct = startup_pct(last, cfg)
         lines = [f"- Startup context of the last stretch: {fmt(last['first_usage'])} tokens = {pct} % of the "
                  f"compaction cutoff {fmt(cutoff)} (model {last['model']})"]
+        sys_tokens = 0
         eff = pct  # D156: what the user can reduce; the system (prompt, tools, MCP) is not theirs to trim
         if system_weighs_most(root, cfg, last, hook_chars, parts=m.culprits):
             sys_tokens = next(t for label, t, _ in m.culprits() if label == SYSTEM)
@@ -318,14 +319,14 @@ def report(root, cfg, path, source, hook_chars=0, measure=None):
         if eff >= guard["alarm"]:
             lines.append(f"- ALARM: startup context above {guard['alarm']} %")
 
-        def over(seg):  # E154: the last stretch counts what the user controls (eff), not the fixed system part
+        def over(seg):  # E154: every stretch counts what the user controls: the system part is taken off both
             c = cutoff_for(seg["model"], cfg)
-            return bool(c) and (eff if seg is last else 100 * seg["first_usage"] / c) >= guard["alarm"]
+            return bool(c) and 100 * max(0, seg["first_usage"] - sys_tokens) / c >= guard["alarm"]
 
         if (source == "compact" and over(last)) or (len(segs) >= 2 and over(segs[-1]) and over(segs[-2])):
             fix = (system_advice(cfg) if system_weighs_most(root, cfg, last, hook_chars, parts=m.culprits)
                    else "push what there is and ask the user for /clear")
-            lines.append(f"- ALARM: compaction loop: the previous stretch already started at {pct} % of the cutoff and "
+            lines.append(f"- ALARM: compaction loop: the previous stretch already started at {eff} % of the cutoff and "
                          f"compacted again. Stop: {fix}; the log's compaction budget applies (see above).")
         return lines
     except Exception:  # fail open: a guard must not cost the whole state
@@ -566,20 +567,23 @@ def closed_tasks(root, cfg, since):
 def stretch_calls(path):
     """E151: measured assistant turns of the current stretch (after the last boundary) of the transcript; 0 when it
     cannot be read."""
-    count = 0
+    seen = set()
     try:
         for entry in entries(path):
             if is_boundary(entry):
-                count = 0
+                seen = set()
             elif usage_of(entry) is not None:
-                count += 1
+                # one API response is written as one line per content block, all with the same message.id
+                message = entry["message"]
+                key = message.get("id") or entry.get("requestId") or entry.get("uuid") or f"line{len(seen)}"
+                seen.add(key)
     except (OSError, TypeError, ValueError, OverflowError, MemoryError):
         return 0
-    return count
+    return len(seen)
 
 
 def reviewed_points(root, cfg, since):
-    """E151: short ids of the first-parent commits of HEAD since `since` (ISO timestamp, "" = any) that carry a
+    """E151: short ids of the first-parent commits of HEAD since `since` (ISO timestamp; "" = the first stretch, none) that carry a
     `Findings:` trailer (a /code-review stretch, as gw-orchestrate-dealer counts it) and are already pushed (ancestors
     of the upstream branch), oldest first. [] without git or upstream. Never raises."""
     try:
@@ -591,9 +595,11 @@ def reviewed_points(root, cfg, since):
             r = subprocess.run(["git", "-C", str(root)] + list(args), capture_output=True, text=True, timeout=limit)
             return r
 
-        start = (datetime.datetime.fromisoformat(since.replace("Z", "+00:00")).timestamp() if since else None)
-        listed = git("log", "--first-parent", "--no-merges", "--reverse", "--format=%h %ct %(trailers:key=Findings,valueonly,separator=)",
-                     "HEAD").stdout
+        if not since:  # no stretch start: every pushed Findings: commit of the history would count
+            return []
+        start = datetime.datetime.fromisoformat(since.replace("Z", "+00:00")).timestamp()
+        listed = git("log", f"--since={since}", "--first-parent", "--no-merges", "--reverse",
+                     "--format=%h %ct %(trailers:key=Findings,valueonly,separator=)", "HEAD").stdout
         found = []
         for line in listed.splitlines():
             parts = line.split(None, 2)
@@ -661,7 +667,9 @@ def clear_after_task_once(root, cfg, transcript, state, tail_bytes=None):
     if not found:
         return None
     try:
-        key = f"{os.path.abspath(str(transcript))}|{found[2]}"
+        # one count per kind: closed tasks and reviewed (Findings:) commits are different ids, one must not hide the other
+        kind = "|review" if found[1].startswith("Review ") else ""
+        key = f"{os.path.abspath(str(transcript))}|{found[2]}{kind}"
         if read_warned(state).get(key, 0) >= len(found[0]):
             return None
         write_warned(state, key, len(found[0]), config.context_guard(cfg or {})["warnedMax"])
