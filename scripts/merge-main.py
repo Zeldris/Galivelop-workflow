@@ -151,6 +151,12 @@ def main(argv=None):
     lang = config.languages(cfg)["docs"]["primary"]
     lang = lang if lang in NEXT else "en"
 
+    name = git(root, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip()
+    upstream = git(root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}").stdout.strip() if name else ""
+    if name and name != branch and upstream == f"origin/{branch}":  # E152: a bare `git push` would aim at the protected branch
+        say(f"warning: branch {name} tracks origin/{branch}, so a bare `git push` would aim at it; stop tracking it: "
+            f"git branch --unset-upstream (create branches with git switch -c <branch> --no-track origin/{branch})")
+
     # An explicit refspec after `--`: the value is never an option, and origin/<branch> is updated in any clone.
     res = git(root, "fetch", "--", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
     if res.returncode != 0:

@@ -410,6 +410,38 @@ def check_log(rep, root, cfg):
     rep.ok("log", f"{cfg['log']} has a next step")
 
 
+def check_log_merged_rows(rep, root, cfg):
+    """E152 (P21): WARN with each table row of the log that names (in backticks) a local branch already merged into the
+    protected branch (a row that outlived its branch misleads the next session). The current branch, the protected one
+    and branches that never had a commit of their own are skipped; says nothing when there is no such row."""
+    if cfg is None or not cfg.get("log"):
+        return
+    path = root / cfg["log"]
+    if not path.is_file():
+        return
+    protected = cfg.get("protectedBranch") or "main"
+    targets = [r for r in (f"refs/heads/{protected}", f"refs/remotes/origin/{protected}")
+               if git(root, "rev-parse", "--verify", "-q", r + "^{commit}")]
+    current = git(root, "symbolic-ref", "--short", "-q", "HEAD")
+    seen = set()
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.lstrip().startswith("|"):
+            continue
+        for name in re.findall(r"`([^`\s|]+)`", line):
+            ref = f"refs/heads/{name}"
+            if name in seen or name in (protected, current) or not git(root, "rev-parse", "--verify", "-q", ref + "^{commit}"):
+                continue
+            seen.add(name)
+            if not had_own_commits(root, ref):
+                continue
+            into = next((t for t in targets if subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", ref, t],
+                                                              capture_output=True).returncode == 0), None)
+            if into:
+                rep.warn("log rows", f"{cfg['log']} has a row naming branch '{name}', already merged into "
+                         f"{into.replace('refs/heads/', '').replace('refs/remotes/', '')}",
+                         f"edit {cfg['log']} (drop or update that row), then: git branch -d {shlex.quote(name)}")
+
+
 def syntax_only(command):
     """For a plain `bash -n ...` / `sh -n ...` command that checks fewer files than it seems to, return
     (interpreter, args, why), else None. `why` is "several" (more than one file: only the first is read), "glob"
@@ -1596,6 +1628,7 @@ def run(root, workflow=None):
     check_worktrees(rep, root, cfg)
     check_worktree_links(rep, root, cfg)
     check_log(rep, root, cfg)
+    check_log_merged_rows(rep, root, cfg)
     check_commands(rep, root, cfg)
     check_ci(rep, root, cfg)
     check_workflow_lint(rep, root, cfg)

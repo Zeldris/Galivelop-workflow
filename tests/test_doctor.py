@@ -98,6 +98,23 @@ class Doctor(Snapshot):
         self.p.write(".claude/gw.json", json.dumps(dict(cfg, privateCheck={"requireNames": "never"})))
         self.assertNotIn("private names", self.doctor()[1])
 
+    def test_log_row_of_merged_branch_warns(self):
+        # E152 (P21): a log row naming a branch already merged into the protected branch is reported with the fix.
+        main = self.p.git("symbolic-ref", "--short", "HEAD").stdout.strip()
+        self.p.git("switch", "-c", "feature-old")
+        self.p.write("old.txt", "x\n")
+        self.p.commit("work on the old branch")
+        self.p.git("switch", main)
+        self.p.git("merge", "--no-ff", "-m", "merge old", "feature-old")
+        self.p.write("docs/log.md", "# Log\n\n| Field | Value |\n|---|---|\n| Branch | `feature-old` |\n"
+                     "| Next step | write tests |\n")
+        self.p.commit("log row")
+        line = self.assertLine(self.doctor()[1], "WARN", "log rows", "feature-old")
+        self.assertIn("git branch -d feature-old", line)
+        self.p.write("docs/log.md", "# Log\n\n| Field | Value |\n|---|---|\n| Next step | write tests |\n")
+        self.p.commit("drop row")
+        self.assertNotIn("log rows", self.doctor()[1])
+
     def test_git_user_in_author_deny_warns(self):
         # E41: no line with an empty authorDeny; a warning with the fix when user.name or user.email matches.
         code, out = self.doctor()
