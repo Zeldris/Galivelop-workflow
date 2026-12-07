@@ -22,6 +22,9 @@ dirty with it, and a plain `git merge` then refuses or, after a `stash`, can los
      conflict the ledger commit stays and git's own instructions apply. When git aborts before merging anything (no
      MERGE_HEAD: ignored or tracked files it would overwrite, unrelated histories...), the script says on stderr that
      NOTHING was merged, names the files that block it and the command that fixes it (E137).
+     E153: when the only conflicted file is the log (`log` in .claude/gw.json) and its only conflict is the first-line
+     version mark (`<!-- galivelop-workflow vX.Y.Z -->`), both branches having raised it, the script keeps the higher
+     version, stages the file and finishes the merge; any other conflict leaves git's own state untouched.
 
 Fails closed: a missing or invalid .claude/gw.json, not a git repository or no ledger setting -> exit 2 with the
 command that fixes it. Project root: --root, else config.find_root (never the current directory alone).
@@ -98,6 +101,42 @@ def blocking_files(text):
         else:
             listing = "would be overwritten by merge" in line or "would be removed by merge" in line
     return files
+
+
+def resolve_log_mark(root, log):
+    """E153: when the only unmerged file is `log` and its only conflict is the version-mark line (both sides one line
+    naming a version), keep the higher one, `git add` it and commit the merge. True when it did, False otherwise
+    (nothing is touched then)."""
+    import apply  # lazy: version_key and HEADER live there, one definition
+    res = git(root, "diff", "--name-only", "--diff-filter=U", "-z")
+    if res.returncode != 0 or [x for x in res.stdout.split("\0") if x] != [log]:
+        return False
+    path = Path(root) / log
+    try:
+        raw = path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    lines = raw.splitlines(keepends=True)
+    if len(lines) < 5 or not lines[0].startswith("<<<<<<<"):
+        return False
+    try:
+        mid = next(i for i, l in enumerate(lines) if l.startswith("=======") and i > 0)
+        end = next(i for i, l in enumerate(lines) if l.startswith(">>>>>>>") and i > mid)
+    except StopIteration:
+        return False
+    ours, theirs = lines[1:mid], lines[mid + 1:end]
+    if len(ours) != 1 or len(theirs) != 1:  # a diff3 base line (`|||||||`) or longer sides: not just the mark
+        return False
+    versions = [apply.header_version(x.encode("utf-8")) for x in (ours[0], theirs[0])]
+    if None in versions or any(l.startswith(("<<<<<<<", ">>>>>>>")) for l in lines[end + 1:]):
+        return False
+    keep = ours[0] if apply.version_key(versions[0]) >= apply.version_key(versions[1]) else theirs[0]
+    path.write_bytes((keep + "".join(lines[end + 1:])).encode("utf-8"))
+    for cmd in (["add", "--", log], ["commit", "--no-edit"]):
+        if git(root, *cmd).returncode != 0:
+            return False
+    say(f"E153: {log} conflicted only on its version mark; kept {max(versions, key=apply.version_key)}")
+    return True
 
 
 def aborted_merge(root, branch, text):
@@ -200,6 +239,8 @@ def main(argv=None):
     sys.stderr.write(res.stderr)
     if res.returncode != 0 and git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD").returncode != 0:
         aborted_merge(root, branch, res.stderr + res.stdout)  # a conflict leaves MERGE_HEAD: git's own text applies
+    elif res.returncode != 0 and cfg.get("log") and resolve_log_mark(root, posixpath.normpath(cfg["log"])):
+        return 0
     return res.returncode
 
 

@@ -278,6 +278,44 @@ class MergeMain(unittest.TestCase):
         self.assertIn("chore(E1)", " ".join(self.subjects()))
         self.assertEqual(self.git(self.work, "show", "HEAD:" + LEDGER), '{"n":1}\n{"n":2}\n')
 
+    def mark_log(self, repo, version, extra=""):
+        self.put(repo, "docs/log.md", f"<!-- galivelop-workflow v{version} -->\n\n# Log\n\nrow\n{extra}")
+        self.git(repo, "add", "-A")
+        self.git(repo, "commit", "-qm", "mark")
+
+    def test_e153_only_the_log_mark_in_conflict_keeps_the_higher_version(self):
+        self.mark_log(self.work, "0.9.0")
+        self.git(self.work, "push", "-q", "origin", "work:main")
+        self.git(self.other, "pull", "-q", "origin", "main")
+        self.mark_log(self.other, "0.10.1")
+        self.git(self.other, "push", "-q", "origin", "main")
+        self.git(self.work, "reset", "-q", "--hard", "HEAD~1")
+        self.mark_log(self.work, "0.10.0")
+        code, out = self.run_it("--refs", "E1")
+        self.assertEqual(code, 0, out)
+        self.assertIn("conflicted only on its version mark; kept 0.10.1", out)
+        self.assertEqual(self.git(self.work, "show", "HEAD:docs/log.md").splitlines()[0],
+                         "<!-- galivelop-workflow v0.10.1 -->")
+        self.assertEqual(self.git(self.work, "rev-parse", "-q", "--verify", "HEAD^2").strip(),
+                         self.git(self.work, "rev-parse", "origin/main").strip())
+
+    def test_e153_mark_plus_another_conflict_aborts_as_before(self):
+        self.mark_log(self.work, "0.9.0")
+        self.git(self.work, "push", "-q", "origin", "work:main")
+        self.git(self.other, "pull", "-q", "origin", "main")
+        self.put(self.other, "a.txt", "theirs\n")
+        self.mark_log(self.other, "0.10.1")
+        self.git(self.other, "push", "-q", "origin", "main")
+        self.git(self.work, "reset", "-q", "--hard", "HEAD~1")
+        self.put(self.work, "a.txt", "mine\n")
+        self.mark_log(self.work, "0.10.0")
+        code, out = self.run_it("--refs", "E1")
+        self.assertEqual(code, 1, out)
+        self.assertIn("CONFLICT (content): Merge conflict in a.txt", out)
+        self.assertNotIn("conflicted only on its version mark", out)
+        self.assertTrue(self.git(self.work, "rev-parse", "-q", "--verify", "MERGE_HEAD").strip())
+        self.assertIn("<<<<<<<", (self.work / "docs/log.md").read_text())
+
     def test_missing_config_fails_closed(self):
         (self.work / ".claude" / "gw.json").unlink()
         code, out = self.run_it()
