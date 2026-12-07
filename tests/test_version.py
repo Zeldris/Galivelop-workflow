@@ -353,6 +353,13 @@ class Version(unittest.TestCase):
         self.assertNotIn("README.md does not", r.stdout)
         self.assertIn("retry: python3 scripts/version.py --release", r.stdout)
 
+    def test_a_stale_release_doc_says_to_commit_when_the_tree_already_names_the_version(self):
+        r = self.release_with_docs(["README.md"], {"README.md": f"Status: `{VERSION}`\n"})
+        (self.tmp / "README.md").write_text("Status: `9.8.7`\n")
+        r = run(self.tmp, "--release")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("the working tree already names it: commit README.md first", r.stdout)
+
     def test_a_version_without_backticks_does_not_count_as_named(self):
         r = self.release_with_docs(["README.md"], {"README.md": "Status: 9.8.7 and `19.8.7`\n"})
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)

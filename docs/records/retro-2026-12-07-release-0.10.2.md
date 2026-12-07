@@ -1,6 +1,6 @@
 # Retro del cierre de la 0.10.2 (2026-12-07)
 
-**Estado:** pendiente de la decisión del usuario sobre P1-P3.
+**Estado:** P1, P2 y P3 aprobadas por el usuario («seguimos tus recomendaciones», 2026-12-07) y aplicadas.
 
 Sesión: cierre de la `0.10.2` (E166 revisada y subida, subida de versión, repaso de documentación). 32 llamadas,
 contexto medio 103k, arranque fijo 79 % (`gw-opt-tokens`: nada que recortar en el proyecto).

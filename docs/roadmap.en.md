@@ -142,6 +142,7 @@ In this order, because each step uses the previous one.
 | E154 | startup alarm without `CLAUDE_CODE_REMOTE` and default `wholeReadPaths` with `.claude/gw.json` (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `0.10.2`) || done (2026-12-07) |
 | E166 | optional GVSDealer integration (request `P-xva4sd`): `gvsd` key in `.claude/gw.json`; `session-start` shows the Inbox (`gvsd inbox --json` and, once printed, `gvsd inbox --ack --json`; a failure before printing leaves the items unread, 15 s cap, never blocks); `gw-init` and `gw-update` install the skills (`gvsd skills install --json`); install hint with the tag (user 2026-12-06; `0.10.2`) || done (2026-12-07) |
 | E165 | Drop the MMC in the docs: galivelop-ade covers it; after 0.11.0 comes 1.0.0 as the base and the roadmap up to 2.0.0 is redone (`0.10.2`) | done (2026-12-06) |
+| E167 | Close-out retro of 0.10.2: `version.py --release` says to commit when the tree already names the version, `gw-selector` gets the "Closing a version" sequence and `agent-map.md` points to `changelog.py` (`0.10.2`) | done (2026-12-07) |
 
 ## `0.5.1` — patch
 

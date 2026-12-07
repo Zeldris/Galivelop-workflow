@@ -78,4 +78,4 @@ genera con `python3 scripts/apply.py .`; no se edita a mano (el check lo comprue
 `generated-copy.py` avisa al editarla con la ruta de la fuente).
 
 **Qué no leer** salvo que el encargo lo pida: `docs/research/` y `docs/proposals/` (notas y recogidas, no
-contratos), `docs/records/` (historial) y `CHANGELOG*` (lo lleva la sesión principal).
+contratos), `docs/records/` (historial) y `CHANGELOG*` (lo lleva la sesión principal; para leerlo, `python3 scripts/changelog.py`, nunca `head` ni `cat`: cada entrada son líneas enormes).

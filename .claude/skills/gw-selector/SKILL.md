@@ -108,6 +108,14 @@ do the case without it and say so.
 - Decisions reached in a design session go to the project's plan or log (`log` in the config); glossary terms to
   `GLOSSARY.md`; decisions hard to reverse to `docs/adr/`.
 
+## Closing a version
+
+In this order, committing before the last step (`version.py --release` reads `HEAD`, not the tree):
+1. `python3 scripts/version.py X.Y.Z`, then `python3 scripts/apply.py .` and the CHANGELOG entry.
+2. The status line of each `releaseDocs` file names the version; `roadmap.py list X.Y.Z --status pendiente` is empty
+   (`roadmap.py done <id>` for the finished rows).
+3. Commit, then `python3 scripts/version.py --release` must end in `all markers at X.Y.Z`.
+
 ## Project rows: `selector.cases`
 
 `.claude/gw.json` may add rows under `selector.cases`. Read them at the start
