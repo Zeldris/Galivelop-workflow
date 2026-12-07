@@ -73,6 +73,17 @@ class Warns(Base):
         for part in ("docs/log.md is 1001 bytes", "wholeReadWarnBytes 1000", "recover.py --state", "offset and limit"):
             self.assertIn(part, text)
 
+    def test_default_watches_gw_json_and_points_the_log_to_state(self):  # E154 (P15): no wholeReadPaths in the config
+        self.write_config(dict(self.cfg, wholeReadWarnBytes=10))  # the config itself is over the limit
+        text = self.warning(self.read(self.p.work / ".claude" / "gw.json"))
+        self.assertIn(".claude/gw.json is ", text)
+        self.write_config(dict(self.cfg, log="docs/other.md"))  # a log elsewhere: the pointer still covers docs/handoff.md
+        text = self.warning(self.read(self.put("docs/handoff.md", LIMIT + 1)))
+        self.assertIn("Instead: `python3 .claude/gw/scripts/recover.py --state` (readPointers", text)
+        self.write_config(dict(self.cfg, log="docs/handoff.md"))  # the range rule of the log survives the pointer
+        text = self.warning(self.bash("sed -n 1,41p docs/handoff.md"))
+        self.assertIn("wholeReadShortLines 40", text)
+
     def test_record_over_the_threshold(self):
         text = self.warning(self.read(self.put("docs/records/retro-x.md", LIMIT + 5)))
         self.assertIn("docs/records/retro-x.md is 1005 bytes", text)

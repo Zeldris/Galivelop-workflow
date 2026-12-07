@@ -198,6 +198,19 @@ SYSTEM_ADVICE = ("the largest part of the startup is the system (system prompt, 
                  "them) instead of asking for /clear")
 
 
+REMOTE_ADVICE = ("the largest part of the startup is the system (system prompt, tools, MCP): in a cloud session it is a "
+                 "fixed cost (the connectors cannot be disabled there) and /clear does not shrink it: push what there is "
+                 "and deal the work out with gw-orchestrate-dealer")
+
+
+def system_advice(cfg):
+    """E154 (P13): SYSTEM_ADVICE, or in a cloud session (CLAUDE_CODE_REMOTE=true) REMOTE_ADVICE, which does not ask to
+    disconnect connectors, unless contextGuard.remoteSystemAdvice is true."""
+    if os.environ.get("CLAUDE_CODE_REMOTE") == "true" and not config.context_guard(cfg or {})["remoteSystemAdvice"]:
+        return REMOTE_ADVICE
+    return SYSTEM_ADVICE
+
+
 CARRIED = "conversation carried over (compaction summary, first prompt)"
 
 
@@ -298,19 +311,19 @@ def report(root, cfg, path, source, hook_chars=0, measure=None):
             if eff < guard["warn"]:
                 lines.append(f"- Note: startup context is {pct} % of the cutoff, but {fmt(sys_tokens)} tokens of it are "
                              f"the system (prompt, tools, MCP) and the part you control is {eff} % (below warn "
-                             f"{guard['warn']} %): nothing to trim here; {SYSTEM_ADVICE}")
+                             f"{guard['warn']} %): nothing to trim here; {system_advice(cfg)}")
         if eff >= guard["warn"]:
             lines.append(f"- Warning: startup context above {guard['warn']} %: the culprits, largest first:")
             lines += culprit_lines(root, cfg, last["first_usage"], hook_chars, parts=m.culprits())
         if eff >= guard["alarm"]:
             lines.append(f"- ALARM: startup context above {guard['alarm']} %")
 
-        def over(seg):
+        def over(seg):  # E154: the last stretch counts what the user controls (eff), not the fixed system part
             c = cutoff_for(seg["model"], cfg)
-            return bool(c) and 100 * seg["first_usage"] / c >= guard["alarm"]
+            return bool(c) and (eff if seg is last else 100 * seg["first_usage"] / c) >= guard["alarm"]
 
         if (source == "compact" and over(last)) or (len(segs) >= 2 and over(segs[-1]) and over(segs[-2])):
-            fix = (SYSTEM_ADVICE if system_weighs_most(root, cfg, last, hook_chars, parts=m.culprits)
+            fix = (system_advice(cfg) if system_weighs_most(root, cfg, last, hook_chars, parts=m.culprits)
                    else "push what there is and ask the user for /clear")
             lines.append(f"- ALARM: compaction loop: the previous stretch already started at {pct} % of the cutoff and "
                          f"compacted again. Stop: {fix}; the log's compaction budget applies (see above).")
@@ -484,7 +497,7 @@ def near_cutoff(root, cfg, branch, transcript, state=None):
         else:
             where = f"the task's compaction budget is already passed ({counted} compactions, budget {budget})"
         if system_is_largest(root, cfg, transcript):
-            advice = f"close the step now (update the log, commit and push); {SYSTEM_ADVICE}"
+            advice = f"close the step now (update the log, commit and push); {system_advice(cfg)}"
         else:
             advice = "close the step now: update the log, commit and push, then recommend /clear to the user"
         message = (f"Context at {round(100 * tokens / cutoff)} % of the compaction cutoff ({fmt(tokens)} of "

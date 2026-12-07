@@ -841,7 +841,7 @@ def doctor_test_dirs_ignore(config):
 
 def context_guard(config):
     """The `contextGuard` key as a dict (cutoff, window, autocompactShare, warn, alarm,
-    charsPerToken, bigWindow, systemAdvice, nearRatio, warnedMax, clearAfterTask)."""
+    charsPerToken, bigWindow, systemAdvice, remoteSystemAdvice, nearRatio, warnedMax, clearAfterTask)."""
     return _section(config, "contextGuard")
 
 

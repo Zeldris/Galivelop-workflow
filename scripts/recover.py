@@ -706,7 +706,7 @@ def state(root, transcript, out, logs, source="startup"):
                 try:
                     import context_guard
                     if context_guard.system_is_largest(None, None, None, measure=measure()):
-                        advice = context_guard.SYSTEM_ADVICE  # D122: a /clear does not shrink what weighs most
+                        advice = context_guard.system_advice(measure().cfg)  # D122: a /clear does not shrink what weighs most
                 except Exception:  # a warning must not cost the whole state
                     advice = None
                 if advice:

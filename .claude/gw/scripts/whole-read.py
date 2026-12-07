@@ -797,8 +797,13 @@ def check(path, root, conf, state, how, lines=None):
         return None
     kind, command = kind_of(path, root, conf["log"], conf["archive"], conf["records"], conf["extra"],
                             conf["pointers"], conf["roadmap"])
-    if kind is None or (lines is not None and (kind not in ("log", "roadmap") or lines <= conf["short"])):
+    if kind is None:
         return None
+    if lines is not None:  # E154: a pointer on the log or a roadmap file (the default one) keeps the range rule
+        plain = kind if kind != "pointer" else kind_of(path, root, conf["log"], conf["archive"], None, (), None,
+                                                       conf["roadmap"])[0]
+        if plain not in ("log", "roadmap") or lines <= conf["short"]:
+            return None
     real = os.path.realpath(path)
     if conf["log"] and real == os.path.realpath(os.path.join(root, conf["log"])):
         # logSize counts characters: a log of accents that passes logSize must not warn here

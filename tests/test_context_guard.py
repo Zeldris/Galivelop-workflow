@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,6 +46,10 @@ class Base(unittest.TestCase):
         self.home.mkdir()
         old_home = os.environ.get("HOME")
         os.environ["HOME"] = str(self.home)
+        env = mock.patch.dict(os.environ)  # E154: a cloud host sets CLAUDE_CODE_REMOTE; the cases choose it themselves
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("CLAUDE_CODE_REMOTE", None)
         self.addCleanup(lambda: os.environ.__setitem__("HOME", old_home) if old_home else os.environ.pop("HOME", None))
         subprocess.run(["git", "init", "-q", str(self.root)], check=True,
                        env=dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull))
@@ -228,12 +233,45 @@ class Report(Base):
         self.assertEqual(len(loop), 1, out)
         self.assertIn("ask the user for /clear", loop[0])
 
+    def big_system_loop(self, **env):
+        """200,000 tokens (125 %): the system is the largest culprit (110,000) and the log the rest (90,000: 56 %)."""
+        (self.root / "docs" / "log.md").write_text("l" * 315000)
+        with mock.patch.dict(os.environ, env):
+            return self.report([turn(200000), BOUNDARY], source="compact")
+
     def test_loop_with_the_system_largest_does_not_ask_for_clear(self):  # D122
-        out = self.report([turn(100000), BOUNDARY], source="compact")
+        out = self.big_system_loop(CLAUDE_CODE_REMOTE="")
         loop = [l for l in out if "compaction loop" in l]
         self.assertEqual(len(loop), 1, out)
         self.assertNotIn("ask the user for /clear", loop[0])
         self.assertIn("/clear does not shrink", loop[0])
+        self.assertIn("disable the connectors/MCP servers you do not use", loop[0])
+
+    def test_system_only_startup_is_not_a_loop(self):  # E154 (P13): only the controllable part counts
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": ""}):
+            out = self.report([turn(100000), BOUNDARY], source="compact")  # 62 %, all of it the system
+        self.assertFalse(any("compaction loop" in l or "ALARM" in l for l in out), out)
+        self.assertTrue(any(l.startswith("- Note: startup context is 62 %") for l in out), out)
+
+    def test_cloud_session_does_not_advise_disconnecting(self):  # E154 (P13)
+        out = self.big_system_loop(CLAUDE_CODE_REMOTE="true")
+        loop = [l for l in out if "compaction loop" in l]
+        self.assertEqual(len(loop), 1, out)
+        self.assertIn("fixed cost", loop[0])
+        self.assertNotIn("disable the connectors", loop[0])
+
+    def test_cloud_note_does_not_advise_disconnecting(self):  # E154 (P13)
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": "true"}):
+            out = self.report([turn(100000)])
+        note = [l for l in out if l.startswith("- Note")]
+        self.assertEqual(len(note), 1, out)
+        self.assertIn("fixed cost", note[0])
+        self.assertNotIn("disable the connectors", note[0])
+
+    def test_remote_system_advice_true_advises_in_the_cloud(self):  # E154 (P13)
+        self.write_config({"contextGuard": {"remoteSystemAdvice": True}})
+        out = self.big_system_loop(CLAUDE_CODE_REMOTE="true")
+        loop = [l for l in out if "compaction loop" in l]
         self.assertIn("disable the connectors/MCP servers you do not use", loop[0])
 
     def test_loop_with_the_summary_largest_asks_for_clear(self):  # D122: the summary is not the system
@@ -248,6 +286,7 @@ class Report(Base):
         self.assertFalse(any("ALARM" in l for l in out), out)
 
     def test_loop_on_two_consecutive_segments_whatever_the_source(self):
+        self.write_config({"contextGuard": {"systemAdvice": False}})  # E154: the system part counts only when asked
         out = self.report([turn(100000), BOUNDARY, turn(110000)], source="startup")
         self.assertTrue(any("compaction loop" in l for l in out), out)
         out = self.report([turn(100000), BOUNDARY, turn(20000)], source="startup")
@@ -582,7 +621,8 @@ class MeasureOnce(Base):  # B41: one --state reads the transcript and computes t
         return calls
 
     def test_report_and_system_check_share_one_measure(self):
-        path = self.transcript([turn(100000), BOUNDARY])
+        (self.root / "docs" / "log.md").write_text("l" * 315000)  # E154: 56 % controllable, the system still largest
+        path = self.transcript([turn(200000), BOUNDARY])
         calls = self.counting()
         m = cg.Measure(self.root, self.cfg(), path, 500)
         self.assertTrue(cg.system_is_largest(None, None, None, measure=m))
@@ -619,6 +659,7 @@ class Cli(Base):
                               text=True, env=env, stdin=subprocess.DEVNULL)
 
     def test_cli_prints_the_report(self):
+        self.write_config({"contextGuard": {"systemAdvice": False}})
         path = self.transcript([turn(100000), BOUNDARY])
         r = self.run_cli("context_guard.py", "--root", str(self.root), "--session", str(path), "--source", "compact")
         self.assertEqual(r.returncode, 0, r.stderr)

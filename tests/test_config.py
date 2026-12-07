@@ -313,7 +313,7 @@ class Config(unittest.TestCase):
     def test_context_guard_default_and_own_values(self):
         self.write(VALID)
         default = {"cutoff": 0, "window": 200000, "autocompactShare": 0.8, "warn": 25, "alarm": 50,
-                   "charsPerToken": 3.5, "bigWindow": 1000000, "systemAdvice": True, "nearRatio": 0.8,
+                   "charsPerToken": 3.5, "bigWindow": 1000000, "systemAdvice": True, "remoteSystemAdvice": False, "nearRatio": 0.8,
                    "warnedMax": 32, "clearAfterTask": 0.25, "gitTimeout": 10}
         self.assertEqual(json.loads(cli(self.tmp, "get", "contextGuard").stdout), default)
         self.assertEqual(config.context_guard({}), default)
@@ -420,7 +420,7 @@ class Config(unittest.TestCase):
         self.assertEqual(len(cli(self.tmp, "get", "installLockfiles").stdout.split()), 25)
         self.assertEqual(cli(self.tmp, "get", "wholeReadSkipExtensions").stdout.split(),
                          [".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".pdf", ".ipynb"])
-        self.assertEqual(cli(self.tmp, "get", "wholeReadPaths").stdout.strip(), "")
+        self.assertEqual(cli(self.tmp, "get", "wholeReadPaths").stdout.strip(), ".claude/gw.json")
         self.assertEqual(cli(self.tmp, "get", "retro.decidedWords").stdout.strip().split("|")[:2],
                          ["aplicad[ao]s?", "rechazad[ao]s?"])
         self.assertEqual(cli(self.tmp, "get", "retro.filePattern").stdout.strip(), "(^|/)retro-[^/]*\\.md$")
