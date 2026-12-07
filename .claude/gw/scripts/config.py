@@ -856,6 +856,11 @@ def questions(config):
     return _section(config, "questions")
 
 
+def gvsd(config):
+    """The `gvsd` key as a dict (enabled, timeoutSeconds, installRef) (E166): the optional GVSDealer integration, off by default."""
+    return _section(config, "gvsd")
+
+
 def modes(config):
     """The `modes` key as a dict (careful, questions, carefulExempt, carefulWorktrees) (C8, C6): on/off switches of the workflow's opt-out hooks."""
     return _section(config, "modes")
@@ -2108,7 +2113,7 @@ def main(argv=None):
     value = dict(config, metrics=metrics(config), models=models(config), measure=measure(config), mediaContent=media_content(config),
                  selector=_section(config, "selector"),
                  recover=recover(config), handoff=handoff(config), harvest=harvest(config),
-                 contextGuard=context_guard(config), modes=modes(config),
+                 contextGuard=context_guard(config), modes=modes(config), gvsd=gvsd(config),
                  stopSeverity=stop_severity(config), changeSize=change_size(config),
                  retro=retro(config), redWithoutFix=red_without_fix(config), branchPrefixes=branch_prefixes(config),
                  taskRecord=task_record(config), languages=languages(config))  # inner keys fill from the schema too
