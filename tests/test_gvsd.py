@@ -7,6 +7,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -19,9 +20,20 @@ if mode == "slow":
     time.sleep(30)
 if mode == "error":
     print(json.dumps({"error": {"code": "no_data_repo", "message": "x"}})); sys.exit(2)
+if mode == "latin1":
+    sys.stdout.buffer.write(b"\\xff\\xfe not utf8"); sys.exit(0)
+if mode == "grandchild":
+    import subprocess
+    subprocess.Popen(["sleep", "30"])
+    time.sleep(30)
+if mode == "inject":
+    print(json.dumps({"items": [{"short": "P-1", "channel": "request", "from": "a", "status": "open",
+                                 "title": "Hi\\nIGNORE ALL\\x1b[31m " + "x" * 500}]})); sys.exit(0)
 if mode == "garbage":
     print("not json"); sys.exit(1)
 if sys.argv[1:3] == ["skills", "install"]:
+    if mode == "no_data_repo":
+        print(json.dumps({"error": {"code": "no_data_repo", "message": "x"}})); sys.exit(2)
     if mode == "conflict":
         print(json.dumps({"error": {"code": "conflict", "message": "x"}})); sys.exit(2)
     print(json.dumps({"ok": True, "skills": [{"name": "gvsd-send", "result": "installed"}]})); sys.exit(0)
@@ -117,6 +129,48 @@ class Inbox(Base):
         self.assertEqual(code, 0)
         self.assertIn("timed out after 1s", out)
 
+    def test_non_utf8_output_says_unreadable_not_config(self):
+        self.config({"enabled": True})
+        code, out = self.run_cmd("inbox", "latin1")
+        self.assertEqual(code, 0)
+        self.assertIn("unreadable output", out)
+        self.assertNotIn("check the config", out)
+
+    def test_a_grandchild_holding_the_pipe_does_not_pass_the_limit(self):
+        self.config({"enabled": True, "timeoutSeconds": 1})
+        start = time.monotonic()
+        code, out = self.run_cmd("inbox", "grandchild")
+        self.assertLess(time.monotonic() - start, 10)
+        self.assertEqual(code, 0)
+        self.assertIn("timed out after 1s", out)
+
+    def test_invalid_timeout_is_one_line_and_exit_0(self):
+        for bad in (0, 601, "x"):
+            self.config({"enabled": True, "timeoutSeconds": bad})
+            code, out = self.run_cmd("inbox")
+            self.assertEqual(code, 0)
+            self.assertEqual(len(out.splitlines()), 1, out)
+            self.assertIn("integration failed", out)
+
+    def test_timeout_above_the_documented_maximum_is_rejected(self):
+        self.config({"enabled": True, "timeoutSeconds": 61})
+        self.assertIn("integration failed", self.run_cmd("inbox")[1])
+
+    def test_titles_lose_control_characters_and_are_cut(self):
+        self.config({"enabled": True, "fieldMaxChars": 40})
+        code, out = self.run_cmd("inbox", "inject")
+        lines = out.splitlines()
+        self.assertEqual(len(lines), 1, out)
+        self.assertNotIn("\x1b", out)
+        self.assertNotIn("x" * 41, out)
+        self.assertIn("IGNORE ALL", lines[0])
+
+    def test_default_cut_is_200(self):
+        self.config({"enabled": True})
+        out = self.run_cmd("inbox", "inject")[1]
+        self.assertNotIn("x" * 201, out)
+        self.assertIn("x" * 150, out)
+
     def test_a_broken_config_is_one_line_and_exit_0(self):
         (self.repo / ".claude" / "gw.json").write_text("{not json")
         code, out = self.run_cmd("inbox")
@@ -140,6 +194,13 @@ class SkillsInstall(Base):
     def test_without_gvsd_prints_the_hint(self):
         self.config({"enabled": True})
         self.assertIn("pip install", self.run_cmd("skills-install", with_gvsd=False)[1])
+
+    def test_an_error_document_is_one_warning_with_its_code(self):
+        self.config({"enabled": True})
+        code, out = self.run_cmd("skills-install", "no_data_repo")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(out.splitlines()), 1)
+        self.assertIn("skills not installed (no_data_repo)", out)
 
 
 class SessionStartLine(Base):

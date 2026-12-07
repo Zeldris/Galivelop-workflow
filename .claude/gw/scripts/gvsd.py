@@ -11,9 +11,12 @@ Python 3.8+ standard library only.
 """
 import argparse
 import json
+import os
 import shutil
+import signal
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -27,25 +30,62 @@ def settings(root):
 
 
 def hint(ref):
+    # installRef default "version/0.1.0": the branch P-xva4sd (2026-12-06) named while galivelop-shared-dealer has no
+    # release tag; once it publishes a tag (v0.1.0 or later), switch the schema default and docs to that tag (E166).
     return 'pip install "git+https://github.com/Zeldris/galivelop-shared-dealer@%s"' % ref
 
 
-def run_gvsd(args, limit):
-    """(document or None, problem text or None). The JSON on stdout wins over the exit code (errors are JSON too)."""
+def _kill_group(p):
+    """Kill gvsd and whatever it started: with a new session its process group is its own (POSIX); else gvsd only."""
     try:
-        r = subprocess.run(["gvsd"] + args, capture_output=True, text=True, timeout=limit, stdin=subprocess.DEVNULL)
-    except subprocess.TimeoutExpired:
-        return None, "timed out after %ss" % limit
+        if os.name == "posix":
+            os.killpg(p.pid, signal.SIGKILL)
+        else:
+            p.kill()
+    except (OSError, ProcessLookupError):
+        pass
+
+
+def run_gvsd(args, limit):
+    """(document or None, problem text or None). The JSON on stdout wins over the exit code (errors are JSON too).
+    The limit covers the whole call: on expiry the process group dies, so a grandchild holding the pipe cannot block."""
+    try:
+        p = subprocess.Popen(["gvsd"] + args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             start_new_session=(os.name == "posix"))
     except OSError as e:
         return None, "cannot run gvsd: %s" % e
     try:
-        doc = json.loads(r.stdout)
+        out, err = p.communicate(timeout=limit)
+    except subprocess.TimeoutExpired:
+        _kill_group(p)
+        try:
+            p.communicate(timeout=2)
+        except Exception:  # a holder outside the group: give up on the pipes, the limit has passed
+            for f in (p.stdout, p.stderr):
+                try:
+                    f.close()
+                except Exception:
+                    pass
+        return None, "timed out after %ss" % limit
+    try:
+        out, err = out.decode("utf-8"), err.decode("utf-8", "replace")
+    except UnicodeDecodeError:
+        return None, "unreadable output (not UTF-8)"
+    try:
+        doc = json.loads(out)
     except ValueError:
-        tail = (r.stderr or r.stdout).strip().splitlines()
-        return None, "exit %s: %s" % (r.returncode, tail[-1] if tail else "no output")
+        tail = (err or out).strip().splitlines()
+        return None, "exit %s: %s" % (p.returncode, tail[-1] if tail else "no output")
     if isinstance(doc, dict) and isinstance(doc.get("error"), dict):
         return None, str(doc["error"].get("code") or "error")
     return doc, None
+
+
+def clean(value, limit):
+    """A field from outside, safe for the agent's context: control characters (newlines too) become spaces, cut at `limit`."""
+    text = "".join(" " if unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") else c for c in str(value))
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[:max(limit - 1, 0)] + "\u2026"
 
 
 def inbox_lines(cfg):
@@ -57,8 +97,9 @@ def inbox_lines(cfg):
     items = doc.get("items") if isinstance(doc, dict) else None
     if not isinstance(items, list):
         return ["gw gvsd: Inbox not read (unexpected output); check it by hand: gvsd inbox --json"]
-    return ["gvsd inbox: %s | channel %s | from %s | %s | %s" % (
-        i.get("short"), i.get("channel"), i.get("from"), i.get("title"), i.get("status")) for i in items if isinstance(i, dict)]
+    n = cfg["fieldMaxChars"]
+    return ["gvsd inbox: %s | channel %s | from %s | %s | %s" % tuple(
+        clean(i.get(k), n) for k in ("short", "channel", "from", "title", "status")) for i in items if isinstance(i, dict)]
 
 
 def skills_lines(cfg):
@@ -91,7 +132,7 @@ def main(argv=None):
         lines = inbox_lines(cfg) if a.command == "inbox" else skills_lines(cfg)
     except Exception as e:  # never blocks the start
         lines = ["gw gvsd: integration failed (%s: %s); check the config: python3 %s --root <repo> get gvsd" % (
-            type(e).__name__, e, HERE / "config.py")]
+            type(e).__name__, " ".join(str(e).split()), HERE / "config.py")]
     for line in lines:
         print(line)
     return 0

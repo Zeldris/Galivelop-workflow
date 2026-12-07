@@ -1759,11 +1759,12 @@
       "additionalProperties": false,
       "properties": {
         "enabled": {"type": "boolean", "default": false},
-        "timeoutSeconds": {"type": "integer", "minimum": 1, "maximum": 600, "default": 15},
-        "installRef": {"type": "string", "minLength": 1, "default": "version/0.1.0"}
+        "timeoutSeconds": {"type": "integer", "minimum": 1, "maximum": 60, "default": 15},
+        "installRef": {"type": "string", "minLength": 1, "default": "version/0.1.0"},
+        "fieldMaxChars": {"type": "integer", "minimum": 20, "maximum": 2000, "default": 200}
       },
-      "default": {"enabled": false, "timeoutSeconds": 15, "installRef": "version/0.1.0"},
-      "description": "Optional integration with GVSDealer (E166), off by default: without the key, or with enabled false, nothing changes. enabled true: session-start.sh runs `gvsd inbox --ack --json` (limit timeoutSeconds, default 15) and prints one line per Inbox item (short, channel, origin, title, status); without `gvsd` on the PATH it prints the install hint pip install \"git+https://github.com/Zeldris/galivelop-shared-dealer@<installRef>\" (installRef default version/0.1.0, a tag or branch); an error, no network or the limit is a one-line warning with the error code. It never blocks the start. gw-init and gw-update then run `gvsd.py skills-install` (gvsd skills install --json: gvsd-send and gvsd-inbox into .claude/skills/, idempotent; a conflict is reported and the run goes on)."
+      "default": {"enabled": false, "timeoutSeconds": 15, "installRef": "version/0.1.0", "fieldMaxChars": 200},
+      "description": "Optional integration with GVSDealer (E166), off by default: without the key, or with enabled false, nothing changes. enabled true: session-start.sh runs `gvsd inbox --ack --json` (limit timeoutSeconds, default 15, at most 60, for the whole call) and prints one line per Inbox item (short, channel, origin, title, status; control characters removed and each field cut at fieldMaxChars, default 200, because the text comes from outside); without `gvsd` on the PATH it prints the install hint pip install \"git+https://github.com/Zeldris/galivelop-shared-dealer@<installRef>\" (installRef default version/0.1.0: the branch named in P-xva4sd, 2026-12-06; switch to a release tag as soon as galivelop-shared-dealer publishes one); an error, no network or the limit is a one-line warning with the error code. It never blocks the start. gw-init and gw-update then run `gvsd.py skills-install` (gvsd skills install --json: gvsd-send and gvsd-inbox into .claude/skills/, idempotent; a conflict is reported and the run goes on)."
     },
     "taskRecord": {
       "type": "object",
