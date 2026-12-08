@@ -1,5 +1,7 @@
 # H. Roadmap y mapa de versiones
 
+> **Nota (2026-12-06):** el MMC se descarta (lo cubre galivelop-ade; el flujo sigue dando salidas `--json`). Tras la `0.11.0`, la `1.0.0` es la versión base y el roadmap hasta la `2.0.0` se rehace; las filas del MMC de abajo son historia.
+
 **Estado:** cerrado (2026-11-01): H-1..H-14 aprobadas por el usuario; manda el **mapa nuevo** por la `0.x` (abajo),
 que sustituye al primero. Pasado a [`docs/roadmap.md`](../roadmap.md) (2026-11-02), que es lo que manda desde
 entonces. **El reparto por versiones de abajo está superado** por el roadmap (H23, usuario, 2026-11-18: la `0.8` se cierra
@@ -64,16 +66,16 @@ En este orden, porque cada paso usa el anterior:
 - **Otros agentes (D-7, B-9):** `AGENTS.md` legible sin `@include`, skills también en `.agents/skills`; modelos no
   Anthropic vía opencode.
 
-### `1.3` «MMC 1» (G-9)
+### `1.3` «MMC 1» (G-9) (descartado 2026-12-06: lo cubre galivelop-ade)
 
 Solo lectura: `mmc.py` en 127.0.0.1 (G-1), datos por JSON de los scripts con versión mínima (G-2), `--static` para la
 nube (G-3), vistas de datos (G-6) y de git (G-7).
 
-### `1.4` «MMC 2»
+### `1.4` «MMC 2» (descartado 2026-12-06: lo cubre galivelop-ade)
 
 Config desde el MMC a través de `config.py`, con el diff y sin commit (G-4).
 
-### `1.5` «MMC 3»
+### `1.5` «MMC 3» (descartado 2026-12-06: lo cubre galivelop-ade)
 
 Perfiles por capas (G-5); entornos configurables y nuevos (D-9, G-8) con etiquetas `rc` para `uat` (D-10); roles
 (D-17) con la comprobación del usuario de git por entorno.
@@ -83,7 +85,7 @@ Perfiles por capas (G-5); entornos configurables y nuevos (D-9, G-8) con etiquet
 Sale cuando exista lo que necesita, y entonces se le pone versión:
 
 - Tabla determinista de modelos y publicación de la tendencia con un A/B (B5, B-13): cuatro semanas de ledger.
-- MMC multiproyecto (G-10), `modes.freeze` (C-9), patrón de exploradores en `orchestrate-dealer` (B-12),
+- MMC multiproyecto (G-10) (descartado 2026-12-06: lo cubre galivelop-ade), `modes.freeze` (C-9), patrón de exploradores en `orchestrate-dealer` (B-12),
   OpenTelemetry como opción (B-1).
 - Recogida de los repos privados (R3): cuando haya acceso de lectura.
 
@@ -97,7 +99,7 @@ Sale cuando exista lo que necesita, y entonces se le pone versión:
    **Rec.:** entera en la `1.0.0`.
 4. **`0.4.4`:** D-6 y la P5 de la retro 0.4.2 (falso positivo = fallo). **Rec.:** sí; R1 y P3-P4 siguen en la
    `1.0.0`, que son comprobaciones nuevas.
-5. **Orden de las menores** (`1.1` medir y preguntar → `1.2` front → `1.3`-`1.5` MMC). **Rec.:** sí; el MMC va al
+5. **Orden de las menores** (`1.1` medir y preguntar → `1.2` front → `1.3`-`1.5` MMC (descartado 2026-12-06: lo cubre galivelop-ade)). **Rec.:** sí; el MMC va al
    final porque enseña datos que crean las anteriores.
 6. **Lo de «Después»:** sin versión hasta que exista lo que necesita. **Rec.:** sí; se le pone versión al abrir la
    menor en que quepa.
@@ -114,7 +116,7 @@ Sale cuando exista lo que necesita, y entonces se le pone versión:
 - **2:** de acuerdo con los pasos, pero antes se revisa el orden de las versiones (abajo).
 - **9:** E-9..E-16 se responden ahora (en `E-quality.md`).
 - **Propuesta del usuario:** avanzar por la `0.x` (`0.5`, `0.6`…) en vez de saltar a la `1.0.0`, y que la `1.0+` sea
-  la creación del Management Center.
+  la creación del Management Center (descartado 2026-12-06: lo cubre galivelop-ade).
 
 ### Opinión del agente sobre la propuesta
 
@@ -124,7 +126,7 @@ Es mejor que el mapa de arriba. Motivos:
    `0.5` sin esperar a una mayor.
 2. **Entregas más pequeñas:** cada menor sale en cuanto cierra su tema y los proyectos la prueban antes; la recogida
    de cada versión trae lo que falle.
-3. **La `1.0.0` significa algo:** producto completo y estable, con el MMC. Después, romper exige una `2.0`.
+3. **La `1.0.0` significa algo:** producto completo y estable, con el MMC (descartado 2026-12-06: lo cubre galivelop-ade). Después, romper exige una `2.0`.
 
 Lo que cambia: la regla «la `0.4` solo recibe correcciones (nunca una `0.5`)» de `AGENTS.md` y el plan §7; la lista
 `pendiente-1.0.0.md` y la rama `version/1.0.0` toman el nombre de la versión que les toque. Una condición: **todo lo
@@ -139,10 +141,10 @@ que rompe va en la primera menor** (`0.5`), para migrar una sola vez y que las s
 | `0.6` «Medir» | Ledger (B-1..B-3), informes, `compare`, alerta, modelos (B-4..B-8, B-10, B-11) |
 | `0.7` «Preguntar» | Preguntas y modos (C-1..C-8, C-10), `trace.py` (D-14) |
 | `0.8` «Front y otros agentes» | E-4, E-5, E-7, E-9..E-16, D-7, B-9 |
-| `0.9` «Estable» | Repaso de documentación (E-8) y todo lo que el MMC necesite de los scripts (salidas JSON con versión, G-2) |
-| `1.0` | MMC 1, solo lectura (G-1, G-3, G-6, G-7) |
-| `1.1` | MMC 2, config (G-4) |
-| `1.2` | MMC 3: perfiles, entornos, `rc`, roles (G-5, G-8, D-9, D-10, D-17) |
+| `0.9` «Estable» | Repaso de documentación (E-8) y todo lo que el MMC (descartado 2026-12-06: lo cubre galivelop-ade) necesite de los scripts (salidas JSON con versión, G-2) |
+| `1.0` | MMC 1 (descartado 2026-12-06: lo cubre galivelop-ade), solo lectura (G-1, G-3, G-6, G-7) |
+| `1.1` | MMC 2 (descartado 2026-12-06: lo cubre galivelop-ade), config (G-4) |
+| `1.2` | MMC 3 (descartado 2026-12-06: lo cubre galivelop-ade): perfiles, entornos, `rc`, roles (G-5, G-8, D-9, D-10, D-17) |
 | Después | Igual que arriba |
 
 ### Preguntas sobre el mapa nuevo

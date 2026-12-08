@@ -920,6 +920,23 @@ class Hook(Snapshot):
         self.assertBlocked(self.bash("curl https://api.github.com/repos/o/r/pulls -d @pr.json"),
                            "sends a body this hook cannot read")
 
+    def test_e139_matcher_covers_any_github_mcp_server(self):
+        import re
+        for rel in (".claude/settings.json", "templates/claude/settings.json", "hooks/hooks.json"):
+            data = json.loads((ROOT / rel).read_text())
+            entry = [e for e in data["hooks"]["PreToolUse"] if "review-before-main.sh" in json.dumps(e)][0]
+            for name in ("mcp__github__create_pull_request", "mcp__plugin_github_github__merge_pull_request",
+                         "mcp__my-github__push_files", "Bash"):
+                self.assertTrue(re.search(entry["matcher"], name), (rel, name))
+            self.assertFalse(re.search(entry["matcher"], "mcp__gitlab__merge_pull_request"), rel)
+
+    def test_e139_unreadable_body_message_gives_the_alternative(self):
+        for command in ("gh api repos/o/r/pulls --input pr.json",
+                        "curl https://api.github.com/repos/o/r/pulls -d @pr.json"):
+            with self.subTest(command=command):
+                self.assertBlocked(self.bash(command), "sends a body this hook cannot read", "--body-file <file>",
+                                   "-f body=")
+
     def test_mcp_file_writes_to_the_protected_branch_blocked(self):
         for tool in ("push_files", "create_or_update_file", "delete_file"):
             for branch in ("main", None, ""):

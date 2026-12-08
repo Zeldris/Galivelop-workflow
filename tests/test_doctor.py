@@ -98,6 +98,23 @@ class Doctor(Snapshot):
         self.p.write(".claude/gw.json", json.dumps(dict(cfg, privateCheck={"requireNames": "never"})))
         self.assertNotIn("private names", self.doctor()[1])
 
+    def test_log_row_of_merged_branch_warns(self):
+        # E152 (P21): a log row naming a branch already merged into the protected branch is reported with the fix.
+        main = self.p.git("symbolic-ref", "--short", "HEAD").stdout.strip()
+        self.p.git("switch", "-c", "feature-old")
+        self.p.write("old.txt", "x\n")
+        self.p.commit("work on the old branch")
+        self.p.git("switch", main)
+        self.p.git("merge", "--no-ff", "-m", "merge old", "feature-old")
+        self.p.write("docs/log.md", "# Log\n\n| Field | Value |\n|---|---|\n| Branch | `feature-old` |\n"
+                     "| Next step | write tests |\n")
+        self.p.commit("log row")
+        line = self.assertLine(self.doctor()[1], "WARN", "log rows", "feature-old")
+        self.assertIn("git branch -d feature-old", line)
+        self.p.write("docs/log.md", "# Log\n\n| Field | Value |\n|---|---|\n| Next step | write tests |\n")
+        self.p.commit("drop row")
+        self.assertNotIn("log rows", self.doctor()[1])
+
     def test_git_user_in_author_deny_warns(self):
         # E41: no line with an empty authorDeny; a warning with the fix when user.name or user.email matches.
         code, out = self.doctor()
@@ -178,6 +195,25 @@ class Doctor(Snapshot):
         code, out = self.doctor()
         self.assertEqual(code, 1, out)
         self.assertLine(out, "FAIL", "PreToolUse", "review-before-main.sh")
+
+    def test_e139_pr_guard_with_a_matcher_that_names_no_tool_is_found(self):
+        s = self.settings()
+        for e in s["hooks"]["PreToolUse"]:
+            if "review-before-main.sh" in json.dumps(e):
+                e["matcher"] = "^mcp__.*github.*__|^Bash$"
+        self.save_settings(s)
+        code, out = self.doctor()
+        self.assertNotIn("no PreToolUse entry for create_pull_request", out)
+
+    def test_e147_pr_guard_under_a_star_or_empty_matcher_is_found(self):  # `*` is no valid regex but selects every tool
+        for matcher in ("*", ""):
+            s = self.settings()
+            for e in s["hooks"]["PreToolUse"]:
+                if "review-before-main.sh" in json.dumps(e):
+                    e["matcher"] = matcher
+            self.save_settings(s)
+            code, out = self.doctor()
+            self.assertNotIn("no PreToolUse entry for create_pull_request", out, f"matcher {matcher!r}")
 
     def test_older_stop_hook_runs_twice(self):
         s = self.settings()

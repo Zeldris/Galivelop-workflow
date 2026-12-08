@@ -268,8 +268,8 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Refs: E4
 - Status: answered
 - Asked: 2026-11-20
-- Question: E4: ¿cómo se manejan los perfiles hasta que exista el MMC?
-- Recommendation: profile.py list|new|assign|role|show; el MMC (G4) usará las mismas órdenes
+- Question: E4: ¿cómo se manejan los perfiles hasta que exista el MMC (descartado 2026-12-06: lo cubre galivelop-ade)?
+- Recommendation: profile.py list|new|assign|role|show; el MMC (descartado 2026-12-06: lo cubre galivelop-ade) (G4) usará las mismas órdenes
 - Answer: ok
 - Answered: 2026-11-20
 

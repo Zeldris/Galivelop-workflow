@@ -17,7 +17,7 @@ Lo que esté aquí sin su archivo de bloque sigue en bruto, no decidido.
 | 4 | **B. Medición de gasto y modelos** | El bloque funcional mayor; usa D (dónde se guarda, cómo se etiqueta) | cerrado: [`B-measurement.md`](B-measurement.md) |
 | 5 | **C. Preguntas y modo restrictivo** | Pequeño y cerrado; comparte «modos» con B6 | cerrado: [`C-questions.md`](C-questions.md) |
 | 6 | **E. Reglas deterministas, pruebas de front, documentación** | Limpieza y calidad; usa A (público) y D (dónde) | cerrado: [`E-quality.md`](E-quality.md) |
-| 7 | **G. Management Center (MMC)** | Consume todo lo anterior; el final del roadmap | cerrado: [`G-mmc.md`](G-mmc.md) |
+| 7 | **G. Management Center (MMC)** (descartado 2026-12-06: lo cubre galivelop-ade) | Consume todo lo anterior; el final del roadmap | cerrado, descartado: [`G-mmc.md`](G-mmc.md) |
 | 8 | **H. Roadmap y mapa de versiones** | Reparte lo diseñado en versiones `1.0.0+` | cerrado: [`H-roadmap.md`](H-roadmap.md) |
 | 9 | **I. Ciclo de vida y autoridad:** ficha de tarea, hecho por entorno, aprobaciones | Une C, D y G con lo nuevo de H17; reabre D9, D17 y G8 | cerrado (2026-11-08): [`I-lifecycle.md`](I-lifecycle.md) |
 
@@ -25,7 +25,7 @@ Lo que esté aquí sin su archivo de bloque sigue en bruto, no decidido.
 
 - **Todo público** (2026-10-30/31): los repos del usuario, este incluido, son públicos. La versión privada
   desaparece: la `1.0.0` se trata como producto, pero público. Lo que importa es la implementación, la mejora y la
-  difusión, no la monetización: usarlo bien exige perfil técnico, aún más cuando esté todo configurable desde el MMC.
+  difusión, no la monetización: usarlo bien exige perfil técnico, aún más cuando esté todo configurable desde el MMC (descartado 2026-12-06: lo cubre galivelop-ade).
   Impacto: el plan (§1, §2, §7, §10) habla de repo privado, `1.0.0` solo como plugin y versiones siguientes privadas;
   hay que revisarlo. Revisar toda la documentación: sin «basura», sin nada privado o complejo de más, y ajustada a lo
   que hay hoy.
@@ -85,7 +85,7 @@ Lo que esté aquí sin su archivo de bloque sigue en bruto, no decidido.
 - **Trazabilidad entre todo:** un método de tags que viva en todos los niveles y relacione doc, bitácoras, commits,
   PR… todos los elementos, para que un implicado nunca se pierda entre el ruido. Vivimos de lo que apuntamos, y lo
   apuntado tiene que estar estructurado: su localización para leerlo y para actualizarlo siempre clara y accesible.
-- **Roles** (pensado para el MMC, bloque G): un rol DEV trabaja sobre `dev`, QA sobre `uat`, ADMIN hace todo; las
+- **Roles** (pensado para el MMC (descartado 2026-12-06: lo cubre galivelop-ade), bloque G): un rol DEV trabaja sobre `dev`, QA sobre `uat`, ADMIN hace todo; las
   cuentas de GitHub se incluyen en la configuración del flujo y viven bajo un rol, y cada entorno tiene su uso
   dedicado al rol de cada cuenta.
 - **Worktrees:** revisar <https://code.claude.com/docs/en/worktrees> (lo que Claude Code trae ya frente a lo que
@@ -121,6 +121,8 @@ Cada una se lee con un subagente que devuelve qué aporta al flujo (y a qué blo
 | Tuits (capturas del usuario) | `CLAUDE_CODE_SUBAGENT_EFFORT`/`_MODEL`; patrón scouts Haiku + Opus | B7 |
 
 ## G. Management Center (MMC): el final del roadmap
+
+> **Descartado (2026-12-06):** lo cubre galivelop-ade; esta sección queda como referencia histórica.
 
 Una vista simple para el flujo, tipo CRM: un panel de control del flujo y del proyecto sobre el que trabaja. Hay
 que pensarlo mucho y diseñarlo lo mejor posible.

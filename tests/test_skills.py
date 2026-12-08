@@ -237,11 +237,22 @@ class Skills(unittest.TestCase):
         text = (SKILLS / "retro" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("in a project without `plan`, `next-id` fails: propose the id by hand", text)
 
-    def test_dealer_does_not_wrap_code_review_in_a_subagent(self):
+    def test_selector_review_row_asks_medium_for_a_trivial_diff(self):
+        text = (SKILLS / "gw-selector" / "SKILL.md").read_text(encoding="utf-8")
+        row = next(l for l in text.splitlines() if l.startswith("| Review before the protected branch"))
+        self.assertIn("large; medium (Sonnet) when the diff is trivial | high; medium when the diff is trivial (`medium medium`)", row)
+
+    def test_dealer_has_one_review_path(self):
         text = (SKILLS / "gw-orchestrate-dealer" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("never wrapped in a generic subagent", text)
-        self.assertIn("never launching another reviewer inside itself", text)
-        self.assertIn("writing no file", text)
+        self.assertIn("**One review path (E141):**", text)
+        self.assertIn("(`<base>...<branch>`)", text)
+        self.assertNotIn("is not wrapped in a reviewer subagent", text)
+
+    def test_dealer_brief_has_trailer_explore_and_resume_rules(self):
+        text = (SKILLS / "gw-orchestrate-dealer" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("trailers together in the last paragraph", text)
+        self.assertIn("`Explore` subagent is asked for at most 350 words", text)
+        self.assertIn("past ~100k of context the writer is not resumed", text)
 
 if __name__ == "__main__":
     unittest.main()

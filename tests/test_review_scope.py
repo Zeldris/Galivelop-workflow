@@ -346,6 +346,112 @@ class ReviewScope(ScopeBase):
         self.assertIn("is not a commit", out)
 
 
+class MergedMain(ScopeBase):
+    """E135: what a merge of the protected branch brought in is not the branch's change."""
+
+    def setUp(self):
+        super().setUp()
+        self.p.write("src/shared.py", "one\n")
+        self.commit()
+        self.p.run("git", "branch", "-f", "main", "HEAD")
+        self.p.write("src/own.py", "own\n")
+        self.commit()
+        self.tip = self.p.run("git", "rev-parse", "HEAD")[1].strip()  # the last closed block
+
+    def main_commit(self, path, text):
+        self.p.run("git", "checkout", "-q", "main")
+        self.p.write(path, text)
+        self.p.run("git", "add", "-A")
+        self.p.run("git", "commit", "-qm", "main work")
+        self.p.run("git", "checkout", "-q", "work")
+
+    def merge(self):
+        code, out = self.p.run("git", "merge", "--no-edit", "main")
+        return code, out
+
+    def since_tip(self, *args):
+        code, out = self.p.run("python3", str(self.p.work / ".claude/gw/scripts/review-scope.py"), "--base", self.tip,
+                               "--workflow", str(ROOT), *args)
+        return code, out
+
+    def test_merge_commit_with_main_brought_in_lists_only_the_branch_work(self):
+        self.main_commit("src/from_main.py", "m\n")
+        self.p.write("src/after.py", "after\n")
+        self.commit()
+        self.assertEqual(self.merge()[0], 0)
+        code, out = self.since_tip()
+        self.assertEqual(code, 0, out)
+        self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], ["src/after.py"])
+
+    def test_conflict_resolution_stays_in_the_scope(self):
+        self.main_commit("src/shared.py", "main side\n")
+        self.p.write("src/shared.py", "branch side\n")
+        self.commit()
+        self.assertNotEqual(self.merge()[0], 0)
+        self.p.write("src/shared.py", "resolved\n")
+        self.p.run("git", "add", "-A")
+        self.assertEqual(self.p.run("git", "commit", "-qm", "merge main")[0], 0)
+        self.main_commit("src/more.py", "more\n")
+        self.assertEqual(self.merge()[0], 0)
+        code, out = self.since_tip()
+        self.assertEqual(code, 0, out)
+        self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], ["src/shared.py"])
+
+    def test_fast_forward_to_main_keeps_the_range(self):
+        self.p.run("git", "checkout", "-q", "main")
+        self.p.run("git", "merge", "-q", "--ff-only", "work")
+        self.main_commit("src/from_main.py", "m\n")
+        self.p.run("git", "checkout", "-q", "work")
+        self.assertEqual(self.p.run("git", "merge", "-q", "--ff-only", "main")[0], 0)
+        code, out = self.since_tip()
+        self.assertEqual(code, 0, out)
+        # HEAD is the protected tip: it is read as a range of that branch under review, nothing is left out
+        self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], ["src/from_main.py"])
+
+    def test_no_protected_branch_keeps_the_whole_diff(self):
+        self.p.run("git", "branch", "-m", "main", "trunk")
+        self.p.write("src/after.py", "after\n")
+        self.commit()
+        code, out = self.since_tip()
+        self.assertEqual(code, 0, out)
+        self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], ["src/after.py"])
+
+    def test_head_at_the_protected_tip_keeps_the_whole_range(self):
+        self.p.run("git", "checkout", "-q", "main")
+        self.assertEqual(self.p.run("git", "merge", "-q", "--ff-only", "work")[0], 0)
+        code, out = self.p.run("python3", str(self.p.work / ".claude/gw/scripts/review-scope.py"), "--base", "HEAD~1",
+                               "--workflow", str(ROOT))
+        self.assertEqual(code, 0, out)
+        self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], ["src/own.py"])
+
+    def test_all_keeps_what_main_brought(self):
+        self.main_commit("src/from_main.py", "m\n")
+        self.assertEqual(self.merge()[0], 0)
+        code, out = self.since_tip("--all")
+        self.assertEqual(code, 0, out)
+        self.assertIn("src/from_main.py", out.splitlines())
+
+    def test_empty_diff_lists_nothing(self):
+        code, out = self.since_tip()
+        self.assertEqual(code, 0, out)
+        self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")], [])
+
+    def test_rename_lists_the_new_path(self):
+        self.p.run("git", "mv", "src/own.py", "src/renamed.py")
+        self.commit()
+        code, out = self.since_tip()
+        self.assertEqual(code, 0, out)
+        self.assertEqual([l for l in out.splitlines() if not l.startswith("review-scope:")],
+                         ["src/renamed.py"])  # the old path is in neither main nor HEAD: nothing to review
+
+    def test_trivial_does_not_count_what_main_brought(self):
+        self.main_commit("src/big.py", "".join(f"x{i} = {i}\n" for i in range(400)))
+        self.assertEqual(self.merge()[0], 0)
+        code, out = self.since_tip("--trivial")
+        self.assertEqual(code, 0, out)
+        self.assertIn("trivial: no code in the review scope (0 file(s))", out)
+
+
 class Trivial(ScopeBase):
     """B27: --trivial."""
 

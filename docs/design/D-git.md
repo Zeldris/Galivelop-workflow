@@ -13,7 +13,7 @@ pasa a ser rama + hecho + aprobadores + requisitos, y la comprobación del usuar
 - **6:** `worktree.baseRef: "head"` en el `settings.json` instalado, como arreglo en un parche `0.4.x`. Sale con la
   cadencia de A-6.
 - **7 y 8:** según la recomendación.
-- **9:** según la recomendación, y además el Management Center (bloque G) permitirá configurar los entornos y añadir
+- **9:** según la recomendación, y además el Management Center (descartado 2026-12-06: lo cubre galivelop-ade) (bloque G) permitirá configurar los entornos y añadir
   otros nuevos según lo que necesite cada proyecto.
 - **10, 11, 12, 15, 16 y 17:** según la recomendación.
 - **5:** (a). Los `[NC]` se aceptan y cada uno se comprueba cuando se implemente la pieza que lo usa.
@@ -91,7 +91,7 @@ Cada punto lleva la recomendación del agente (**Rec.**).
 16. **Rama de subagente con la tarea en el nombre** (`agent/D3-<tema>`), y `fusionar.sh` copia `Refs: D3` al commit
     de fusión. **Rec.:** sí.
 17. **Roles** (`DEV` → `dev`, `QA` → `uat`, `ADMIN` → todo; cuentas de GitHub en `gw.json`): **Rec.:** el esquema se
-    diseña ahora y se implementa con el MMC (bloque G). Hasta entonces, el único rol es `ADMIN`, que es lo de hoy.
+    diseña ahora y se implementa con el MMC (descartado 2026-12-06: lo cubre galivelop-ade) (bloque G). Hasta entonces, el único rol es `ADMIN`, que es lo de hoy.
 
 ## Implementación en la `0.5` (D11, D12, D15, D16)
 

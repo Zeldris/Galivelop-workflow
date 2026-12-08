@@ -15,7 +15,7 @@ desarrollo con agentes (`docs/research/ref-*.md`), y lo que el flujo ya tiene ([
 
 El flujo de la `0.5` es un flujo de **relevos y disciplina de subida**: no perder trabajo, no subir sin revisar ni en
 rojo, medir, repartir a subagentes. Es un flujo de una persona con agentes y un solo entorno real (`main` y ramas).
-Los bloques C (preguntas y modos), D (entornos D9, `rc` D10, roles D17) y G (MMC G8) ya diseñaron piezas sueltas de
+Los bloques C (preguntas y modos), D (entornos D9, `rc` D10, roles D17) y G (MMC (descartado 2026-12-06: lo cubre galivelop-ade) G8) ya diseñaron piezas sueltas de
 lo que falta. Este bloque **une esas piezas** con lo nuevo (ficha de tarea, hecho por entorno, aprobaciones) y reabre
 D9, D17 y G8 desde aquí. Sin él, cada pieza se implementaría con su propia idea de «hecho».
 
@@ -57,7 +57,7 @@ producto. Lo de arriba controla además al autor. El flujo hace las dos cosas.
    de `reviewed.sh`). El flujo ofrece la escalera, no la impone.
 8. **Lo clásico del proyecto** (observabilidad, banderas, copias, vuelta atrás) no es del flujo: el entorno de
    producción **exige que se declare**, con fecha, antes de admitir una promoción.
-9. **Todo configurable desde el MMC:** cada umbral, ruta y comportamiento de este bloque es una clave de `gw.json`
+9. **Todo configurable desde el MMC (descartado 2026-12-06: lo cubre galivelop-ade):** cada umbral, ruta y comportamiento de este bloque es una clave de `gw.json`
    con valor por defecto, leída por `config.py` y explicada en `docs/es/config.md`.
 10. **Orden:** se diseña este bloque entero (preguntas de abajo) antes de implementar nada de la `0.7` que lo toque
     (`commit-msg`, D50, D43, `trace.py`).
@@ -70,7 +70,7 @@ producto. Lo de arriba controla además al autor. El flujo hace las dos cosas.
 | 2. Guardas deterministas | ganchos y scripts: alcance, formato de commit, secretos, check en verde, marca, hecho de cada paso; fallan cerrados | `modes`, `scopeGuard`, `check`, `protectedPaths` |
 | 3. Entornos y autoridad | rama, desde dónde se promueve (mismo sha), qué exige, quién declara, qué declaraciones del proyecto necesita; aprobaciones como trailers; GitHub pone la barrera dura | `environments`, `roles`, `approvals` |
 | 4. Medición | ledger por modelo, skill, tarea y entorno: tokens, coste, duración, intentos, errores, CI y fallos en producción atribuibles; el flujo informa, el humano elige | `metrics` |
-| 5. MMC | ve y edita las cuatro capas por `config.py`; nunca aprueba ni fusiona | `mmc` |
+| 5. MMC (descartado 2026-12-06: lo cubre galivelop-ade) | ve y edita las cuatro capas por `config.py`; nunca aprueba ni fusiona | `mmc` |
 
 ## Claves nuevas (borrador; valores por defecto = comportamiento de hoy)
 
@@ -116,7 +116,7 @@ Forma de un entorno (ejemplo con tres; con la lista vacía el flujo se comporta 
    `pre-push` si la promoción se hace **en local** por la persona con rol (`promote.py`, que crea el merge con el
    trailer y sube). Consecuencia: la fusión por GitHub solo se permite en el entorno de desarrollo; en los demás, la
    barrera dura es la protección de ramas (revisores requeridos, `CODEOWNERS`), y el flujo genera y comprueba esa
-   configuración en modo lectura (G8 ya lo decía: el MMC dice cómo ponerla, no la toca).
+   configuración en modo lectura (G8 ya lo decía: el MMC (descartado 2026-12-06: lo cubre galivelop-ade) dice cómo ponerla, no la toca).
 2. **El usuario de git es falsificable.** D17 comprueba `user.name`/`user.email` por entorno: es una capa de aviso,
    no de autoridad. La autoridad real es la cuenta de GitHub que empuja (protección de ramas). Hay que decirlo así en
    D17 y en `docs/es/`.

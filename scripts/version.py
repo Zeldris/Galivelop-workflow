@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# galivelop-workflow v0.10.1
+# galivelop-workflow v0.10.2
 """The workflow's version markers: check them or bump them all at once (workflow repo only).
 
 The version lives in .claude-plugin/plugin.json; copies of it mark every workflow-owned file so apply.py and
@@ -220,7 +220,10 @@ def release_docs_check(version):
             problems.append(f"missing release doc: {doc} (releaseDocs) is not in HEAD, the tree being released; "
                             "commit it or remove it from releaseDocs and retry: python3 scripts/version.py --release")
         elif f"`{version}`" not in text:
-            problems.append(f"stale release doc: {doc} does not name `{version}`; update its status/what's new "
+            tree = ROOT / doc
+            staged = (f" (the working tree already names it: commit {doc} first, this reads HEAD)"
+                      if tree.is_file() and f"`{version}`" in tree.read_text(encoding="utf-8", errors="replace") else "")
+            problems.append(f"stale release doc: {doc} does not name `{version}`{staged}; update its status/what's new "
                             "against the CHANGELOG entry and retry: python3 scripts/version.py --release")
     return problems
 
@@ -752,7 +755,8 @@ def main(argv):
         return 0
     new = argv[0]
     if not SEMVER.match(new):
-        print(f"{new!r} is not SemVer (X.Y.Z); retry: python3 scripts/version.py 0.2.0", file=sys.stderr)
+        print(f"{new!r} is not SemVer (X.Y.Z); retry: python3 scripts/version.py 0.2.0 "
+              "(read the CHANGELOG by range with python3 scripts/changelog.py, never head/cat)", file=sys.stderr)
         return 2
     try:
         if new != current:

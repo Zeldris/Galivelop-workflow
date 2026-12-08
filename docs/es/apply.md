@@ -35,6 +35,12 @@ sesiones en la nube, que no cargan plugins declarados en el repo.
    debajo de esa línea las excepciones (`!.claude/gw/`, `!.claude/gw.json`, `!.claude/settings.json`,
    `!.claude/skills/`) y comprueba con `git check-ignore -v <ruta>` que ninguna sale ignorada. `doctor.py` lo da por
    `FAIL` (`ignored`) con las líneas exactas si se olvida.
+5. **Un entorno por repo** (E152): el gancho de inicio (`SessionStart`) corre solo si la sesión se abre desde la carpeta
+   de **un** repo con el flujo. Con dos repos en la misma sesión o entorno, no corre en ninguno: abre una sesión por
+   repo.
+6. **Rama de trabajo sin seguimiento de la protegida:** crea las ramas con
+   `git switch -c <rama> --no-track origin/<protegida>`; sin `--no-track`, `git push` sin argumentos apuntaría a la
+   protegida. `merge-main.py` lo avisa si la rama actual sigue a `origin/<protegida>`.
 
 Criterio de fin: puedes ejecutar `python3 <flujo>/scripts/apply.py --help` y `git -C <proyecto> status` sin error.
 
@@ -132,7 +138,7 @@ orden que lo arregla. Con `--keep-paths` no se mueve nada y las rutas viejas se 
 
 **Nombres renombrados en `staleRefs` (D83).** Con `--update`, los nombres que la migración renombra (rutas movidas, scripts y skills con nombre viejo, comandos de hooks) se añaden al `staleRefs` de `.claude/gw.json` como expresiones (el nombre viejo escapado, que no esté dentro de otro más largo), para que `md-links.py` los siga señalando en `docs/` y los README. Respeta las dos formas de la clave (lista, u objeto `{"patterns", "skip"}`, que conserva su `skip`), no repite una entrada ya presente y no toca las del usuario; como `md-links.py` solo salta la bitácora y `.claude/`, añade también a `staleRefs.skip` lo que la reescritura de nombres ya respeta (`recordsDir`, `proposalsDir`, `legacyNamesSkip`, los `roadmapFiles`), así que la clave pasa a la forma objeto; sin `--update` no escribe nada, y en el repo del flujo tampoco. Es la misma escritura de `gw.json` que el resto de la migración (línea `merge`).
 
-**`.gitignore` por stack con `--init` (D127).** `--init` escribe en el `.gitignore` del proyecto un bloque entre las líneas `# galivelop-workflow:gitignore begin …` y `# galivelop-workflow:gitignore end`, con el contenido de `templates/gitignore/common.gitignore` (siempre, primero: `.env`, `.env.*` salvo `.env.example`, `.env.sample` y `.env.template`, `.claude/settings.local.json` y `*.gw-tmp`; E28; se quita con `gitignoreCommon: false`) y de `templates/gitignore/<stack>.gitignore` de cada stack (`python`, `node`, `go`, `rust`). Los stacks son los de la clave `gitignoreStacks` ([config](config.md)) o, vacía, los que se detectan por sus archivos marca en la raíz (python: `pyproject.toml`, `requirements.txt`, `setup.py`, `setup.cfg`, `Pipfile`; node: `package.json`; go: `go.mod`; rust: `Cargo.toml`). Solo se escribe con un `--init` que crea `gw.json` (si ya existe, `--init` se ignora entero, también el `.gitignore`); `--stack <stack>` (repetible) fija `gitignoreStacks` en ese `gw.json` nuevo. Las plantillas no ignoran carpetas que un proyecto suele versionar (`vendor/`); `build/` y `dist/` van ancladas a la raíz. El bloque se reconoce por el prefijo de su línea `begin`; un `.gitignore` que no es UTF-8 falla sin tocarlo. Sin pisar el archivo: el bloque se añade al final, y al repetir `--init` solo se reemplaza lo que hay entre las marcas; sin stack detectado el bloque lleva solo la parte común; un `begin` sin su `end` falla sin tocar nada. Sin `--init`, `apply.py` no lo toca.
+**`.gitignore` por stack con `--init` (D127).** `--init` escribe en el `.gitignore` del proyecto un bloque entre las líneas `# galivelop-workflow:gitignore begin …` y `# galivelop-workflow:gitignore end`, con el contenido de `templates/gitignore/common.gitignore` (siempre, primero: `.env`, `.env.*` salvo `.env.example`, `.env.sample` y `.env.template`, `.claude/settings.local.json`, `*.gw-tmp`, `__pycache__/` y `.claude/worktrees/`; E28, E144; se quita con `gitignoreCommon: false`) y de `templates/gitignore/<stack>.gitignore` de cada stack (`python`, `node`, `go`, `rust`). Los stacks son los de la clave `gitignoreStacks` ([config](config.md)) o, vacía, los que se detectan por sus archivos marca en la raíz (python: `pyproject.toml`, `requirements.txt`, `setup.py`, `setup.cfg`, `Pipfile`; node: `package.json`; go: `go.mod`; rust: `Cargo.toml`). Solo se escribe con un `--init` que crea `gw.json` (si ya existe, `--init` se ignora entero, también el `.gitignore`); `--stack <stack>` (repetible) fija `gitignoreStacks` en ese `gw.json` nuevo. Las plantillas no ignoran carpetas que un proyecto suele versionar (`vendor/`); `build/` y `dist/` van ancladas a la raíz. El bloque se reconoce por el prefijo de su línea `begin`; un `.gitignore` que no es UTF-8 falla sin tocarlo. Sin pisar el archivo: el bloque se añade al final, y al repetir `--init` solo se reemplaza lo que hay entre las marcas; sin stack detectado el bloque lleva solo la parte común; un `begin` sin su `end` falla sin tocar nada. Sin `--init`, `apply.py` no lo toca.
 
 **Notas personales.** Si la persona tiene notas en `~/.claude/gw/notas/` (o en la carpeta de `GW_PERSONAL_NOTES`),
 `apply.py` crea en `.claude/gw/` las que faltan y no toca las que el proyecto ya tiene distintas
@@ -167,7 +173,10 @@ Para cada uno:
 1. Muestra a la persona qué trae la propuesta que el archivo no tiene (`git diff --no-index <archivo> <archivo>.gw-new`).
 2. **`AGENTS.md` y `CLAUDE.md`: fusiona a mano**, bloque a bloque. Las reglas del proyecto se quedan; se añaden los
    bloques del flujo (inicio de sesión, relevos, comprobar, commits, ramas). `CLAUDE.md` acaba con `@AGENTS.md` más
-   lo propio de Claude. Mantén la marca `<!-- galivelop-workflow vX.Y.Z -->` de la primera línea.
+   lo propio de Claude. Mantén la marca `<!-- galivelop-workflow vX.Y.Z -->` de la primera línea. La propuesta de
+   `AGENTS.md` trae `branchCheck` con el valor del proyecto (`related` si no lo escribe, E138). Un desvío del proyecto cuyo
+   texto remite a `.claude/gw.json` se conserva: manda el archivo al que remite. Para resumir qué trajo cada versión,
+   `python3 <flujo>/scripts/changelog.py --from X --to Y --lang es` imprime solo esas entradas y solo ese idioma.
 3. Otros archivos: acepta la propuesta entera (`mv <archivo>.gw-new <archivo>`) solo si la persona lo confirma.
 4. Borra el `.gw-new` al terminar. `apply.py --check` lo cuenta como diferencia mientras exista. Si el proyecto quiere conservar un archivo propio para siempre, lo lista en `ownedFiles` (`config.md`) y deja de proponerse.
 

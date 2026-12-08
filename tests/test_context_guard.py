@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,6 +46,10 @@ class Base(unittest.TestCase):
         self.home.mkdir()
         old_home = os.environ.get("HOME")
         os.environ["HOME"] = str(self.home)
+        env = mock.patch.dict(os.environ)  # E154: a cloud host sets CLAUDE_CODE_REMOTE; the cases choose it themselves
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("CLAUDE_CODE_REMOTE", None)
         self.addCleanup(lambda: os.environ.__setitem__("HOME", old_home) if old_home else os.environ.pop("HOME", None))
         subprocess.run(["git", "init", "-q", str(self.root)], check=True,
                        env=dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull))
@@ -228,12 +233,45 @@ class Report(Base):
         self.assertEqual(len(loop), 1, out)
         self.assertIn("ask the user for /clear", loop[0])
 
+    def big_system_loop(self, **env):
+        """200,000 tokens (125 %): the system is the largest culprit (110,000) and the log the rest (90,000: 56 %)."""
+        (self.root / "docs" / "log.md").write_text("l" * 315000)
+        with mock.patch.dict(os.environ, env):
+            return self.report([turn(200000), BOUNDARY], source="compact")
+
     def test_loop_with_the_system_largest_does_not_ask_for_clear(self):  # D122
-        out = self.report([turn(100000), BOUNDARY], source="compact")
+        out = self.big_system_loop(CLAUDE_CODE_REMOTE="")
         loop = [l for l in out if "compaction loop" in l]
         self.assertEqual(len(loop), 1, out)
         self.assertNotIn("ask the user for /clear", loop[0])
         self.assertIn("/clear does not shrink", loop[0])
+        self.assertIn("disable the connectors/MCP servers you do not use", loop[0])
+
+    def test_system_only_startup_is_not_a_loop(self):  # E154 (P13): only the controllable part counts
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": ""}):
+            out = self.report([turn(100000), BOUNDARY], source="compact")  # 62 %, all of it the system
+        self.assertFalse(any("compaction loop" in l or "ALARM" in l for l in out), out)
+        self.assertTrue(any(l.startswith("- Note: startup context is 62 %") for l in out), out)
+
+    def test_cloud_session_does_not_advise_disconnecting(self):  # E154 (P13)
+        out = self.big_system_loop(CLAUDE_CODE_REMOTE="true")
+        loop = [l for l in out if "compaction loop" in l]
+        self.assertEqual(len(loop), 1, out)
+        self.assertIn("fixed cost", loop[0])
+        self.assertNotIn("disable the connectors", loop[0])
+
+    def test_cloud_note_does_not_advise_disconnecting(self):  # E154 (P13)
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": "true"}):
+            out = self.report([turn(100000)])
+        note = [l for l in out if l.startswith("- Note")]
+        self.assertEqual(len(note), 1, out)
+        self.assertIn("fixed cost", note[0])
+        self.assertNotIn("disable the connectors", note[0])
+
+    def test_remote_system_advice_true_advises_in_the_cloud(self):  # E154 (P13)
+        self.write_config({"contextGuard": {"remoteSystemAdvice": True}})
+        out = self.big_system_loop(CLAUDE_CODE_REMOTE="true")
+        loop = [l for l in out if "compaction loop" in l]
         self.assertIn("disable the connectors/MCP servers you do not use", loop[0])
 
     def test_loop_with_the_summary_largest_asks_for_clear(self):  # D122: the summary is not the system
@@ -248,10 +286,21 @@ class Report(Base):
         self.assertFalse(any("ALARM" in l for l in out), out)
 
     def test_loop_on_two_consecutive_segments_whatever_the_source(self):
+        self.write_config({"contextGuard": {"systemAdvice": False}})  # E154: the system part counts only when asked
         out = self.report([turn(100000), BOUNDARY, turn(110000)], source="startup")
         self.assertTrue(any("compaction loop" in l for l in out), out)
         out = self.report([turn(100000), BOUNDARY, turn(20000)], source="startup")
         self.assertFalse(any("compaction loop" in l for l in out), out)
+
+    def test_loop_subtracts_the_system_from_both_stretches(self):  # review 7
+        self.write_config({"contextGuard": {"alarm": 25}})
+        with mock.patch.object(cg, "culprits", return_value=[(cg.SYSTEM, 48000, "x")]):  # 30 % of 160,000
+            out = self.report([turn(64000), BOUNDARY, turn(96000)], source="startup")  # 40 %, then 60 %
+            self.assertFalse(any("compaction loop" in l for l in out), out)  # previous: 10 % controllable
+            out = self.report([turn(96000), BOUNDARY, turn(96000)], source="startup")
+        loop = [l for l in out if "compaction loop" in l]
+        self.assertEqual(len(loop), 1, out)
+        self.assertIn("previous stretch already started at 30 % of", loop[0])
 
     def test_own_thresholds_and_cutoff(self):
         self.write_config({"contextGuard": {"cutoff": 140000, "warn": 10, "alarm": 20, "systemAdvice": False}})
@@ -582,7 +631,8 @@ class MeasureOnce(Base):  # B41: one --state reads the transcript and computes t
         return calls
 
     def test_report_and_system_check_share_one_measure(self):
-        path = self.transcript([turn(100000), BOUNDARY])
+        (self.root / "docs" / "log.md").write_text("l" * 315000)  # E154: 56 % controllable, the system still largest
+        path = self.transcript([turn(200000), BOUNDARY])
         calls = self.counting()
         m = cg.Measure(self.root, self.cfg(), path, 500)
         self.assertTrue(cg.system_is_largest(None, None, None, measure=m))
@@ -619,6 +669,7 @@ class Cli(Base):
                               text=True, env=env, stdin=subprocess.DEVNULL)
 
     def test_cli_prints_the_report(self):
+        self.write_config({"contextGuard": {"systemAdvice": False}})
         path = self.transcript([turn(100000), BOUNDARY])
         r = self.run_cli("context_guard.py", "--root", str(self.root), "--session", str(path), "--source", "compact")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -651,7 +702,7 @@ class ClearAfterTask(Base):  # E66: a task closed in the stretch with a long con
     def setUp(self):
         super().setUp()
         self.write_config({"roadmapFiles": [{"path": "docs/roadmap.md", "done": "done", "open": ["open"]}],
-                           "contextGuard": {"cutoff": 100000}})
+                           "contextGuard": {"cutoff": 100000}, "measure": {"minCalls": 2}})
         self.roadmap("open", "open", "start")
 
     def roadmap(self, e1, e2, message, extra=""):
@@ -706,6 +757,77 @@ class ClearAfterTask(Base):  # E66: a task closed in the stretch with a long con
                          "log up to date and everything pushed, do not chain the next task; ask the user for /clear in "
                          "one line (a long context is almost all the spend; the log is enough to resume), and answer a "
                          "\"next\" after a close the same way.")
+
+    def test_e151_silent_while_the_session_is_below_measure_minCalls(self):
+        self.roadmap("done", "open", "close E1")
+        self.write_config({"roadmapFiles": [{"path": "docs/roadmap.md", "done": "done", "open": ["open"]}],
+                           "contextGuard": {"cutoff": 100000}, "measure": {"minCalls": 3}})
+        self.assertIsNone(cg.clear_after_task(self.root, self.cfg(), self.session()))  # 2 calls < 3
+
+    def test_e151_speaks_at_minCalls_and_when_minCalls_is_off(self):
+        self.roadmap("done", "open", "close E1")
+        for given in (2, 0):
+            self.write_config({"roadmapFiles": [{"path": "docs/roadmap.md", "done": "done", "open": ["open"]}],
+                               "contextGuard": {"cutoff": 100000}, "measure": {"minCalls": given}})
+            self.assertEqual(cg.clear_after_task(self.root, self.cfg(), self.session())[0], ["E1"], given)
+
+    def test_e151_calls_count_only_after_the_last_boundary(self):
+        self.roadmap("done", "open", "close E1")
+        path = self.transcript([turn(10000, timestamp="2000-01-01T00:00:00Z"), turn(20000), BOUNDARY,
+                                turn(10000, timestamp="2000-01-02T00:00:00Z"), turn(40000)])
+        self.assertEqual(cg.stretch_calls(path), 2)
+        self.assertEqual(cg.stretch_calls(self.tmp / "missing.jsonl"), 0)
+
+    def test_review7_calls_count_responses_not_lines(self):
+        def block(i):
+            e = turn(10000)
+            e["message"]["id"] = f"msg_{i}"
+            return e
+        path = self.transcript([block(1), block(1), block(1), block(2), block(2), block(2)])
+        self.assertEqual(cg.stretch_calls(path), 2)
+        self.roadmap("done", "open", "close E1")
+        self.write_config({"roadmapFiles": [{"path": "docs/roadmap.md", "done": "done", "open": ["open"]}],
+                           "contextGuard": {"cutoff": 100000}, "measure": {"minCalls": 5}})
+        t = self.transcript([dict(block(1), timestamp="2000-01-01T00:00:00Z"), block(1), block(1), block(2), block(2),
+                             dict(turn(40000), message=dict(turn(40000)["message"], id="msg_2"))])
+        self.assertIsNone(cg.clear_after_task(self.root, self.cfg(), t))  # 2 calls < 5, not 6 lines
+
+    def test_review8_reviewed_points_without_since_is_empty(self):
+        env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull)
+        git = ["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t"]
+        remote = self.tmp / "remote.git"
+        subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True, env=env)
+        subprocess.run(git + ["remote", "add", "origin", str(remote)], check=True, env=env)
+        (self.root / "f.txt").write_text("x")
+        subprocess.run(git + ["add", "-A"], check=True, env=env)
+        subprocess.run(git + ["commit", "-q", "-m", "fix(E1): review\n\nFindings: 2"], check=True, env=env)
+        subprocess.run(git + ["push", "-q", "-u", "origin", "HEAD"], check=True, env=env)
+        self.assertEqual(cg.reviewed_points(self.root, self.cfg(), ""), [])
+        self.assertEqual(len(cg.reviewed_points(self.root, self.cfg(), "2000-01-01T00:00:00Z")), 1)
+
+    def test_review4_each_kind_of_warning_has_its_own_count(self):
+        state, path = self.tmp / "warn", self.session()
+        with mock.patch.object(cg, "clear_after_task",
+                               return_value=(["a", "b"], "Review a, b (Findings:) pushed", "s")):
+            self.assertIn("Review", cg.clear_after_task_once(self.root, self.cfg(), path, state))
+            self.assertIsNone(cg.clear_after_task_once(self.root, self.cfg(), path, state))
+        with mock.patch.object(cg, "clear_after_task", return_value=(["E1"], "Task E1 closed", "s")):
+            self.assertEqual(cg.clear_after_task_once(self.root, self.cfg(), path, state), "Task E1 closed")
+
+    def test_e151_a_pushed_stretch_with_findings_asks_for_clear(self):
+        remote = self.tmp / "remote.git"
+        env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull)
+        git = ["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True, env=env)
+        subprocess.run(git + ["remote", "add", "origin", str(remote)], check=True, env=env)
+        (self.root / "f.txt").write_text("x")
+        subprocess.run(git + ["add", "-A"], check=True, env=env)
+        subprocess.run(git + ["commit", "-q", "-m", "fix(E1): review\n\nFindings: 2"], check=True, env=env)
+        self.assertIsNone(cg.clear_after_task(self.root, self.cfg(), self.session()))  # not pushed yet
+        subprocess.run(git + ["push", "-q", "-u", "origin", "HEAD"], check=True, env=env)
+        tasks, message, _ = cg.clear_after_task(self.root, self.cfg(), self.session())
+        self.assertEqual(len(tasks), 1)
+        self.assertIn("(Findings:) pushed in this stretch", message)
 
     def test_silent_below_the_growth_even_with_a_big_startup(self):
         self.roadmap("done", "open", "close E1")

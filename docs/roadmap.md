@@ -12,7 +12,7 @@ con su versión en cada línea (H12).
 
 - Cada tarea lleva la letra de su bloque de diseño y un número sin guion: `B3` es la pregunta 3 de
   [`B-measurement.md`](design/B-measurement.md). Los bloques: A marco, B medición y modelos, C preguntas y modos, D git, E
-  calidad, G Management Center (MMC), H roadmap, I ciclo de vida y autoridad ([`I-lifecycle.md`](design/I-lifecycle.md)).
+  calidad, G Management Center (descartado: lo cubre galivelop-ade), H roadmap, I ciclo de vida y autoridad ([`I-lifecycle.md`](design/I-lifecycle.md)).
 - Una tarea nueva toma el siguiente número libre de su bloque (`handoff.py next-id <letra>`, que mira también las
   demás ramas); un número nunca se reutiliza, ni el de una tarea
   descartada. Las tareas del bloque A que salen de sus apartados y no de una pregunta empiezan en `A7` (sus preguntas
@@ -26,8 +26,8 @@ con su versión en cada línea (H12).
 
 Solo la última menor publicada recibe parches; los evolutivos van a la siguiente menor (H14, plan §7) que aún no esté en obra: con la `0.6` ya montándose, los de una
 recogida van a la `0.7` (usuario, 2026-11-05). Se avanza por
-la `0.x`, donde una menor puede romper: **todo lo que rompe va en la `0.5`**, para migrar una sola vez. La `1.0` es
-el MMC: cada parche deja configurable lo que toca (umbrales, rutas, comportamientos) para que el MMC lo edite (G4;
+la `0.x`, donde una menor puede romper: **todo lo que rompe va en la `0.5`**, para migrar una sola vez. La `1.0.0` es
+la versión base, sin MMC (descartado el 2026-12-06: lo cubre galivelop-ade); cada parche deja configurable lo que toca (umbrales, rutas, comportamientos) para que el ADE lo lea y edite (G4;
 usuario, 2026-11-04). A lo sumo una publicación al día (A-6). La `0.10` «Estable» solo lleva correcciones y
 revisiones; lo evolutivo que llegue entonces va a la `1.x` (usuario, 2026-11-18).
 
@@ -120,19 +120,30 @@ En este orden, porque cada paso usa el anterior.
 | E131 | `test_merge_main`: el caso sin nada que fusionar no depende del idioma de git (rojo en un equipo en español; `0.10.2`) | hecho (2026-12-04) |
 | E132 | `tests-for.py`: una clase saltada entera en `setUpClass` cuenta sus tests, como en `test-run.py`, y no rechaza la subida con «a -k pattern missed» (`0.10.2`) | hecho (2026-12-04) |
 | E133 | `pre-commit`: shellcheck (SC2016) acepta el patrón literal con el que busca la línea del `commit-msg`; el CI estaba en rojo (`0.10.2`) | hecho (2026-12-04) |
-| E134 | Recogida de la `0.10.2` (`gw-harvest`, 19 proyectos): propuestas P1-P23 en `docs/proposals/2026-12-06-harvest-0.10.2.md` (`0.10.2`) | hecho (2026-12-06; propuestas por decidir) |
-| E135 | `gw-orchestrate-dealer`: una sola vía para `/code-review` (línea 52 frente a 137), el revisor devuelve los hallazgos en la respuesta y `gw-selector` y la plantilla se alinean (P1 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) |hecho (2026-12-06) |
-| E136 | `other-repo-read.py` exceptúa `review-scope.py --workflow <repo del flujo>` (P2 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E137 | fricciones con el ledger sucio: `reviewed.sh`, `check.sh`, `merge-main.py`, `apply.py --update` y `pre-commit` no se niegan por un árbol cuyo único cambio es el ledger (P7 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E138 | `before-stop.py` no pide esperar al CI si hay uno posterior en verde, ya corre un `--wait` o el commit solo toca contenido (P8 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E139 | `review-before-main.sh`: matcher `^mcp__.*github.*__` en `hooks.json` y `settings.json`, y aviso o cuerpo en archivo con `gh api --input` (P9 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E140 | plantilla del encargo de `gw-orchestrate-dealer` (worktree, `red-without-fix.sh`, `Explore` ≤350 palabras, leves conocidos en `pendingFile`, `Findings:` solo en el commit de arreglos) (P11 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E141 | `clearAfterTask`: el aviso de arranque se calla mientras la sesión no llegue a `measure.minCalls` (P14 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E142 | `handoff.py next-id` con prefijo parcial, roadmap en tabla e ids repetidos; verificar el corte de `roadmap.py list` (P16 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E143 | instalación y `doctor.py`: ignorar `__pycache__/` y `.claude/worktrees/`, `Refs:` de `merge-main.py`, `--no-track` y los avisos de `doctor.py` (P21 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E144 | la marca de versión de `handoff.md` no choca al fusionar (verificar primero) (P22 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E145 | alarma de arranque sin `CLAUDE_CODE_REMOTE` y `wholeReadPaths` por defecto con `.claude/gw.json` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
-| E146 | `gw-update` (partes patch): clon superficial en un temporal, `gw-worker` ligero, orden de `### ES`/`### EN`, fusión de `settings.json` sin duplicar y remisiones a `gw.json` (P4 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) | pendiente |
+| E134 | Recogida de la `0.10.2` sobre los proyectos públicos: `docs/proposals/2026-12-04-harvest-0.10.2.md` (P1-P16) y `state.json`; `portal-galivelop` espera alias para un privado que nombra (`0.10.2`) | hecho (2026-12-04; aprobadas por el usuario) |
+| E135 | `review-scope.py` no cuenta lo traído de `main` al fusionar (recogida P1) (`0.10.2`) | hecho (2026-12-04) |
+| E136 | `before-stop.py` calla el aviso del CI con un `ci-status.py --wait` en marcha o un CI más nuevo en verde (recogida P2) (`0.10.2`) | hecho (2026-12-05) |
+| E137 | `merge-main.py`: nombra lo que bloquea un merge abortado y avisa de que no fusionó; sin `--refs` con `commitRefs: false` (recogida P3) (`0.10.2`) | hecho (2026-12-05) |
+| E138 | `gw-update`: `gw-worker` para las lecturas, orden de la sección del idioma del CHANGELOG, conservar lo que remite a `gw.json` y `branchCheck` en la propuesta de `AGENTS.md` (recogida P4) (`0.10.2`) | hecho (2026-12-05) |
+| E139 | `review-before-main`: matcher `^mcp__.*github.*__` y mensajes con la alternativa al cuerpo que no lee (recogida P5) (`0.10.2`) | hecho (2026-12-05) |
+| E140 | `other-repo-read.py` no avisa de `review-scope.py --workflow` (recogida P6) (`0.10.2`) | hecho (2026-12-04) |
+| E141 | `gw-reviewer` y `/code-review`: una sola vía, con base y rama en el encargo (recogida P7) (`0.10.2`) | hecho (2026-12-05) |
+| E142 | Plantilla del encargo de `gw-orchestrate-dealer`: trailers juntos, `Explore` en 350 palabras, escritor nuevo pasados ~100k (recogida P9) (`0.10.2`) | hecho (2026-12-05) |
+| E143 | `handoff.py next-id`: ids de todas las ramas y de `main`, y letra sola con `taskId` en `\.\d+` (recogida P10) (`0.10.2`) | hecho (2026-12-05) |
+| E144 | Instalación: `commitRefs` coherente con `merge-main.py`; `.gitignore` con `__pycache__/` y `.claude/worktrees/` (recogida P13) (`0.10.2`) | hecho (2026-12-05) |
+| E145 | `push.sh` acepta un remoto descendiente y deja `push: ok` al final (recogida P15) (`0.10.2`) | hecho (2026-12-05) |
+| E146 | `gw-selector`: revisión antes de la rama protegida con diff trivial en `medium medium` (recogida P16.2) (`0.10.2`) | hecho (2026-12-05) |
+| E147 | Arreglos de la `/code-review` de E135-E146: `push.sh` limita el `fetch`, `next-id` con ids exactos, `changelog.py` con el preámbulo, matcher `*` en `doctor.py`, `branchCheck` como `push_scope`, merge-main con ficheros por borrar (`0.10.2`) | hecho (2026-12-05) |
+| E148 | Repaso de documentación de la `0.10.2`: `config.md` ES/EN al día con E135-E147 y entrada del CHANGELOG (`0.10.2`) | hecho (2026-12-06) |
+| E149 | Recogida de la `0.10.2` (`gw-harvest`, 19 proyectos): propuestas P1-P23 en `docs/proposals/2026-12-06-harvest-0.10.2.md` (`0.10.2`) | hecho (2026-12-06; aprobadas por el usuario) |
+| E150 | fricciones con el ledger sucio: `reviewed.sh`, `check.sh`, `merge-main.py`, `apply.py --update` y `pre-commit` no se niegan por un árbol cuyo único cambio es el ledger (P7 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E151 | `clearAfterTask`: el aviso de arranque se calla mientras la sesión no llegue a `measure.minCalls` (P14 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E152 | instalación y `doctor.py`: ignorar `__pycache__/` y `.claude/worktrees/`, `Refs:` de `merge-main.py`, `--no-track` y los avisos de `doctor.py` (P21 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E153 | la marca de versión de `handoff.md` no choca al fusionar (verificar primero) (P22 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E154 | alarma de arranque sin `CLAUDE_CODE_REMOTE` y `wholeReadPaths` por defecto con `.claude/gw.json` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E166 | integración opcional con GVSDealer (petición `P-xva4sd`): clave `gvsd` en `.claude/gw.json`; `session-start` muestra el Buzón (`gvsd inbox --json` y, ya impreso, `gvsd inbox --ack --json`; un fallo antes de imprimir deja los items sin leer, tope 15 s, nunca bloquea); `gw-init` y `gw-update` instalan las skills (`gvsd skills install --json`); pista de instalación con la etiqueta (usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
+| E165 | Descartar el MMC en los docs: lo cubre galivelop-ade; tras la 0.11.0 viene la 1.0.0 como base y se rehace el roadmap hasta la 2.0.0 (`0.10.2`) | hecho (2026-12-06) |
+| E167 | Retro del cierre de la 0.10.2: `version.py --release` dice que hay que commitear cuando el árbol ya nombra la versión, `gw-selector` con la secuencia «Closing a version» y `agent-map.md` con `changelog.py` (`0.10.2`) | hecho (2026-12-07) |
 
 ## `0.5.1` — parche
 
@@ -519,8 +530,7 @@ Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente men
 | E91 | Aviso de `/clear` por subpaso (`Findings:`), decidido junto con D176 y Q-64 (recogida `2026-11-24`, usuario 2026-11-24) | pendiente |
 | E92 | CI de front en local: estudiar cómo cubrir con `ci-local.py` y `check.sh` lint, tipos, tests, build y pruebas de navegador (Playwright) de un proyecto de front, y qué le falta (pasos `uses:`, Node y Chromium en la máquina); se desarrolla al llegar a la `0.11` (usuario, 2026-11-25) | pendiente |
 | E93 | Registro de las decisiones de los guardianes: cada gancho que avisa o bloquea (`careful`, `scope-guard`, `questions-guard`…) añade una línea a un JSONL que solo crece (hora, gancho, herramienta, decisión, motivo), y `/retro` lo lee; además, cada propuesta de `/retro` y `gw-opt-tokens` trae su prueba y no la aprueba quien la propone (ideas de ARTEX, usuario 2026-11-26) | pendiente |
-| G2 | Salidas JSON con versión en los scripts que use el MMC | pendiente |
-| E34 | `scripts/audit.py`: solapes y duplicados entre `AGENTS.md`, skills y `docs/`, con el dueño del dato y los tokens que ahorra; lo usan `gw-opt-tokens`, E31 y el MMC (H17 P9) | pendiente |
+| E34 | `scripts/audit.py`: solapes y duplicados entre `AGENTS.md`, skills y `docs/`, con el dueño del dato y los tokens que ahorra; lo usan `gw-opt-tokens`, E31 y el ADE (H17 P9) | pendiente |
 | E36 | Pruebas de comportamiento de las skills (un par de casos por skill, a mano antes de cada versión) (H17 P13) | pendiente |
 | E37 | Citas de repos: en `docs/design` y `docs/research` quedan solo repos públicos con enlace y los proyectos privados del usuario pasan a «proyecto piloto A/B»; la regla en una línea de `AGENTS.md` y la clave `privateNames` de `.claude/gw.json` comprobada por `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 y Q12; usuario, 2026-11-08) | pendiente |
 | E32 | `permissions.deny` de lectura para secretos y gancho `PreToolUse` sobre `cat`/`grep` de esos archivos, con test; en `docs/es/`, qué sale hacia el proveedor (H17 P6) | pendiente (pasa de la `0.7`) |
@@ -536,50 +546,50 @@ Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente men
 | E124 | `config.py doc <clave>`: la sección de una clave en `docs/es/config.md` o `docs/en/config.md` sin leer el archivo (`gw-opt-tokens` del bloque `0.10.1`, P4; usuario 2026-12-02; `0.11`) | pendiente |
 | E127 | Ledger de métricas fuera del árbol: las líneas nuevas van a `<git common dir>/gw/` y `merge-main.py` o `before-stop.py` las pasan al ledger versionado; clave para la ruta (retro de la `0.10.1`, P4; usuario 2026-12-02; `0.11`) | pendiente |
 | E128 | Aviso de `PreToolUse` cuando `push.sh` o `check.sh` van sin `run_in_background`; la lista de órdenes, una clave (retro de la `0.10.1`, P5; usuario 2026-12-02; `0.11`) | pendiente |
-| E147 | `apply.py` imprime el diff por palabras de `AGENTS.md`/`CLAUDE.md` fusionados (P3 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E148 | `gw-update` (partes minor): aviso de rama cortada de la de trabajo, check antes de aplicar y claves nuevas de `gw.json` en el dry run (P4 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E149 | `versionBranch` y `version.py open/close` (necesita ficha) (P5 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E150 | `handoff.py set-field` (P6 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E151 | `review-scope.py --unreviewed` y descartar lo traído de `main` (P10 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E152 | el aviso de las notas del dealer, en el arranque y en `gw-selector` (P12 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E153 | `gw-init` guarda la descripción del proyecto (P17 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E154 | avisos de `commit-msg` y `pre-push` (Siguiente, check en rojo, doble de `changeSize.block`) (P19 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E155 | gancho `PreToolUse` contra `mv`/`cp` hacia `/dev/` (P20 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E156 | desglose de conectores en `measure.py`, lectura de arranque con `recover.py --state` y aviso de `Read` sin `limit` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E155 | `apply.py` imprime el diff por palabras de `AGENTS.md`/`CLAUDE.md` fusionados (P3 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E156 | `gw-update` (partes minor): aviso de rama cortada de la de trabajo, check antes de aplicar y claves nuevas de `gw.json` en el dry run (P4 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E157 | `versionBranch` y `version.py open/close` (necesita ficha) (P5 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E158 | `handoff.py set-field` (P6 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E159 | `review-scope.py --unreviewed` y descartar lo traído de `main` (P10 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E160 | el aviso de las notas del dealer, en el arranque y en `gw-selector` (P12 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E161 | `gw-init` guarda la descripción del proyecto (P17 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E162 | avisos de `commit-msg` y `pre-push` (Siguiente, check en rojo, doble de `changeSize.block`) (P19 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E163 | gancho `PreToolUse` contra `mv`/`cp` hacia `/dev/` (P20 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E164 | desglose de conectores en `measure.py`, lectura de arranque con `recover.py --state` y aviso de `Read` sin `limit` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
 
-## `1.0` — MMC 1, solo lectura
+## `1.0.0` — Versión base
+
+El roadmap de la 1.0.0 a la 2.0.0 se rehace tras la 0.11.0 (usuario, 2026-12-06).
+
+Sin MMC. Las filas siguientes son material de entrada del roadmap 1.0.0-2.0.0.
 
 | Id | Tarea | Estado |
 |---|---|---|
-| G1 | `mmc.py` en `127.0.0.1` | pendiente |
-| G3 | `mmc.py --static` para la nube | pendiente |
-| G6 | Vistas de datos | pendiente |
-| G7 | Vista de git: ramas, entornos, etiquetas, check y CI | pendiente |
+| G2 | Salidas JSON con versión en los scripts que use el ADE (`1.0.0`) | pendiente |
 | E79 | El ledger de métricas se escribe fuera del árbol y se vuelca al commit en el `pre-commit` (hoy cada turno ensucia el árbol y el gancho `Stop` de la nube pide subir); se diseña con B2, sin perder el ledger si muere el contenedor (recogida H26, image-generator P1 y 3 proyectos más) | pendiente |
 | E80 | Marca de tarea vieja o cerrada: el aviso de `scope-guard` propone `task.py current <id>` cuando el commit nombra otra tarea, y `gw-update` limpia la marca de una tarea cerrada (recogida H26, world-maker-fantasy P7) | pendiente |
 | E81 | `reviewed.sh` avisa de las filas abiertas de la versión antes de cerrarla (la línea de `recover.py`, D166) (recogida H26, private-project-5 P1) | pendiente |
 | E82 | Skill de revisión corta para cambios pequeños: pasada determinista y revisión ligera, con un diseño antes (recogida H26, private-project-2 P5) | pendiente |
 | E83 | El aviso de nombres viejos detecta las citas de otros repos y no salta en ellas (el texto, D165) (recogida H26, image-generator P3) | pendiente |
-
-## `1.1` — MMC 2, config
-
-| Id | Tarea | Estado |
-|---|---|---|
-| G4 | Config desde el MMC a través de `config.py`, con el diff y sin commit | pendiente |
-| G11 | Instrucciones renderizadas desde el config: las fuentes (`templates/`, `skills/`) llevan las dos ramas de cada interruptor (`<!-- gw:if clave -->…<!-- gw:else -->…<!-- gw:end -->`) y `apply.py` deja en la copia instalada solo la que toca; cambiar una clave (un botón del MMC) re-renderiza lo afectado y `doctor.py` avisa si una copia no coincide con el config. Solo interruptores de comportamiento (booleanos y enums); los documentos para personas siguen con las dos ramas. Antes: prueba con un interruptor (el modo restringido de B11) y medida del ahorro; decidir qué hacen las skills del plugin (Fase 9), que no se renderizan por proyecto (usuario, 2026-11-11) | pendiente |
-
-## `1.2` — MMC 3: perfiles, entornos y roles
-
-| Id | Tarea | Estado |
-|---|---|---|
-| G5 | Perfiles por capas | pendiente |
-| G8 | Entornos y roles en el MMC | pendiente |
 | D9 | Entornos configurables (`environments` en `gw.json`) y nuevos | pendiente |
 | D10 | Etiquetas `rc` en `uat` | pendiente |
 | D17 | Roles, con la comprobación del usuario de git por entorno (capa de aviso; la autoridad la da la protección de ramas; reabierta en [`I-lifecycle.md`](design/I-lifecycle.md)) | pendiente |
 | D67 | Hecho por entorno y aprobaciones: `environments[].done/approvers/requires`, `promote.py` (mismo sha, trailer `Approved-by: <rol> <usuario>`, etiqueta), `pre-push` del destino que lo exige; fusionar fuera del entorno de desarrollo lo hace una persona con rol (H17 P4; usuario, 2026-11-08) | pendiente |
 | I1 | `riskPaths`: rutas de riesgo que exigen plan de vuelta atrás en la ficha y aprobador humano en cualquier entorno | pendiente |
 | I2 | Declaraciones del proyecto para `prod` (`environments[].requires`: vuelta atrás, observabilidad, humo) en `docs/records/declarations/`, con fecha y caducidad | pendiente |
+
+### Descartado: Management Center
+
+| Id | Tarea | Estado |
+|---|---|---|
+| G1 | `mmc.py` en `127.0.0.1` | descartada (2026-12-06: lo cubre galivelop-ade) |
+| G3 | `mmc.py --static` para la nube | descartada (2026-12-06: lo cubre galivelop-ade) |
+| G4 | Config desde el MMC a través de `config.py`, con el diff y sin commit | descartada (2026-12-06: lo cubre galivelop-ade) |
+| G5 | Perfiles por capas | descartada (2026-12-06: lo cubre galivelop-ade) |
+| G6 | Vistas de datos | descartada (2026-12-06: lo cubre galivelop-ade) |
+| G7 | Vista de git: ramas, entornos, etiquetas, check y CI | descartada (2026-12-06: lo cubre galivelop-ade) |
+| G8 | Entornos y roles en el MMC | descartada (2026-12-06: lo cubre galivelop-ade) |
+| G11 | Instrucciones renderizadas desde el config: las fuentes (`templates/`, `skills/`) llevan las dos ramas de cada interruptor (`<!-- gw:if clave -->…<!-- gw:else -->…<!-- gw:end -->`) y `apply.py` deja en la copia instalada solo la que toca; cambiar una clave (un botón del MMC) re-renderiza lo afectado y `doctor.py` avisa si una copia no coincide con el config. Solo interruptores de comportamiento (booleanos y enums); los documentos para personas siguen con las dos ramas. Antes: prueba con un interruptor (el modo restringido de B11) y medida del ahorro; decidir qué hacen las skills del plugin (Fase 9), que no se renderizan por proyecto (usuario, 2026-11-11) | descartada (2026-12-06: lo cubre galivelop-ade) |
 
 ## Después, sin versión
 
@@ -592,6 +602,6 @@ Se le pone versión al abrir la menor en que quepa, cuando exista lo que necesit
 | B12 | Patrón «scouts» en `gw-orchestrate-dealer`, medido antes y después | Ledger |
 | C9 | `modes.freeze <carpeta>` | C7 |
 | E94 | Juez de cuestionario cerrado para `careful`: el modelo responde preguntas fijas (solo lectura, pérdida de datos, credenciales) y el código decide (idea de ARTEX, `intercept/closed_judge.go`; usuario 2026-11-26) | Datos de E93 que muestren fallos de `careful` |
-| G10 | MMC multiproyecto | `1.0` |
+| G10 | MMC multiproyecto | descartada (2026-12-06: lo cubre galivelop-ade) |
 | — | OpenTelemetry como opción de B1 | B1 |
 | — | Recogida de los repos privados (R3) | Acceso de lectura |

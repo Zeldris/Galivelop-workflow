@@ -21,6 +21,19 @@ Nuevos con el flujo (usuario y `.claude/gw.json` en su `HEAD`, 2026-12-04): los 
 `galivelop-watch` (ya lo instaló, así que entra), y dos privados que necesitan alias nuevo en `anonymize` antes de
 recogerlos. Un proyecto que era privado y ya es público sigue con su alias de `state.json`.
 
+## De la recogida del 2026-12-04 (`0.10.2`)
+
+- [ ] `0.11` · **recogida 0.10.2 P2.3**: `before-stop.py` no pide CI en commits solo de contenido que ya comprueba el check local; medir antes el riesgo ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P3.3-4**: `merge-main.py --branch <rama>` y resolver sola la línea de versión de `docs/handoff.md` al fusionar ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P4.3-4**: `apply.py` da el diff de plantilla vieja → nueva de `AGENTS.md`/`CLAUDE.md`; `gw-update` clona el flujo en un `mktemp -d` sin clon (junto a D179 n.º 15) ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P8**: ramas de versión (`versionBranch`), con ficha propia y en pasos ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P11**: `review-scope.py --unreviewed`, llamado desde `reviewed.sh` ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P12**: `commit-msg` avisa (o rechaza, por clave) si el último check salió en rojo sin `WIP:` ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P14**: clave `branchPrefix` para las ramas de sesión de la plantilla de `AGENTS.md` ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.11` · **recogida 0.10.2 P16.1, .3-.5**: `questions.py amend`; `Siguiente:` frente al «Siguiente paso» de la bitácora; guarda de `mv`/`cp` a `/dev/`; conectores MCP del arranque en `metrics.py`, solo si el transcript lo deja medir ([`2026-12-04-harvest-0.10.2.md`](../proposals/2026-12-04-harvest-0.10.2.md)).
+- [ ] `0.10.2` · **alias `private-project-8`** (usuario, 2026-12-04): añadir a `anonymize` de `gw.local.json` y de `GW_LOCAL_JSON` del entorno de la nube el privado que nombra `portal-galivelop`.
+- [ ] `0.10.2` · Related: E166 · **aviso al portal** (usuario, 2026-12-06): el *management center* (MMC) lo sustituye galivelop-ade (E165 ya lo descartó en este repo). Portal-Galivelop tiene que reflejarlo en su documentación y plan; desde aquí no se modifica (otro repo): se le hace llegar como Petición con `gvsd-send` una vez hecha E166 (preferido; hace falta `gvsd` y escritura en `Zeldris/gvsd-data`), o en una sesión abierta en ese repo (con lo de E165 como fuente), o en la próxima recogida/actualización del flujo, y aquí se tacha cuando el usuario confirme que llegó.
+
 ## De la revisión de seguridad E28
 
 Hallazgos menores que el usuario aprobó dejar para la `0.10` (detalle en
@@ -558,6 +571,7 @@ El importante se arregló en D172 (el aviso de D169 solo corre en el repo del fl
   que el cierre de una tarea (commit con `Refs:` de una tarea que pasa a hecha) pida el `/clear` por regla, sin
   depender del umbral, o bajar `clearAfterTask`.
 - `0.10` · **D173 (`whole-read.py`, revisión de la fase 1 de la `0.9`):** la condición de un solo operando se evalúa antes de expandir los globs: `cat docs/*.md | head -n 200` aplica el rango a cada archivo expandido. Arreglo: aplicar el rango solo si el operando no tiene `*?[` o se expande a un único archivo.
+- `0.10.2` · **E166, pasos de P-xva4sd** (usuario, 2026-12-06): `gvsd show P-xva4sd`, `gvsd accept P-xva4sd --person` y, tras publicar, `gvsd deliver P-xva4sd --version <versión>`; piden escritura en `Zeldris/gvsd-data` (esta sesión no la tiene: `gvsd show` falla al clonar). Con ello, el aviso al portal de arriba. No se probó `gvsd inbox --ack` contra un data repo real, solo con un `gvsd` falso.
 
 
 ## De la revisión de la fase 1 de la `0.9.1` (D179)
@@ -599,3 +613,4 @@ comportamiento por defecto.
 - [ ] 2026-12-04 · (revisión E126, leve) en modo guía, `questions-guard.py` no olvida `git-stuck` ni `broken-config` en su marca: tras arreglarse y volver a romperse no avisa.
 - [ ] 2026-12-04 · (equipo local) sin `shellcheck`, `make` ni un Python anterior al 3.14: los ganchos de see E126 solo pasaron `bash -n`; lo cubre el CI.
 - [ ] (2026-12-04, leve) `ci-status.py --failed` no baja el registro con `gh` 2.103 («the response contains terminal escape sequences; pass --allow-escape-sequences»): pasar la opción cuando `gh` la pida, con su test.
+- [ ] 2026-12-05 · (revisión E147, leve) `push.sh`, rama de fallo tardío (~línea 168): `git fetch -q origin "$branch"` sigue sin límite de tiempo (`pushLsRemoteTimeout`); pasarlo por `limited_run`, con su test de fetch colgado.

@@ -1,4 +1,4 @@
-<!-- galivelop-workflow v0.10.1 -->
+<!-- galivelop-workflow v0.10.2 -->
 # {{project}} — instructions for agents
 
 This project is worked on in hand-offs: a session can end at any moment (tokens, container, account switch) and the
@@ -51,7 +51,7 @@ Each session may run in a throwaway container: **what is not pushed does not exi
 ## Checking
 
 - **The project's check:** {{check}}. `.githooks/pre-push` runs it on the commit pushed to `{{protectedBranch}}` or that changes
-  the environment; to another branch, only the related tests (`branchCheck`). CI (`.github/workflows/check.yml`) runs it in full
+  the environment; to another branch, `{{branchCheck}}` (`branchCheck`: `related` = only the related tests, `full` = the full check). CI (`.github/workflows/check.yml`) runs it in full
   on every pull request and, unless `ciOnPush` is false, on every push outside `{{protectedBranch}}`.
 - **Before pushing to `{{protectedBranch}}`, run it with `bash .claude/gw/scripts/check.sh`**: it runs the check and, when it
   passes, records it; `pre-push` does not repeat it on the same tree (`GW_CHECK_CACHE=0` turns that off).

@@ -35,6 +35,12 @@ which do not load plugins declared in the repo.
    Before copying, add the exceptions below that line (`!.claude/gw/`, `!.claude/gw.json`, `!.claude/settings.json`,
    `!.claude/skills/`) and check with `git check-ignore -v <path>` that none is still ignored. `doctor.py` reports it
    as a `FAIL` (`ignored`) with the exact lines if forgotten.
+5. **One environment per repo** (E152): the start hook (`SessionStart`) runs only when the session is opened from the
+   folder of **one** repo with the workflow. With two repos in the same session or environment it runs in neither: open
+   one session per repo.
+6. **Work branch that does not track the protected one:** create branches with
+   `git switch -c <branch> --no-track origin/<protected>`; without `--no-track`, a bare `git push` would aim at the
+   protected branch. `merge-main.py` warns when the current branch tracks `origin/<protected>`.
 
 Done when: `python3 <workflow>/scripts/apply.py --help` and `git -C <project> status` run without error.
 
@@ -132,7 +138,7 @@ command that fixes it. With `--keep-paths` nothing moves and the old paths are w
 
 **Renamed names in `staleRefs` (D83).** With `--update`, the names the migration renames (moved paths, old-named scripts and skills, hook commands) are added to the `staleRefs` of `.claude/gw.json` as regexes (the old name, escaped, not inside a longer name), so `md-links.py` keeps flagging them in `docs/` and the READMEs. It respects both forms of the key (a list, or an object `{"patterns", "skip"}`, whose `skip` is kept), never repeats an entry already there and leaves the user's own untouched; since `md-links.py` only skips the log and `.claude/`, it also adds to `staleRefs.skip` what the old-name rewriting already respects (`recordsDir`, `proposalsDir`, `legacyNamesSkip`, the `roadmapFiles`), so the key takes the object form; without `--update` it writes nothing, nor does it in the workflow repo. It is the same `gw.json` write as the rest of the migration (the `merge` line).
 
-**Per-stack `.gitignore` with `--init` (D127).** `--init` writes into the project's `.gitignore` a block between the lines `# galivelop-workflow:gitignore begin ...` and `# galivelop-workflow:gitignore end`, with the content of `templates/gitignore/common.gitignore` (always, first: `.env`, `.env.*` except `.env.example`, `.env.sample` and `.env.template`, `.claude/settings.local.json` and `*.gw-tmp`; E28; turned off with `gitignoreCommon: false`) and of `templates/gitignore/<stack>.gitignore` for each stack (`python`, `node`, `go`, `rust`). The stacks are those of the `gitignoreStacks` key ([config](config.md)) or, when empty, those detected by their marker files in the root (python: `pyproject.toml`, `requirements.txt`, `setup.py`, `setup.cfg`, `Pipfile`; node: `package.json`; go: `go.mod`; rust: `Cargo.toml`). It is only written by an `--init` that creates `gw.json` (if it already exists, `--init` is ignored entirely, the `.gitignore` included); `--stack <stack>` (repeatable) sets `gitignoreStacks` in that new `gw.json`. The templates do not ignore folders a project often versions (`vendor/`); `build/` and `dist/` are anchored to the root. The block is recognized by the prefix of its `begin` line; a `.gitignore` that is not UTF-8 fails without being touched. The file is never overwritten: the block is appended at the end, and rerunning `--init` replaces only what is between the markers; with no stack detected the block holds only the common part; a `begin` without its `end` fails without touching anything. Without `--init`, `apply.py` does not touch it.
+**Per-stack `.gitignore` with `--init` (D127).** `--init` writes into the project's `.gitignore` a block between the lines `# galivelop-workflow:gitignore begin ...` and `# galivelop-workflow:gitignore end`, with the content of `templates/gitignore/common.gitignore` (always, first: `.env`, `.env.*` except `.env.example`, `.env.sample` and `.env.template`, `.claude/settings.local.json`, `*.gw-tmp`, `__pycache__/` and `.claude/worktrees/`; E28, E144; turned off with `gitignoreCommon: false`) and of `templates/gitignore/<stack>.gitignore` for each stack (`python`, `node`, `go`, `rust`). The stacks are those of the `gitignoreStacks` key ([config](config.md)) or, when empty, those detected by their marker files in the root (python: `pyproject.toml`, `requirements.txt`, `setup.py`, `setup.cfg`, `Pipfile`; node: `package.json`; go: `go.mod`; rust: `Cargo.toml`). It is only written by an `--init` that creates `gw.json` (if it already exists, `--init` is ignored entirely, the `.gitignore` included); `--stack <stack>` (repeatable) sets `gitignoreStacks` in that new `gw.json`. The templates do not ignore folders a project often versions (`vendor/`); `build/` and `dist/` are anchored to the root. The block is recognized by the prefix of its `begin` line; a `.gitignore` that is not UTF-8 fails without being touched. The file is never overwritten: the block is appended at the end, and rerunning `--init` replaces only what is between the markers; with no stack detected the block holds only the common part; a `begin` without its `end` fails without touching anything. Without `--init`, `apply.py` does not touch it.
 
 **Personal notes.** If the person keeps notes in `~/.claude/gw/notas/` (or in the folder of `GW_PERSONAL_NOTES`),
 `apply.py` creates the missing ones in `.claude/gw/` and leaves alone those the project already has with other
@@ -167,7 +173,10 @@ For each one:
 1. Show the person what the proposal brings that the file lacks (`git diff --no-index <file> <file>.gw-new`).
 2. **`AGENTS.md` and `CLAUDE.md`: merge by hand**, block by block. The project's rules stay; the workflow's blocks
    are added (session start, hand-offs, checking, commits, branches). `CLAUDE.md` ends up with `@AGENTS.md` plus
-   what is Claude's own. Keep the `<!-- galivelop-workflow vX.Y.Z -->` marker on the first line.
+   what is Claude's own. Keep the `<!-- galivelop-workflow vX.Y.Z -->` marker on the first line. The `AGENTS.md`
+   proposal shows `branchCheck` with the project's value (`related` when it does not write it, E138). A project deviation
+   whose text points to `.claude/gw.json` is kept: the file it points to rules. To summarise what each version brought,
+   `python3 <workflow>/scripts/changelog.py --from X --to Y --lang en` prints only those entries and only that language.
 3. Other files: accept the whole proposal (`mv <file>.gw-new <file>`) only if the person confirms.
 4. Delete the `.gw-new` when done. `apply.py --check` counts it as a difference while it exists. A file the project keeps as its own for good goes in `ownedFiles` (`config.md`) and is no longer proposed.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# galivelop-workflow v0.10.1
+# galivelop-workflow v0.10.2
 """Apply or update the workflow in a project: the deterministic core of /gw-init and /gw-update (plan §5.4).
 
   python3 <workflow>/scripts/apply.py [PROJECT] [--update] [--check] [--dry-run [--summary]] [--with SKILL ...]
@@ -1015,7 +1015,7 @@ def ci_ledger_path(ledger):
 
 def render(text, cfg, root, version, name):
     """Replace {{key}}: config keys (lists as an inline code list), {{version}} (the workflow's), {{project}},
-    {{ciPushIgnore}} (protectedBranch, or '**' with `ciOnPush: false`), {{ciLedgerPath}} (`metrics.ledger`, quoted).
+    {{branchCheck}} (`full`, else `related`), {{ciPushIgnore}} (protectedBranch, or '**' with `ciOnPush: false`), {{ciLedgerPath}} (`metrics.ledger`, quoted).
     First the `<!-- if key -->` blocks (conditional_blocks)."""
     text = conditional_blocks(text, cfg, name)
     def value(m):
@@ -1028,6 +1028,8 @@ def render(text, cfg, root, version, name):
             return str(cfg["protectedBranch"]) if cfg.get("ciOnPush", True) else "'**'"
         if key == "ciLedgerPath":  # D162: a push that only changes the metrics ledger does not run CI
             return json.dumps(ci_ledger_path(config.metrics(cfg)["ledger"]))
+        if key == "branchCheck":  # E138: what the pre-push runs on a branch; config.py push_scope reads anything but "full" as related
+            return config.push_scope(cfg, [])[0]  # E147: the pre-push's own answer (full too when relatedTests has no command)
         if key == "version":
             return version
         if key == "project":
@@ -1564,6 +1566,37 @@ def plan_ci_validate(plan):
     plan.actions.append(("merge", config.CONFIG_REL, dump(base), False, "; ".join(details)))
 
 
+OLD_EMPTY_DEFAULTS = (("wholeReadPaths", []), ("readPointers", {}))
+
+
+def plan_empty_defaults(plan):
+    """With --update, a gw.json written by an earlier --init holds `wholeReadPaths: []` and `readPointers: {}`, which
+    hide the schema defaults that now carry values. Those keys are dropped while they hold exactly the old empty
+    value; a customised value is never touched. Joins a `merge` of gw.json already planned (one write)."""
+    if not plan.update:
+        return
+    path = plan.root / config.CONFIG_REL
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if not isinstance(raw, dict):
+        return
+    mine = [i for i, a in enumerate(plan.actions) if a[0] == "merge" and Path(a[1]) == config.CONFIG_REL]
+    base, details = raw, []
+    if mine:
+        base = json.loads(plan.actions[mine[-1]][2].decode("utf-8"))
+        details = [plan.actions[i][4] for i in mine]
+    dropped = [k for k, old in OLD_EMPTY_DEFAULTS if k in base and base[k] == old and type(base[k]) is type(old)]
+    if not dropped:
+        return
+    if mine:
+        plan.actions = [a for i, a in enumerate(plan.actions) if i not in mine]
+    base = {k: v for k, v in base.items() if k not in dropped}
+    details.append("dropped the old empty " + ", ".join(dropped) + " (the schema defaults apply)")
+    plan.actions.append(("merge", config.CONFIG_REL, dump(base), False, "; ".join(details)))
+
+
 def plan_media_folder(plan, keep):
     """A8 (0.x): docs/difusion, the old default folder of gw-media-content, moves to docs/media when the project's note
     does not name a folder (a folder the note names is never touched). keep (--keep-paths, or keepLegacyPaths in the
@@ -1856,6 +1889,7 @@ def build(root, version, update, extra_skills, cfg, personal=True, check=False, 
     plan_version(plan)
     plan_ci_validate(plan)
     plan_pending_file(plan)
+    plan_empty_defaults(plan)
     renamed = [e for e in extra_skills if e in OLD_SKILLS]
     for old in renamed:
         plan.warnings.append(f"--with {old} is the old name; use --with {OLD_SKILLS[old]}")
@@ -2117,6 +2151,9 @@ def init_config(args, version, root=None):
     new["log"] = args.log or LOG_BY_LANGUAGE.get(block["docs"]["primary"], new["log"])
     new["check"] = args.check_commands
     new["install"] = args.install
+    pointers = new.get("readPointers")
+    if isinstance(pointers, dict) and "docs/handoff.md" in pointers:  # the log pointer follows `log`
+        new["readPointers"] = {(new["log"] if k == "docs/handoff.md" else k): v for k, v in pointers.items()}
     for key, flag in (("protectedBranch", args.protected_branch), ("pushToProtected", args.push_to_protected),
                       ("reviewMark", args.review_mark), ("content", args.content or None),
                       ("designReferences", args.design_references or None),

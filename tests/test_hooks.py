@@ -2993,6 +2993,24 @@ class CheckRunner(Base):
         self.assertEqual((code, self.count()), (0, 1), out)
         self.assertIn("check already green on this tree", out)
 
+    def gw_logs(self):
+        return " ".join(f.name for f in (self.p.work / ".git" / "gw").glob("check-*.log"))
+
+    def test_e150_a_ledger_only_dirty_tree_is_not_dirty_for_the_log_name(self):
+        self.ledger_check()
+        self.p.write(self.LEDGER, "{}\n{}\n")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("-dirty", self.gw_logs())
+
+    def test_e150_another_dirty_file_still_marks_the_log_dirty(self):
+        self.ledger_check()
+        self.p.write(self.LEDGER, "{}\n{}\n")
+        self.p.write("docs/notes.md", "edited\n")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("-dirty", self.gw_logs())
+
     def test_a_moved_ledger_is_ignored_without_the_key(self):  # B63: the default follows metrics.ledger
         p = self.p
         cfg = json.loads((p.work / ".claude" / "gw.json").read_text())
@@ -3422,6 +3440,33 @@ class Reviewed(Base):
         code, out = p.run("bash", self.script)
         self.assertEqual(code, 0, out)
         self.assertEqual(p.git("status", "--porcelain").stdout.strip(), "?? draft.txt")  # left where it was
+
+    LEDGER = "docs/metrics/ledger.jsonl"
+
+    def tracked_ledger(self):  # E150: the token ledger, tracked and pushed, then appended to by a hook
+        p = self.p
+        p.write(self.LEDGER, "{}\n"); p.commit("ledger")
+        self.assertEqual(p.push("origin", "feature")[0], 0)
+        p.write(self.LEDGER, "{}\n{}\n")
+
+    def test_e150_a_tree_dirty_only_in_the_ledger_is_marked(self):
+        self.tracked_ledger()
+        code, out = self.p.run("bash", self.script)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("uncommitted changes to tracked files", out)
+
+    def test_e150_the_ledger_plus_another_tracked_edit_still_refuses(self):
+        self.tracked_ledger()
+        self.p.write("src/a.py", "a = 2\n")
+        code, out = self.p.run("bash", self.script)
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("uncommitted changes to tracked files", out)
+
+    def test_e150_a_staged_ledger_alone_is_marked(self):
+        self.tracked_ledger()
+        self.p.git("add", self.LEDGER)
+        code, out = self.p.run("bash", self.script)
+        self.assertEqual(code, 0, out)
 
     def test_footer_becomes_the_last_line_of_the_mark_commit(self):
         p = self.p
@@ -4546,6 +4591,32 @@ class PreCommitLedger(Base):
         r = self.commit()
         self.assertIn("a deletion is never staged for you", r.stderr)
         self.assertTrue(self.in_head(self.LEDGER))
+
+    def test_e150_a_ledger_that_loses_lines_goes_with_the_commit(self):
+        self.p.write(self.LEDGER, self.ROW * 3)
+        self.p.git("add", self.LEDGER); self.commit("--no-verify")
+        self.p.write(self.LEDGER, self.ROW)  # a rewrite that drops rows
+        self.work_change()
+        r = self.commit()
+        self.assertEqual(self.p.git("show", f"HEAD:{self.LEDGER}").stdout, self.ROW)
+        self.assertTrue(self.clean(self.LEDGER))
+
+    def test_e150_a_staged_ledger_that_loses_lines_alone_commits(self):
+        self.p.write(self.LEDGER, self.ROW * 3)
+        self.p.git("add", self.LEDGER); self.commit("--no-verify")
+        self.p.write(self.LEDGER, self.ROW)
+        self.p.git("add", self.LEDGER)
+        r = self.commit()
+        self.assertEqual(self.p.git("show", f"HEAD:{self.LEDGER}").stdout, self.ROW)
+
+    def test_e150_commit_a_with_a_ledger_that_loses_lines(self):
+        self.p.write(self.LEDGER, self.ROW * 3)
+        self.p.write("src/a.py", "a = 1\n")
+        self.p.git("add", ".", "-f"); self.commit("--no-verify")
+        self.p.write(self.LEDGER, self.ROW)
+        self.p.write("src/a.py", "a = 2\n")
+        self.commit("-a")
+        self.assertEqual(self.p.git("show", f"HEAD:{self.LEDGER}").stdout, self.ROW)
 
     def test_without_python3_it_fails_closed(self):
         bindir = self.tmp / "bin-no-python"
