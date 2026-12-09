@@ -1837,6 +1837,29 @@ class MergeBranch(Base):
         self.assertEqual(self.merge_trailers(), ["Refs: D16, D12, D13"])
         self.assertEqual(self.p.git("log", "-1", "--format=%B").stdout.count("Refs:"), 1)
 
+    def test_e172_a_dirty_ledger_in_the_tree_is_committed_alone_before_the_merge(self):
+        ledger = "docs/metrics/ledger.jsonl"
+        self.p.write(ledger, '{"n": 1}\n'); self.p.commit("ledger", env=DAY)
+        self.agent(name="agent/D16-x", path=ledger, text='{"n": 1}\n{"n": 2}\n')
+        self.p.write("other.txt", "x\n"); self.p.git("add", "other.txt"); self.p.commit("other", env=DAY)
+        (self.p.work / ledger).write_text('{"n": 1}\n{"n": 3}\n')
+        code, out = self.p.script("merge-branch.sh", "agent/D16-x", "Merge agent\n\nRefs: D16", "--reviewed")
+        self.assertNotEqual(code, 0, out)  # both sides edit the same line: a real conflict, not a dirty-tree refusal
+        self.assertIn("committed docs/metrics/ledger.jsonl before merging", out)
+        self.assertNotIn("would be overwritten", out)
+
+    def test_e172_a_ledger_dirty_in_the_subagent_worktree_does_not_block_its_removal(self):
+        ledger = "docs/metrics/ledger.jsonl"
+        self.p.write(ledger, '{"n": 1}\n'); self.p.commit("ledger", env=DAY)
+        wt = self.agent(name="agent/D16-x")
+        (wt / ledger).write_text('{"n": 1}\n{"n": 2}\n')
+        code, out = self.p.script("merge-branch.sh", "agent/D16-x", "Merge agent\n\nRefs: D16", "--reviewed")
+        self.assertEqual(code, 0, out)
+        self.assertIn("ledger lines of", out)
+        self.assertNotIn("not removed", out)
+        self.assertFalse(wt.exists(), out)
+        self.assertIn('{"n": 2}', (self.p.work / ledger).read_text())
+
     def test_a_message_that_already_has_the_refs_is_left_alone(self):
         self.agent(name="agent/D16-x")
         code, out = self.p.script("merge-branch.sh", "agent/D16-x", "Merge agent\n\nRefs: D16", "--reviewed")

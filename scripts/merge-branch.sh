@@ -31,6 +31,11 @@
 #    by hand once the agent ends, and the exit stays 0 (the merge succeeded);
 #    never the current branch, the protected branch or claude/* (branchPrefixes.keep: session branches). mergeCleanup
 #    false skips the cleanup altogether.
+#  - E172 (as merge-main.py, E65): the metrics ledger (`metrics.ledger`) never stops it. A ledger the hooks left dirty in
+#    the current tree is committed alone (`chore(<id>): ...`, `Refs:` and the next-step trailer) before the merge, when
+#    the branch brings something and `metrics.commitLedger` is not false; and a subagent worktree whose only dirty file
+#    is the ledger gets its new lines appended to the current tree's ledger and its copy restored before
+#    `git worktree remove`. Any other dirty file still stops the removal as before.
 #  - Refs (D16): the ids of the branch (the one in a name agent/<id>-<topic>, if it looks like a task id, and the
 #    `Refs:` trailers of the commits it brings, read with git interpret-trailers) are joined with the ones the
 #    message already has into ONE `Refs: A, B` trailer, without repeats; with no ids the message stays as it is.
@@ -237,6 +242,34 @@ if [ -n "$joined" ]; then
     || refs_fail "writing the trailer"
 fi
 
+# E172: the metrics ledger is dirty almost all the time (the hooks write it), as merge-main.py (E65) knows.
+ledger="$(python3 "$config" --root "$root" get metrics.ledger 2>/dev/null)" || ledger=""
+commit_ledger="$(python3 "$config" --root "$root" get metrics.commitLedger 2>/dev/null)" || commit_ledger="true"
+commit_refs="$(python3 "$config" --root "$root" get commitRefs 2>/dev/null)" || commit_refs="false"
+ledger="${ledger#./}"
+if [ -n "$ledger" ] && [ "$commit_ledger" != "false" ] && ! git merge-base --is-ancestor "$branch" HEAD 2>/dev/null \
+   && [ -n "$(git status --porcelain --untracked-files=all -- "$ledger" 2>/dev/null)" ]; then
+  first_id="${joined%%,*}"
+  if [ -z "$first_id" ] && [ "$commit_refs" = "true" ]; then
+    echo "merge-branch: the ledger ($ledger) needs a commit before the merge but there is no task id for its Refs: trailer, so nothing was merged; put one in the merge message (Refs: <id>) and retry: bash $0 $branch \"<merge message>\"" >&2
+    exit 2
+  fi
+  case "${lang:-}" in es) nw="Siguiente" ;; *) nw="Next" ;; esac
+  if [ -z "${lang:-}" ]; then
+    case "$(python3 "$config" --root "$root" get languages.docs.primary 2>/dev/null)" in es) nw="Siguiente" ;; esac
+  fi
+  lmsg="chore${first_id:+($first_id)}: commit the metrics ledger before merging $branch
+
+${first_id:+Refs: $first_id
+}$nw: merge $branch"
+  if ! { git add -- "$ledger" && git commit -q -m "$lmsg" -- "$ledger"; } > "$logs/ledger.log" 2>&1; then
+    echo "merge-branch: committing the ledger ($ledger) failed, so nothing was merged ($(tail -n 1 "$logs/ledger.log")); commit it by hand: git add $ledger && git commit -m \"chore: ledger\" -- $ledger, then retry" >&2
+    exit 2
+  fi
+  echo "merge-branch: committed $ledger before merging"
+  before="$(git rev-parse HEAD)"
+fi
+
 if ! git merge --no-ff "$branch" -m "$message" > "$logs/merge.log" 2>&1; then
   # core.quotePath=false: git quotes non-ASCII paths ("bit\303\241cora.md") and they would never match `log`.
   conflicts="$(git -c core.quotePath=false diff --name-only --diff-filter=U)"
@@ -404,6 +437,15 @@ cleanup_branch() {
         if worktree_locked "$wt"; then
           echo "merge-branch: worktree $wt is locked (${lock_reason:-no reason given}); it may be a live agent or a stale lock of a dead one. It and $branch stay (merged). If no agent uses it: git worktree unlock $(printf '%q' "$wt") && git worktree remove $(printf '%q' "$wt") && git branch -d $(printf '%q' "$branch")"
           return 0
+        fi
+        # E172: a worktree dirty only in the ledger hands its new lines over to the current tree's ledger first.
+        if [ -n "$ledger" ] && [ -f "$wt/$ledger" ] \
+           && [ -z "$(git -C "$wt" status --porcelain --untracked-files=all | grep -v -F -- " $ledger")" ] \
+           && [ -n "$(git -C "$wt" status --porcelain -- "$ledger")" ]; then
+          if grep -v -x -F -f "$root/$ledger" "$wt/$ledger" >> "$root/$ledger" 2>/dev/null; [ $? -le 1 ] \
+             && git -C "$wt" checkout -- "$ledger" > "$logs/wt.log" 2>&1; then
+            echo "merge-branch: the ledger lines of $wt went to $ledger."
+          fi
         fi
         if git worktree remove "$wt" > "$logs/wt.log" 2>&1; then
           echo "merge-branch: worktree $wt removed."
