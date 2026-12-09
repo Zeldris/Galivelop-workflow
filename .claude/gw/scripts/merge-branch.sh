@@ -439,10 +439,12 @@ cleanup_branch() {
           return 0
         fi
         # E172: a worktree dirty only in the ledger hands its new lines over to the current tree's ledger first.
-        if [ -n "$ledger" ] && [ -f "$wt/$ledger" ] \
-           && [ -z "$(git -C "$wt" status --porcelain --untracked-files=all | grep -v -F -- " $ledger")" ] \
-           && [ -n "$(git -C "$wt" status --porcelain -- "$ledger")" ]; then
-          if grep -v -x -F -f "$root/$ledger" "$wt/$ledger" >> "$root/$ledger" 2>/dev/null; [ $? -le 1 ] \
+        wt_other=$(git -C "$wt" status --porcelain --untracked-files=all | grep -v -F -- " $ledger")
+        wt_ledger=$(git -C "$wt" status --porcelain -- "$ledger")
+        if [ -n "$ledger" ] && [ -f "$wt/$ledger" ] && [ -z "$wt_other" ] && [ -n "$wt_ledger" ]; then
+          new_lines="$logs/ledger-new.txt"
+          grep -v -x -F -f "$root/$ledger" "$wt/$ledger" > "$new_lines" 2>/dev/null
+          if [ $? -le 1 ] && cat "$new_lines" >> "$root/$ledger" \
              && git -C "$wt" checkout -- "$ledger" > "$logs/wt.log" 2>&1; then
             echo "merge-branch: the ledger lines of $wt went to $ledger."
           fi
