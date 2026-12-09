@@ -683,6 +683,20 @@ def matcher_alternatives(matcher):
     return {a.strip("^$() ") for a in matcher.split("|")}
 
 
+def matcher_contains(matcher, tools):
+    """E170: does the hook matcher (a regex) select every tool name in `tools`? An old matcher that lists literal names
+    (`mcp__github__create_pull_request|Bash`) is inside a template matcher such as `^mcp__.*github.*__|^Bash$`."""
+    if not isinstance(matcher, str) or matcher.strip() in ("", "*"):
+        return False
+    alts = matcher_alternatives(matcher) or set()
+    if tools <= alts:
+        return True
+    try:
+        return all(re.search(matcher, t) for t in tools)
+    except re.error:
+        return False
+
+
 def merge_settings(current, template, warnings=None):
     """Add the template's missing env keys, hook commands and the keys of MERGED_SETTINGS_KEYS (only those: other
     top-level template keys are not merged) to a copy of current; project values are kept. Returns (merged, [what added])."""
@@ -739,7 +753,7 @@ def merge_settings(current, template, warnings=None):
                 # D128: only the template's own old matcher goes (its alternatives all inside a matcher the template
                 # uses for that command); a wider project matcher is the project's choice and stays, with a warning.
                 mine = matcher_alternatives(e.get("matcher"))
-                if mine is not None and any(mine <= (matcher_alternatives(m) or set()) for m in wanted[h.get("command")]):
+                if mine is not None and any(matcher_contains(m, mine) for m in wanted[h.get("command")]):
                     stale.append(h)
                 else:
                     wider.append(h)

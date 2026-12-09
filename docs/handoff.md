@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-08 — E167: release v0.10.2 publicada (etiqueta sobre ea99a600, CI de Linux y macOS en verde, cuerpo de release-v0.10.2.md)
-2. 2026-12-07 — E166: integración opcional con GVSDealer (clave `gvsd`, Buzón en `session-start`, `gvsd.py skills-install` en gw-init y gw-update; revisión con 7 hallazgos arreglados). Quedan `gvsd show/accept/deliver` de P-xva4sd, que piden escritura en `Zeldris/gvsd-data`
-3. 2026-12-07 — E150-E154 (recogida P7, P13-P15, P21, P22): el ledger sucio no frena `reviewed.sh`/`check.sh`/`merge-main.py`; `clearAfterTask` espera `measure.minCalls`; avisos de `doctor.py`/`merge-main.py` (E152, sin (b2): la entrada de bitácora al activar `commitRefs`, a la `0.11`); `merge-main.py` resuelve la marca de versión de la bitácora (E153); alarma de bucle sin el sistema y `wholeReadPaths` con `.claude/gw.json` (E154; las partes minor, en E164)
-4. 2026-12-06 — E165: el MMC descartado en plan, README, config, diseño y fichas (lo cubre galivelop-ade); la `1.0.0` es la versión base y las fases 7-10 son material de entrada
-5. 2026-12-06 — E149: fusionada la recogida local de 19 proyectos (P1-P23) y renumerados sus ids para no chocar con E134-E148
+1. 2026-12-09 — E170: `apply.py --update` quita el matcher antiguo de `review-before-main` si el nuevo lo contiene (regex) y `doctor.py` dice lo mismo que `apply.py` (P4)
+2. 2026-12-08 — E167: release v0.10.2 publicada (etiqueta sobre ea99a600, CI de Linux y macOS en verde, cuerpo de release-v0.10.2.md)
+3. 2026-12-07 — E166: integración opcional con GVSDealer (clave `gvsd`, Buzón en `session-start`, `gvsd.py skills-install` en gw-init y gw-update; revisión con 7 hallazgos arreglados). Quedan `gvsd show/accept/deliver` de P-xva4sd, que piden escritura en `Zeldris/gvsd-data`
+4. 2026-12-07 — E150-E154 (recogida P7, P13-P15, P21, P22): el ledger sucio no frena `reviewed.sh`/`check.sh`/`merge-main.py`; `clearAfterTask` espera `measure.minCalls`; avisos de `doctor.py`/`merge-main.py` (E152, sin (b2): la entrada de bitácora al activar `commitRefs`, a la `0.11`); `merge-main.py` resuelve la marca de versión de la bitácora (E153); alarma de bucle sin el sistema y `wholeReadPaths` con `.claude/gw.json` (E154; las partes minor, en E164)
+5. 2026-12-06 — E165: el MMC descartado en plan, README, config, diseño y fichas (lo cubre galivelop-ade); la `1.0.0` es la versión base y las fases 7-10 son material de entrada
 
 ## Pendiente
 

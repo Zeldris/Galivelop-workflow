@@ -613,6 +613,31 @@ class Apply(unittest.TestCase):
         self.assertIn("kept, as it is wider than the template's", out)
         self.assertIn("delete that command from that entry", out)
 
+    def _guard_entries(self):
+        s = json.loads(self.p.read(".claude/settings.json"))
+        return s, [e for e in s["hooks"]["PreToolUse"] if any("review-before-main.sh" in h["command"] for h in e["hooks"])]
+
+    def test_old_review_guard_matcher_inside_the_new_one_is_dropped(self):  # E170
+        self.applied()
+        s, guards = self._guard_entries()
+        s["hooks"]["PreToolUse"].append({"matcher": "mcp__github__create_pull_request|Bash", "hooks": list(guards[0]["hooks"])})
+        self.p.write(".claude/settings.json", json.dumps(s))
+        out = self.applied("--update")
+        self.assertIn("removed from matcher (mcp__github__create_pull_request|Bash)", out)
+        _, guards = self._guard_entries()
+        self.assertEqual(len(guards), 1, "the guard no longer runs twice on Bash")
+
+    def test_old_review_guard_matcher_wider_than_the_new_one_is_kept_with_a_warning(self):  # E170
+        self.applied()
+        s, guards = self._guard_entries()
+        s["hooks"]["PreToolUse"].append({"matcher": "mcp__github__create_pull_request|Edit", "hooks": list(guards[0]["hooks"])})
+        self.p.write(".claude/settings.json", json.dumps(s))
+        out = self.applied("--update")
+        _, guards = self._guard_entries()
+        self.assertEqual(len(guards), 2)
+        self.assertNotIn("removed from matcher", out)
+        self.assertIn("kept, as it is wider than the template's", out)
+
     def test_070_settings_end_with_only_the_new_whole_read_matcher(self):
         self.applied()
         self._downgrade_whole_read()
