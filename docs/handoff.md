@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | **`0.11` en obra** (2026-12-09): versión `v/0.11.0`, trabajo `harvest/0.11` (flujo: trabajo → PR → `v/<x.y.z>` → PR → `main`). Aprobado: P1-P4, P5a, P6c, P7a-b, P8a-c, P9, P11 de `docs/proposals/2026-12-09-harvest-0.11.md` (E168). **E169-E176 hechas (E170: `236003b0`); E169 revisada (`86e9abc3` + arreglos `c8dc9b3d`)**; sigue `--update-state` de los 19, CHANGELOG y PR a `v/0.11.0`. El alias privado de `private-project-1` está solo en `.claude/gw.local.json`; `stash@{0}` se puede soltar |
+| Siguiente paso | **`0.11` en obra** (2026-12-09): versión `v/0.11.0`, trabajo `harvest/0.11` (flujo: trabajo → PR → `v/<x.y.z>` → PR → `main`). Aprobado: P1-P4, P5a, P6c, P7a-b, P8a-c, P9, P11 de `docs/proposals/2026-12-09-harvest-0.11.md` (E168). **E169-E176 hechas (E170: `236003b0`); E169 revisada (`86e9abc3` + arreglos `c8dc9b3d`)**; CHANGELOG `0.11.0` escrito (2026-12-09); **pendiente `harvest.py --update-state` de los 19 para una sesión local** (la nube solo tiene 10 clones y con otros HEAD que la recogida; usuario 2026-12-09); sigue el PR a `harvest/0.11`. El alias privado de `private-project-1` está solo en `.claude/gw.local.json`; `stash@{0}` se puede soltar |
 
 ### Fases
 
