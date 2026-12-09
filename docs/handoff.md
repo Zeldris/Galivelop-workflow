@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | **`0.11` en obra** (2026-12-09): rama de versión `v/0.11.0` (de `main` = `0.10.2`), rama de trabajo `harvest/0.11`; flujo nuevo: rama de trabajo → PR → `v/<x.y.z>` → PR → `main`. Recogida de 19 proyectos en `docs/proposals/2026-12-09-harvest-0.11.md` (E168). **El usuario aprobó (2026-12-09):** P1-P4, P5a, P6c, P7a-b, P8a-c, P9 y P11; rechazadas P5b, P6 resto, P7c y P10; `private-project-2` a `-7` para otra recogida. Falta aplicarlo con `gw-worker` (un id por propuesta), `--update-state` de los 19 y el PR a `v/0.11.0`. El push de `harvest/0.11` va en segundo plano (el `pre-push` corre el check completo)
+| Siguiente paso | **`0.11` en obra** (2026-12-09): versión `v/0.11.0`, trabajo `harvest/0.11` (flujo: trabajo → PR → `v/<x.y.z>` → PR → `main`). Aprobado: P1-P4, P5a, P6c, P7a-b, P8a-c, P9, P11 de `docs/proposals/2026-12-09-harvest-0.11.md` (E168). **E169 hecha en `86e9abc3`, falta su `/code-review`** (`gw-reviewer`); siguen E170-E176 en serie con `gw-worker` (sin push por pieza; fichas en `docs/tasks/`). Luego `--update-state` de los 19, CHANGELOG y PR a `v/0.11.0`. El alias privado de `private-project-1` está solo en `.claude/gw.local.json`; `stash@{0}` se puede soltar |
 
 ### Fases
 
