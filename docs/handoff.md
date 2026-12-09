@@ -8,11 +8,11 @@
 
 | Campo | Valor |
 |---|---|
-| Rama | **`ccr-96d7a385-yx2p8o`** (sesión 2026-12-04; `ccr-d1e2d496-0vzck8` quedó en el mismo commit), con `main` fusionada; `main` = `ea99a600` = **`0.10.2`** (subida 2026-12-08). La `0.10.0` y la `0.10.1` se subieron desde `ccr-96d7a385-yx2p8o` |
+| Rama | **`ccr-96d7a385-yx2p8o`** (sesión 2026-12-09; con `harvest/0.11` y `ccr-d1e2d496-0vzck8` fusionadas; el trabajo de la `0.11` se sube aquí y va a `harvest/0.11` por PR). `main` = `ea99a600` = **`0.10.2`** |
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
-| Último punto estable | **`0.10.2` en `main`** (`ea99a600`, 2026-12-08; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.2` sobre ese commit). Release de GitHub `v0.10.2` publicada (2026-12-08 11:45 UTC, por `release.yml` desde una sesión local, con el cuerpo de `docs/records/release-v0.10.2.md`; macOS tardó 1 h 3 min) |
-| Siguiente paso | `0.10.2` publicada (CI de la etiqueta en verde en Linux y macOS); los proyectos pueden pasar a ella con `gw-update`. Pendiente de acceso a `Zeldris/gvsd-data`: `gvsd show/accept/deliver` de P-xva4sd y el aviso del ADE al portal. Después la `0.11` (E87-E92, E106-E112, E155-E164) y la `1.0.0` como base |
+| Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
+| Siguiente paso | **`0.11` en obra** (2026-12-09): versión `v/0.11.0`, trabajo `harvest/0.11` (flujo: trabajo → PR → `v/<x.y.z>` → PR → `main`). Aprobado: P1-P4, P5a, P6c, P7a-b, P8a-c, P9, P11 de `docs/proposals/2026-12-09-harvest-0.11.md` (E168). **E169 hecha y revisada (`86e9abc3` + arreglos `c8dc9b3d`)**; siguen E170-E176 en serie con `gw-worker` (sin push por pieza; fichas en `docs/tasks/`). Luego `--update-state` de los 19, CHANGELOG y PR a `v/0.11.0`. El alias privado de `private-project-1` está solo en `.claude/gw.local.json`; `stash@{0}` se puede soltar |
 
 ### Fases
 

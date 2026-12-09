@@ -24,6 +24,7 @@ class ScopeBase(unittest.TestCase):
         cfg = json.loads(cfg_path.read_text())
         cfg["workflowCloneAlso"] = ["../{owner}/{repo}"]
         cfg_path.write_text(json.dumps(cfg))
+        self.p.run("git", "symbolic-ref", "HEAD", "refs/heads/main")  # E169: Fixture starts on `work`; the base commit lives on main
         self.p.run("git", "add", "-A")
         self.p.run("git", "commit", "-qm", "base")
         self.p.run("git", "checkout", "-q", "-b", "work")
@@ -62,6 +63,7 @@ class ReviewScope(ScopeBase):
         tmp = Path(tempfile.mkdtemp(prefix="gw-review-scope-all-")).resolve()
         self.addCleanup(shutil.rmtree, tmp, True)
         q = Fixture(tmp)
+        q.run("git", "symbolic-ref", "HEAD", "refs/heads/main")  # E169: Fixture starts on `work`
         q.run("git", "add", "-A")
         q.run("git", "commit", "-qm", "base")
         q.run("git", "checkout", "-q", "-b", "work")

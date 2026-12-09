@@ -2,7 +2,7 @@
 # galivelop-workflow v0.10.2
 """Apply or update the workflow in a project: the deterministic core of /gw-init and /gw-update (plan §5.4).
 
-  python3 <workflow>/scripts/apply.py [PROJECT] [--update] [--check] [--dry-run [--summary]] [--with SKILL ...]
+  python3 <workflow>/scripts/apply.py [PROJECT] [--update] [--check] [--dry-run] [--summary] [--with SKILL ...]
           [--no-personal-notes] [--keep-paths]
   python3 <workflow>/scripts/apply.py [PROJECT] --vendored   # D82: list the unchanged copies, no writes
   python3 <workflow>/scripts/apply.py [PROJECT] --init --check-command CMD [--language es|en] [--log PATH]
@@ -109,7 +109,8 @@ In the workflow repo itself the copy is generated from scripts/ and skills/, so 
               does not fail it (a local git setting: a fresh clone in CI has it unset). The drift test.
   --dry-run   print the plan, no writes, exit 0; the renames it would make (moved paths, hook commands) are
               shown in the plan as move, remove and merge lines.
-  --summary   only with --dry-run: counts per action, what needs a decision (propose, merge), the renames, the
+  --allow-protected   let --update write while the current branch is protectedBranch (refused otherwise, E169).
+  --summary   with --dry-run or --update: counts per action, what needs a decision (propose, merge), the renames, the
               warnings and the count of uses per old name (after legacyNamesSkip), instead of the per-file listing; the renames are listed as `rename  old -> new`.
   --keep-paths   keep the old Spanish project paths: write them explicitly in .claude/gw.json instead of moving them.
   --no-personal-notes   do not carry the personal notes (env GW_PERSONAL_NOTES, default ~/.claude/gw/notas/).
@@ -449,7 +450,7 @@ class Plan:
         else:
             why = (f"differs from the workflow's v{owner_version}: local edits or an older copy of that version; see it: "
                    f"diff {rel} {rel}{PROPOSAL} (rerun with --update to replace it)")
-        self.propose(rel, data, want_exec, why)
+        self.propose(rel, data, want_exec, why, marker=owned and not newer)
 
     def only_whitespace(self, rel, data):
         """E113: True when the project's `rel` and the template `data` have the same words and differ only in how
@@ -461,8 +462,23 @@ class Plan:
             return False
         return mine == theirs
 
-    def propose(self, rel, data, want_exec, why):
-        if self.only_whitespace(rel, data):
+    def only_marker(self, rel, data):
+        """E169 (P3a): True when the project's `rel` and the template `data` differ only in the workflow version of
+        the marker line, so there is nothing to merge: the .gw-new only moves the marker."""
+        try:
+            mine = (self.root / rel).read_bytes().decode("utf-8")
+            theirs = data.decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            return False
+        line = re.compile(r"^(\s*)(<!--\s*|#\s*)galivelop-workflow v\d+\.\d+\.\d+(\s*-->)?\s*$")  # the marker line only
+        norm = lambda t: [line.sub("MARKER", l) for l in t.splitlines()]
+        return mine != theirs and norm(mine) == norm(theirs)
+
+    def propose(self, rel, data, want_exec, why, marker=False):
+        if marker and self.only_marker(rel, data):
+            why = (f"only the version marker changes (nothing else differs, no diff to read); to take it: "
+                   f"mv {rel}{PROPOSAL} {rel}")
+        elif self.only_whitespace(rel, data):
             why += (f"; it only differs in line and paragraph breaks (same words): see it with diff -w {rel} "
                     f"{rel}{PROPOSAL}, and if you prefer the template's layout, mv {rel}{PROPOSAL} {rel}")
         proposal = Path(str(rel) + PROPOSAL)
@@ -603,7 +619,7 @@ class Plan:
         why = (f"v{found}, the template is now v{self.version}" if found is not None
                else "not workflow-owned (no galivelop-workflow marker)")
         self.propose(rel, data, False, why + "; merge this block by hand or with the agent, keeping the marker line "
-                     "at the top")
+                     "at the top", marker=True)
 
     def tree(self, src_dir, dest_rel, owner_version=None, owned=None, only=None):
         names = only if only is not None else files_under(src_dir)
@@ -859,6 +875,21 @@ def gitignore_block(stacks):
     return "\n".join(out) + "\n"
 
 
+def dedup_block(block):
+    """E169 (P3c): `block` without the pattern lines it already wrote above (common and a stack share `__pycache__/`).
+    Lines the user keeps outside the block stay in it on purpose (a test pins it). Comments, blanks and `!` lines
+    stay: a negation depends on order."""
+    seen, out = set(), []
+    for line in block.splitlines(keepends=True):
+        key = line.strip()
+        if key and not key.startswith(("#", "!")):
+            if key in seen:
+                continue
+            seen.add(key)
+        out.append(line)
+    return "".join(out)
+
+
 def with_gitignore_block(current, block):
     """`current` (text) with the marked block: replaced in place when its markers are there, else appended. Only the
     lines between the markers change. A begin line without its end fails closed."""
@@ -866,13 +897,13 @@ def with_gitignore_block(current, block):
     starts = [i for i, l in enumerate(lines) if l.strip().startswith(GITIGNORE_BEGIN_PREFIX)]
     if not starts:
         sep = "" if not current or current.endswith("\n") else "\n"
-        return current + sep + block
+        return current + sep + dedup_block(block)
     ends = [i for i, l in enumerate(lines) if i > starts[0] and l.strip() == GITIGNORE_END]
     if not ends:
         raise ApplyError(f"apply: .gitignore has the line {GITIGNORE_BEGIN_PREFIX!r} but not its end line {GITIGNORE_END!r}; "
                          f"add the end line (or delete the block) and rerun: python3 {Path(__file__).resolve()} "
                          f"{{root}} --init")
-    return "".join(lines[:starts[0]]) + block + "".join(lines[ends[0] + 1:])
+    return "".join(lines[:starts[0]]) + dedup_block(block) + "".join(lines[ends[0] + 1:])
 
 
 def plan_gitignore(plan, init=False):
@@ -2194,6 +2225,8 @@ def main(argv=None):
     parser.add_argument("--update", action="store_true", help="replace local edits in workflow-owned files")
     parser.add_argument("--check", action="store_true", help="no writes; exit 1 if the copy differs")
     parser.add_argument("--dry-run", action="store_true", help="print the plan, no writes")
+    parser.add_argument("--allow-protected", action="store_true",
+                        help="let --update write while the current branch is protectedBranch (refused otherwise)")
     parser.add_argument("--summary", action="store_true",
                         help="with --dry-run: counts per action, decisions, renames and warnings only")
     parser.add_argument("--vendored", action="store_true",
@@ -2259,8 +2292,9 @@ def main(argv=None):
     if len(args.code_languages) > 1:
         parser.error("--code-language takes one value (the language of the code has no others); "
                      "give it once: --code-language en")
-    if args.summary and not args.dry_run:
-        parser.error("--summary only goes with --dry-run; add it: python3 apply.py [PROJECT] --dry-run --summary")
+    if args.summary and not (args.dry_run or args.update):
+        parser.error("--summary only goes with --dry-run or --update; add one: python3 apply.py [PROJECT] --dry-run "
+                     "--summary")
     if init_flags and not args.init:
         parser.error(f"{', '.join(init_flags)} only go with --init")
     if args.init and args.check:
@@ -2285,6 +2319,26 @@ def main(argv=None):
             path.unlink(missing_ok=True)
             print(f"apply: removed {path} again, so --init runs whole on the rerun", file=sys.stderr)
         return 2
+
+    if args.update and not (args.dry_run or args.check or args.vendored) and not args.allow_protected:
+        # E169 (P1), before --init writes anything. Fails closed: a detached HEAD or a failed git call refuses too.
+        protected = args.protected_branch or "main"
+        if not args.protected_branch and (root / config.CONFIG_REL).is_file():
+            try:
+                protected = config.load(str(root)).get("protectedBranch") or "main"
+            except config.ConfigError:
+                pass  # reported below, as before
+        code, branch = git(root, "symbolic-ref", "--short", "-q", "HEAD")  # also on an unborn branch
+        fix = (f"create a working branch first (git switch -c update/gw-{version}) and rerun, or accept it with "
+               f"--allow-protected: python3 {Path(__file__).resolve()} {root} --update --allow-protected")
+        if code != 0:
+            print(f"apply: --update writes files and the current branch could not be read (detached HEAD or a failed "
+                  f"git call), so it may be {protected} (protectedBranch); {fix}", file=sys.stderr)
+            return 2
+        if branch.strip() == protected:
+            print(f"apply: --update writes files and the current branch is {protected} (protectedBranch); {fix}",
+                  file=sys.stderr)
+            return 2
 
     init_runs = args.init and not (root / config.CONFIG_REL).is_file()  # an existing gw.json: --init is ignored
     if args.init:
@@ -2375,14 +2429,20 @@ def main(argv=None):
         report(plan)
         return 0
     print(f"apply: applying workflow v{version} to {root}:")
-    for line in lines:
+    for line in (summarize(plan) if args.summary else lines):  # E169 (P3b): --update --summary counts what it applies
         print(line)
     try:
         apply(plan)
     except ApplyError as exc:
         print(exc, file=sys.stderr)
         return failed()
-    report(plan)
+    if args.summary:
+        for warning in plan.warnings:
+            print(f"apply: WARNING: {warning}")
+        if plan.hooks_path:
+            print(f"apply: {plan.hooks_path}")
+    else:
+        report(plan)
     for rel, rule in ignored_paths(root):
         print(f"apply: WARNING: git ignores {rel} ({rule}), so the commit would leave it out; add !{rel} to "
               f".gitignore and check: git check-ignore -v {rel}")
