@@ -3624,10 +3624,6 @@ class TemplateAtFallback(unittest.TestCase):
         self.plan("es").template_at("a.md", "0.1.0")  # a language with a folder says nothing
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ProtectedAndSummary(unittest.TestCase):
     """E169: --update refuses on protectedBranch (P1); P3: the marker-only .gw-new, --update --summary, .gitignore dups."""
 
@@ -3648,6 +3644,37 @@ class ProtectedAndSummary(unittest.TestCase):
         code, out = p.run_apply("--update", "--allow-protected")
         self.assertEqual(code, 0, out)
         self.assertTrue((p.work / "AGENTS.md").exists())
+
+    def test_update_on_a_detached_head_fails_closed(self):
+        p = self.p
+        p.write("a.txt", "x\n")
+        p.run("git", "add", "-A")
+        p.run("git", "commit", "-qm", "x")
+        p.run("git", "checkout", "-q", "--detach")
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 2, out)
+        self.assertIn("could not be read (detached HEAD", out)
+        self.assertIn("git switch -c", out)
+        self.assertFalse((p.work / "AGENTS.md").exists())
+        self.assertEqual(p.run_apply("--update", "--allow-protected")[0], 0)
+
+    def test_init_with_update_on_the_protected_branch_writes_nothing(self):
+        p = self.p
+        p.run("git", "symbolic-ref", "HEAD", "refs/heads/main")
+        (p.work / ".claude/gw.json").unlink()
+        code, out = p.run_apply("--init", "--update", "--check-command", "true")
+        self.assertEqual(code, 2, out)
+        self.assertIn("current branch is main", out)
+        self.assertFalse((p.work / ".claude/gw.json").exists())
+
+    def test_only_marker_looks_at_the_marker_line_not_at_prose(self):
+        plan = load_apply().Plan(self.p.work, "0.2.0", True)
+        mine = "<!-- galivelop-workflow v0.1.0 -->\nsee galivelop-workflow v0.1.0 notes\n"
+        theirs = "<!-- galivelop-workflow v0.2.0 -->\nsee galivelop-workflow v0.2.0 notes\n"
+        self.p.write("a.md", mine)
+        self.assertFalse(plan.only_marker("a.md", theirs.encode()))
+        self.p.write("a.md", "<!-- galivelop-workflow v0.1.0 -->\nsame\n")
+        self.assertTrue(plan.only_marker("a.md", b"<!-- galivelop-workflow v0.2.0 -->\nsame\n"))
 
     def test_update_on_another_branch_runs(self):
         self.assertEqual(self.p.run_apply("--update")[0], 0)
@@ -3680,3 +3707,7 @@ class ProtectedAndSummary(unittest.TestCase):
         self.assertEqual(code, 0, out)
         lines = p.read(".gitignore").splitlines()
         self.assertEqual(lines.count("__pycache__/"), 1, lines)
+
+
+if __name__ == "__main__":
+    unittest.main()

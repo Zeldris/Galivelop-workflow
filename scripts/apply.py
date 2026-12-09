@@ -450,7 +450,7 @@ class Plan:
         else:
             why = (f"differs from the workflow's v{owner_version}: local edits or an older copy of that version; see it: "
                    f"diff {rel} {rel}{PROPOSAL} (rerun with --update to replace it)")
-        self.propose(rel, data, want_exec, why)
+        self.propose(rel, data, want_exec, why, marker=owned and not newer)
 
     def only_whitespace(self, rel, data):
         """E113: True when the project's `rel` and the template `data` have the same words and differ only in how
@@ -470,11 +470,12 @@ class Plan:
             theirs = data.decode("utf-8")
         except (OSError, UnicodeDecodeError):
             return False
-        norm = lambda t: re.sub(r"galivelop-workflow v\d+\.\d+\.\d+", "galivelop-workflow vX", t)
+        line = re.compile(r"^(\s*)(<!--\s*|#\s*)galivelop-workflow v\d+\.\d+\.\d+(\s*-->)?\s*$")  # the marker line only
+        norm = lambda t: [line.sub("MARKER", l) for l in t.splitlines()]
         return mine != theirs and norm(mine) == norm(theirs)
 
-    def propose(self, rel, data, want_exec, why):
-        if not why.startswith(("not workflow-owned", "the project's copy is v")) and self.only_marker(rel, data):
+    def propose(self, rel, data, want_exec, why, marker=False):
+        if marker and self.only_marker(rel, data):
             why = (f"only the version marker changes (nothing else differs, no diff to read); to take it: "
                    f"mv {rel}{PROPOSAL} {rel}")
         elif self.only_whitespace(rel, data):
@@ -618,7 +619,7 @@ class Plan:
         why = (f"v{found}, the template is now v{self.version}" if found is not None
                else "not workflow-owned (no galivelop-workflow marker)")
         self.propose(rel, data, False, why + "; merge this block by hand or with the agent, keeping the marker line "
-                     "at the top")
+                     "at the top", marker=True)
 
     def tree(self, src_dir, dest_rel, owner_version=None, owned=None, only=None):
         names = only if only is not None else files_under(src_dir)
@@ -2319,6 +2320,26 @@ def main(argv=None):
             print(f"apply: removed {path} again, so --init runs whole on the rerun", file=sys.stderr)
         return 2
 
+    if args.update and not (args.dry_run or args.check or args.vendored) and not args.allow_protected:
+        # E169 (P1), before --init writes anything. Fails closed: a detached HEAD or a failed git call refuses too.
+        protected = args.protected_branch or "main"
+        if not args.protected_branch and (root / config.CONFIG_REL).is_file():
+            try:
+                protected = config.load(str(root)).get("protectedBranch") or "main"
+            except config.ConfigError:
+                pass  # reported below, as before
+        code, branch = git(root, "symbolic-ref", "--short", "-q", "HEAD")  # also on an unborn branch
+        fix = (f"create a working branch first (git switch -c update/gw-{version}) and rerun, or accept it with "
+               f"--allow-protected: python3 {Path(__file__).resolve()} {root} --update --allow-protected")
+        if code != 0:
+            print(f"apply: --update writes files and the current branch could not be read (detached HEAD or a failed "
+                  f"git call), so it may be {protected} (protectedBranch); {fix}", file=sys.stderr)
+            return 2
+        if branch.strip() == protected:
+            print(f"apply: --update writes files and the current branch is {protected} (protectedBranch); {fix}",
+                  file=sys.stderr)
+            return 2
+
     init_runs = args.init and not (root / config.CONFIG_REL).is_file()  # an existing gw.json: --init is ignored
     if args.init:
         if (root / config.CONFIG_REL).is_file():
@@ -2354,15 +2375,6 @@ def main(argv=None):
             cfg = config.load(str(root))
         except config.ConfigError as exc:
             print(f"apply: {exc}\napply: fix it and validate: python3 {HERE / 'config.py'} --root {root} validate",
-                  file=sys.stderr)
-            return failed()
-    if args.update and not (args.dry_run or args.check or args.vendored) and not args.allow_protected:
-        protected = cfg.get("protectedBranch") or "main"
-        code, branch = git(root, "symbolic-ref", "--short", "-q", "HEAD")  # also on an unborn branch
-        if code == 0 and branch.strip() == protected:
-            print(f"apply: --update writes files and the current branch is {protected} (protectedBranch); create a "
-                  f"working branch first (git switch -c update/gw-{version}) and rerun, or accept it with "
-                  f"--allow-protected: python3 {Path(__file__).resolve()} {root} --update --allow-protected",
                   file=sys.stderr)
             return failed()
     try:

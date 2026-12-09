@@ -109,7 +109,8 @@ user from the tables and opens a file only for a row in doubt.
 
 ## 4. Apply what the user confirms
 
-1. Workflow-owned files with no local edits update in place:
+1. Be on a working branch first (the bare `--update` refuses on the protected branch; `--allow-protected` only if the
+   user asks). Workflow-owned files with no local edits update in place:
    `python3 <workflow>/scripts/apply.py <project> --update`. Use `--update` only after the user confirms, because
    it also replaces local edits in workflow-owned files. Auto mode may ask permission to edit `.claude/settings.json`
    and `.githooks/`; tell the user first. The run also writes the migrated `.claude/gw.json` (one write, together with
