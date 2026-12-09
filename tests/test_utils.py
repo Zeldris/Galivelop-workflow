@@ -1271,7 +1271,10 @@ class HandoffNextId(PlanRepo):
         self.plan(self.START)
         self.assertEqual(self.next_id("INS"), (0, "INS-3"))
         self.assertEqual(self.handoff("next-id", "INS"),
-                         (2, "handoff: no plan to read task ids from; set `plan` in .claude/gw.json or pass --plan PATH"))
+                         (2, "handoff: no plan to read task ids from and no task file in the task record path; set `plan` in "
+                             ".claude/gw.json, pass --plan PATH, or create docs/tasks/<id>.md (python3 scripts/task.py new <id>)"))
+        self.p.write("docs/tasks/INS-7.md", "# INS-7\n")  # E173: no `plan`: the id comes from the task file
+        self.assertEqual(self.handoff("next-id", "INS"), (0, "INS-8"))
         self.p.git("remote", "set-url", "origin", str(self.tmp / "gone.git"))
         code, out = self.next_id("INS", "--fetch")
         self.assertEqual(code, 1, out)
