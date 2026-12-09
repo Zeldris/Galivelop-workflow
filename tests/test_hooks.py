@@ -644,7 +644,7 @@ class PrePush(Base):
         p.commit("a check that reads the lock")
         code, out = p.push("origin", "feature")
         self.assertEqual(code, 0, out)
-        self.assertRegex(seen.read_text(), r"^\d+\|.*\|" + p.sha() + r"\|.*gw-pre-push-check\.[^|]+\n$")
+        self.assertRegex(seen.read_text(), r"^\d+\|.*\|" + p.sha() + r"\|.*(?:gw-)?pre-push-check\.[^|]+\n$")
         self.assertFalse(os.path.lexists(p.work / ".git" / "gw" / "check.lock"), "released when the hook ends")
 
     def test_checks_know_whether_the_push_goes_to_the_protected_branch(self):
@@ -2322,7 +2322,7 @@ class CheckCache(Base):
         code, out = self.push("origin", "feature")
         self.assertEqual(code, 0, out)
         self.assertIn("check lock held (a long check is running", out)
-        self.assertRegex(out, r"its output goes to \S*gw-pre-push-check\.\w+ \(follow it: tail -f ")
+        self.assertRegex(out, r"its output goes to \S*(?:gw-)?pre-push-check\.\w+ \(follow it: tail -f ")
 
     def test_different_check_commands_run_the_check(self):
         self.doc_change()

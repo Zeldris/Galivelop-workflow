@@ -373,7 +373,8 @@ cmd_lock_release() {
 sub="${1:-}"
 [ "$#" -eq 0 ] || shift
 cmd_test_log() {  # E175: test-log <name>
-  [ $# -eq 1 ] && case "$1" in '' | */* | .*) false ;; esac || usage "test-log takes one plain name"
+  [ $# -eq 1 ] || usage "test-log takes one plain name"
+  case "$1" in '' | */* | .*) usage "test-log takes one plain name" ;; esac
   local common dir keep f
   common="$(git rev-parse --git-common-dir 2>/dev/null)" && common="$(cd "$common" 2>/dev/null && pwd)" && [ -n "$common" ] || return 1
   keep="$(cfg_number testLogKeep)" || return 1
@@ -381,6 +382,7 @@ cmd_test_log() {  # E175: test-log <name>
   dir="$common/gw/test-logs"
   mkdir -p "$dir" 2>/dev/null || return 1
   # newest first; the ones beyond `keep` (this call's file included in the count) go
+  # shellcheck disable=SC2012  # our own plain file names
   ls -t "$dir" 2>/dev/null | tail -n +"$keep" | while IFS= read -r f; do rm -f "$dir/$f"; done
   mktemp "$dir/$1.XXXXXX" 2>/dev/null
 }
