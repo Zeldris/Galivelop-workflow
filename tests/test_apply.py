@@ -42,6 +42,7 @@ class Fixture:
         self.env.update(GIT_CONFIG_GLOBAL=str(gitconfig), GIT_CONFIG_NOSYSTEM="1", TMPDIR=str(tmp), HOME=str(home),
                         GW_PERSONAL_NOTES=str(tmp / "no-personal-notes"))  # never the real ~/.claude/gw/notas
         self.run("git", "init", "-q", str(self.work), cwd=tmp)
+        self.run("git", "symbolic-ref", "HEAD", "refs/heads/work")  # E169: --update refuses on protectedBranch (main)
         self.write(".claude/gw.json", json.dumps({**BASE_CONFIG, "ciYamlCheck": False, **(config or {})}, indent=2) + "\n")  # E54: --update would add the E51 entry
         self.write("check.sh", "exit 0\n")
         # The project's own log (no marker): apply.py must leave it alone. AGENTS.md and the CI file come from the
@@ -3625,3 +3626,57 @@ class TemplateAtFallback(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProtectedAndSummary(unittest.TestCase):
+    """E169: --update refuses on protectedBranch (P1); P3: the marker-only .gw-new, --update --summary, .gitignore dups."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="gw-e169-")).resolve()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.p = Fixture(self.tmp)
+
+    def test_update_on_the_protected_branch_fails_with_the_fix_unless_allowed(self):
+        p = self.p
+        p.run("git", "symbolic-ref", "HEAD", "refs/heads/main")
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 2, out)
+        self.assertIn("current branch is main (protectedBranch)", out)
+        self.assertIn("--allow-protected", out)
+        self.assertFalse((p.work / "AGENTS.md").exists())
+        self.assertEqual(p.run_apply("--update", "--dry-run")[0], 0)  # a dry run writes nothing: allowed
+        code, out = p.run_apply("--update", "--allow-protected")
+        self.assertEqual(code, 0, out)
+        self.assertTrue((p.work / "AGENTS.md").exists())
+
+    def test_update_on_another_branch_runs(self):
+        self.assertEqual(self.p.run_apply("--update")[0], 0)
+
+    def test_gw_new_that_only_changes_the_version_marker_says_so(self):
+        p = self.p
+        self.assertEqual(p.run_apply()[0], 0)
+        text = p.read("AGENTS.md")
+        self.assertIn("galivelop-workflow v", text)
+        import re
+        p.write("AGENTS.md", re.sub(r"galivelop-workflow v\d+\.\d+\.\d+", "galivelop-workflow v0.0.1", text, count=1))
+        code, out = p.run_apply()
+        self.assertEqual(code, 0, out)
+        self.assertIn("only the version marker changes", out)
+        self.assertNotIn("diff -w", out)
+
+    def test_update_accepts_summary_and_counts_what_it_applied(self):
+        code, out = self.p.run_apply("--update", "--summary")
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"\d+ create")
+        self.assertNotRegex(out, r"(?m)^  create ")  # no per-file listing
+        self.assertTrue((self.p.work / "AGENTS.md").exists())
+        self.assertEqual(self.p.run_apply("--summary")[0], 2)  # still refused alone
+
+    def test_gitignore_block_does_not_repeat_a_line_two_stacks_share(self):
+        p = self.p
+        p.write("setup.cfg", "\n")
+        (p.work / ".claude/gw.json").unlink()
+        code, out = p.run_apply("--init", "--check-command", "true")
+        self.assertEqual(code, 0, out)
+        lines = p.read(".gitignore").splitlines()
+        self.assertEqual(lines.count("__pycache__/"), 1, lines)
