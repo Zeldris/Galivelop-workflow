@@ -190,6 +190,16 @@ class Silent(Base):
                         f"python3 -B {self.other}/scripts/apply.py {self.p.work} --update"):
             self.silent(self.run_hook(self.event("Bash", {"command": command})))
 
+    def test_workflow_clone_path_is_silent(self):  # E174: gw-update orders `git -C <clone> ...`
+        self.make_workflow()
+        (self.p.work / ".claude" / "gw.json").write_text(
+            json.dumps(dict(BASE_CONFIG, workflowClone="../other")))
+        for command in (f"git -C {self.other} pull --ff-only", f"cat {self.other}/scripts/apply.py"):
+            self.silent(self.run_hook(self.event("Bash", {"command": command})))
+        self.silent(self.run_hook(self.event("Read", {"file_path": str(self.other / "scripts" / "apply.py")})))
+        out = self.run_hook(self.event("Read", {"file_path": str(self.worktree / "b.txt")}))
+        self.warns(out, self.worktree / "b.txt", self.worktree)  # any other repo still warns
+
     def test_inside_the_project(self):
         self.p.write("docs/x.md", "x\n")
         self.silent(self.run_hook(self.event("Read", {"file_path": str(self.p.work / "docs" / "x.md")})))
