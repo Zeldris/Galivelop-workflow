@@ -8,11 +8,11 @@
 
 | Campo | Valor |
 |---|---|
-| Rama | **`ccr-96d7a385-yx2p8o`** (sesión 2026-12-04; `ccr-d1e2d496-0vzck8` quedó en el mismo commit), con `main` fusionada; `main` = `1698d96b` = **`0.10.1`**. La `0.10.0` y la `0.10.1` se subieron desde `ccr-96d7a385-yx2p8o` |
+| Rama | **`harvest/0.11`** (de `v/0.11.0`); `ccr-96d7a385-yx2p8o` queda como estaba. `main` = `ea99a600` = **`0.10.2`** |
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | `0.10.2` preparada en la rama (retro P1-P3 aplicada, textos en `docs/records/release-v0.10.2.md`). Falta la fase 3: `bash scripts/reviewed.sh` y la subida a `main` (el usuario ya confirmó, 2026-12-07). **Release de GitHub `v0.10.2` pendiente: la publica el usuario desde una sesión local con el agente** (etiqueta `v0.10.2` y cuerpo del archivo; la nube la rechaza). Pendiente de acceso a `Zeldris/gvsd-data`: `gvsd show/accept/deliver` de P-xva4sd y el aviso del ADE al portal. Después la `0.11` (E87-E92, E106-E112, E155-E164) y la `1.0.0` como base |
+| Siguiente paso | **`0.11` en obra** (2026-12-09): rama de versión `v/0.11.0` (de `main` = `0.10.2`), rama de trabajo `harvest/0.11`; flujo nuevo: rama de trabajo → PR → `v/<x.y.z>` → PR → `main`. Recogida escrita en `docs/proposals/2026-12-09-harvest-0.11.md` (E168), a la espera de que el usuario decida cada propuesta y de los alias de `private-project-1` y de los clones de `private-project-2` a `-7`. Después, `--update-state` y aplicar lo aprobado |
 
 ### Fases
 

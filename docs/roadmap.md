@@ -144,6 +144,7 @@ En este orden, porque cada paso usa el anterior.
 | E166 | integración opcional con GVSDealer (petición `P-xva4sd`): clave `gvsd` en `.claude/gw.json`; `session-start` muestra el Buzón (`gvsd inbox --json` y, ya impreso, `gvsd inbox --ack --json`; un fallo antes de imprimir deja los items sin leer, tope 15 s, nunca bloquea); `gw-init` y `gw-update` instalan las skills (`gvsd skills install --json`); pista de instalación con la etiqueta (usuario 2026-12-06; `0.10.2`) || hecho (2026-12-07) |
 | E165 | Descartar el MMC en los docs: lo cubre galivelop-ade; tras la 0.11.0 viene la 1.0.0 como base y se rehace el roadmap hasta la 2.0.0 (`0.10.2`) | hecho (2026-12-06) |
 | E167 | Retro del cierre de la 0.10.2: `version.py --release` dice que hay que commitear cuando el árbol ya nombra la versión, `gw-selector` con la secuencia «Closing a version» y `agent-map.md` con `changelog.py` (`0.10.2`) | hecho (2026-12-07) |
+| E168 | Recogida de la 0.11 (harvest de 18 proyectos): propuestas P1-P11 en `docs/proposals/2026-12-09-harvest-0.11.md`, a la espera de la decisión del usuario | 0.11 | en curso (2026-12-09) |
 
 ## `0.5.1` — parche
 
