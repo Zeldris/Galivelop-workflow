@@ -33,6 +33,18 @@ class RelatedDeleted(Base):
         self.assertEqual(lines, ["scoped", "slow"])
         self.assertIn("skipped (fast): echo \"fast:{files}\" >> out.log", out)
 
+    def test_a_failing_command_keeps_its_log_and_a_passing_one_leaves_none(self):  # E175
+        logs = self.p.work / ".git" / "gw" / "test-logs"
+        code, out, _ = self.run_with({"fast": ["echo green-out"], "slow": []}, ("src/a.py",))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(list(logs.glob("*")), [])
+        code, out, _ = self.run_with({"fast": ["echo red-out; exit 1"], "slow": []}, ("src/a.py",))
+        self.assertEqual(code, 1, out)
+        kept = list(logs.glob("related-tests.*"))
+        self.assertEqual(len(kept), 1, out)
+        self.assertIn("output kept in " + str(kept[0]), out)
+        self.assertIn("red-out", kept[0].read_text())
+
     def test_files_command_never_gets_nonexistent_paths(self):
         rel = {"fast": [{"command": "test -e {files}", "paths": "\\.py$"}], "slow": []}
         code, out, _ = self.run_with(rel, ("src/gone.py",))

@@ -1202,13 +1202,29 @@ class PrePushWorktree(Base):
             logs.append(Path(found.group(1)))
         self.assertNotEqual(logs[0], logs[1], "a second push must not overwrite the first one's log")
         for log in logs:
-            self.assertRegex(log.name, r"^gw-pre-push-check\.[A-Za-z0-9]{6}$")
+            self.assertRegex(log.name, r"^pre-push-check\.[A-Za-z0-9]{6}$")  # E175: in <git dir>/gw/test-logs
+            self.assertEqual(log.parent, p.work / ".git" / "gw" / "test-logs")
             self.assertIn("boom-", log.read_text())
+
+    def test_a_failing_check_ends_its_tail_with_the_failing_test_names(self):  # E175
+        p = self.p
+        p.write("check.sh", 'echo "FAIL: test_alpha (m.C)"; for i in $(seq 1 60); do echo "noise$i"; done; exit 1\n')
+        p.commit("failing check with a named test")
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        self.assertNotIn("noise20\n", out)
+        self.assertIn("pre-push: failing tests (checkFailNames):\nFAIL: test_alpha (m.C)", out)
+        self.configure(checkFailNames="")
+        p.commit("names off")
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        self.assertNotIn("failing tests (checkFailNames)", out)
 
     def test_passing_checks_leave_no_log(self):
         code, out = self.p.push("origin", "feature")
         self.assertEqual(code, 0, out)
         self.assertEqual(list(self.tmp.glob("gw-pre-push-check.*")), [])
+        self.assertEqual(list((self.p.work / ".git" / "gw" / "test-logs").glob("*")), [])
 
     def test_two_pushes_at_once_do_not_touch_each_others_worktree(self):
         p = self.p

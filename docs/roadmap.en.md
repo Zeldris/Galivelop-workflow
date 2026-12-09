@@ -150,7 +150,7 @@ In this order, because each step uses the previous one.
 | E172 | `merge-branch.sh` treats `docs/metrics/ledger.jsonl` like `merge-main.py` (E65): when merging and when removing the subagent's worktree (P5a) | 0.11 | done (2026-12-09) |
 | E173 | `handoff.py next-id` takes the id from `docs/tasks/<id>.md` when `gw.json` has no `plan` (P6c) | 0.11 | done (2026-12-09) |
 | E174 | `other-repo-read.py` does not warn for the `workflowClone` path; `whole-read.py` does not count the arguments of `git add/rm/mv/commit` as a read (P7a-b) | 0.11 | done (2026-12-09) |
-| E175 | Tests leave a trail: log of `related-tests.sh` and of `pre-push` kept when they fail, `FAIL:`/`ERROR:` names at the end of the `pre-push` `tail` (a `gw.json` key) and a `red-without-fix.sh` note for tests in the same file (P8a-c) | 0.11 | pending (harvest E168) |
+| E175 | Tests leave a trail: log of `related-tests.sh` and of `pre-push` kept when they fail, `FAIL:`/`ERROR:` names at the end of the `pre-push` `tail` (a `gw.json` key) and a `red-without-fix.sh` note for tests in the same file (P8a-c) | 0.11 | done (2026-12-09) |
 | E176 | Version branch `v/<x.y.z>`: `releaseCheckBranches` and the `versionBranch` key (E157) accept `v/*`, and the docs say so (P11) | 0.11 | pending (harvest E168) |
 
 ## `0.5.1` — patch

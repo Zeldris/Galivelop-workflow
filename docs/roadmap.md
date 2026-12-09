@@ -151,7 +151,7 @@ En este orden, porque cada paso usa el anterior.
 | E172 | `merge-branch.sh` trata `docs/metrics/ledger.jsonl` como `merge-main.py` (E65): al fusionar y al quitar el worktree del subagente (P5a) | 0.11 | hecho (2026-12-09) |
 | E173 | `handoff.py next-id` saca el id de `docs/tasks/<id>.md` cuando `gw.json` no tiene `plan` (P6c) | 0.11 | hecho (2026-12-09) |
 | E174 | `other-repo-read.py` no avisa para la ruta de `workflowClone`; `whole-read.py` no cuenta los argumentos de `git add/rm/mv/commit` como lectura (P7a-b) | 0.11 | hecho (2026-12-09) |
-| E175 | Los tests dejan rastro: registro de `related-tests.sh` y del `pre-push` que se conserva si fallan, nombres `FAIL:`/`ERROR:` al final del `tail` del `pre-push` (clave de `gw.json`) y nota de `red-without-fix.sh` con tests en el mismo archivo (P8a-c) | 0.11 | pendiente (recogida E168) |
+| E175 | Los tests dejan rastro: registro de `related-tests.sh` y del `pre-push` que se conserva si fallan, nombres `FAIL:`/`ERROR:` al final del `tail` del `pre-push` (clave de `gw.json`) y nota de `red-without-fix.sh` con tests en el mismo archivo (P8a-c) | 0.11 | hecho (2026-12-09) |
 | E176 | Rama de versión `v/<x.y.z>`: `releaseCheckBranches` y la clave `versionBranch` (E157) aceptan `v/*`, y las docs lo dicen (P11) | 0.11 | pendiente (recogida E168) |
 
 ## `0.5.1` — parche

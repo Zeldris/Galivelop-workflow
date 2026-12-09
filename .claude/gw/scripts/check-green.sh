@@ -27,6 +27,9 @@
 #                                       # <wait-seconds>, 1 cannot. A lock whose process is gone, or whose pid now belongs
 #                                       # to another process (different start time), is discarded.
 #                                       # E40: once taken, the check-<sha>.log files beside it beyond the newest `checkLogKeep` go.
+#   bash check-green.sh test-log <name>   # E175: creates <git common dir>/gw/test-logs/<name>.XXXXXX (a log that stays if the
+#                                       # tests fail; its caller deletes it when they pass), prunes the folder beyond the newest
+#                                       # `testLogKeep`, prints the path; exit 1 when it cannot (the caller falls back to a temp file)
 #   bash check-green.sh lock-release <owner-pid>   # removes the lock only if <owner-pid> owns it
 # GW_CHECK_CACHE=0 makes `has` always miss. Bash 3.2 compatible. Root from this script's path, never from the cwd.
 set -uo pipefail
@@ -47,7 +50,7 @@ cfg_number() {  # cfg_number <key>: the key's value from .claude/gw.json (the de
 }
 
 usage() {
-  echo "check-green: $1; usage: bash $0 key <tree-sha> <wrapper> [<inputs-hash>] | inputs [<dir>] | worktree-tree | strip <tree-sha> | has <key> | epoch <key> | add <key> [<epoch>] | lock-acquire <pid> <sha> <wait> <log> | lock-release <pid>" >&2
+  echo "check-green: $1; usage: bash $0 key <tree-sha> <wrapper> [<inputs-hash>] | inputs [<dir>] | worktree-tree | strip <tree-sha> | has <key> | epoch <key> | add <key> [<epoch>] | lock-acquire <pid> <sha> <wait> <log> | test-log <name> | lock-release <pid>" >&2
   exit 2
 }
 valid_key() {  # a git object name: 40 (sha-1) or 64 (sha-256) lowercase hex digits
@@ -369,6 +372,19 @@ cmd_lock_release() {
 
 sub="${1:-}"
 [ "$#" -eq 0 ] || shift
+cmd_test_log() {  # E175: test-log <name>
+  [ $# -eq 1 ] && case "$1" in '' | */* | .*) false ;; esac || usage "test-log takes one plain name"
+  local common dir keep f
+  common="$(git rev-parse --git-common-dir 2>/dev/null)" && common="$(cd "$common" 2>/dev/null && pwd)" && [ -n "$common" ] || return 1
+  keep="$(cfg_number testLogKeep)" || return 1
+  [ "$keep" -ge 1 ] || return 1
+  dir="$common/gw/test-logs"
+  mkdir -p "$dir" 2>/dev/null || return 1
+  # newest first; the ones beyond `keep` (this call's file included in the count) go
+  ls -t "$dir" 2>/dev/null | tail -n +"$keep" | while IFS= read -r f; do rm -f "$dir/$f"; done
+  mktemp "$dir/$1.XXXXXX" 2>/dev/null
+}
+
 case "$sub" in
   key) cmd_key "$@" ;;
   inputs) cmd_inputs "$@" ;;
@@ -379,5 +395,6 @@ case "$sub" in
   add) cmd_add "$@" ;;
   lock-acquire) cmd_lock_acquire "$@" ;;
   lock-release) cmd_lock_release "$@" ;;
+  test-log) cmd_test_log "$@" ;;
   *) usage "unknown subcommand '$sub'" ;;
 esac
