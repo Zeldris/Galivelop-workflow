@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | **`0.11` en obra** (2026-12-09): versión `v/0.11.0`, trabajo `harvest/0.11` (flujo: trabajo → PR → `v/<x.y.z>` → PR → `main`). E168-E176 hechas, CHANGELOG `0.11.0` escrito y `update-state` de los 19 hecho por el usuario (`741daa49`). PR #2 a `harvest/0.11` abierto y **CI en verde (Ubuntu y macOS) en 9b17371e** tras el arreglo E177 (`scripts/exec-default-signals.py`; macOS había fallado en 6 tests de SIGINT del tramo E22). **E178 (2026-12-10, usuario): GitHub Actions solo en el PR a `main` (de `v/X.Y.Z`) y en la etiqueta; el resto, CI local** (`check.yml` sin `push`, `pull_request` con `branches: [main]`, `ciOnPush: false`, `AGENTS.md` al día; tests relacionados del CI en curso al commitear). `/code-review` del bloque hecho: 10 hallazgos (5 importantes: related-tests.sh:70 tubería a tee, exec-default-signals.py:20 SIGPIPE/SIGXFSZ heredadas, other-repo-read.py:211 worktree de gw-update, apply.py:695 `matcher_contains` sin anclar, merge-branch.sh:253 spike con ledger sucio; leves: merge-branch.sh:265 y :261, check-green.sh:386, pre-push:345, handoff.py:911). Falta: arreglarlos con `gw-worker` (A: 1,7,8; B: 2,3,4; C: 5,6,9,10) y commit `Findings: 10`, fusionar el PR #2 con confirmación del usuario y seguir a `v/0.11.0`. El alias privado de `private-project-1` está solo en `.claude/gw.local.json`; `stash@{0}` se puede soltar |
+| Siguiente paso | **`0.11` en obra** (2026-12-09): versión `v/0.11.0`, trabajo `harvest/0.11` (flujo: trabajo → PR → `v/<x.y.z>` → PR → `main`). E168-E177 hechas; PR #2 a `harvest/0.11` abierto, CI en verde en 9b17371e. **E178 (usuario, 2026-12-10): GitHub Actions solo en el PR a `main` y la etiqueta; el resto, CI local.** `/code-review` del bloque hecho (10 hallazgos, 5 importantes). Falta: arreglarlos con `gw-worker` (A: related-tests.sh, check-green.sh, pre-push; B: exec-default-signals.py, other-repo-read.py, apply.py; C: merge-branch.sh, handoff.py) y commit `Findings: 10`; fusionar el PR #2 con confirmación del usuario; seguir a `v/0.11.0`. `stash@{0}` se puede soltar |
 
 ### Fases
 
@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-10 — E177: el tramo E22 arranca con SIGINT/SIGQUIT por defecto (exec-default-signals.py); macOS del PR #2 en verde (2026-12-10)
-2. 2026-12-09 — E176: `releaseCheckBranches` acepta `v/*` por defecto (junto a `version/*`); `versionBranch` es de E157 (P11)
-3. 2026-12-09 — E175: los tests dejan rastro: registro del `pre-push` y de `related-tests.sh` en `gw/test-logs` (`testLogKeep`), nombres `FAIL:`/`ERROR:` tras el `tail` (`checkFailNames`) y nota de `red-without-fix.sh` con tests en línea (P8a-c)
-4. 2026-12-09 — E174: `other-repo-read.py` no avisa dentro del clon del flujo (`workflowClone`/`workflowCloneAlso`) y `whole-read.py` no toma por lectura los argumentos de `git add/rm/mv/commit` en una orden que no puede partir (P7a-b)
-5. 2026-12-09 — E173: `handoff.py next-id` saca el id de `docs/tasks/<id>.md` cuando `gw.json` no tiene `plan` (P6c)
+1. 2026-12-10 — E178: GitHub Actions solo en el PR a main y la etiqueta (check.yml sin push, ciOnPush false, AGENTS.md); /code-review del bloque: 10 hallazgos (related-tests.sh:70, exec-default-signals.py:20, other-repo-read.py:211, apply.py:695, merge-branch.sh:253 importantes; merge-branch.sh:265/:261, check-green.sh:386, pre-push:345, handoff.py:911 leves)
+2. 2026-12-10 — E177: el tramo E22 arranca con SIGINT/SIGQUIT por defecto (exec-default-signals.py); macOS del PR #2 en verde (2026-12-10)
+3. 2026-12-09 — E176: `releaseCheckBranches` acepta `v/*` por defecto (junto a `version/*`); `versionBranch` es de E157 (P11)
+4. 2026-12-09 — E175: los tests dejan rastro: registro del `pre-push` y de `related-tests.sh` en `gw/test-logs` (`testLogKeep`), nombres `FAIL:`/`ERROR:` tras el `tail` (`checkFailNames`) y nota de `red-without-fix.sh` con tests en línea (P8a-c)
+5. 2026-12-09 — E174: `other-repo-read.py` no avisa dentro del clon del flujo (`workflowClone`/`workflowCloneAlso`) y `whole-read.py` no toma por lectura los argumentos de `git add/rm/mv/commit` en una orden que no puede partir (P7a-b)
 
 ## Pendiente
 
