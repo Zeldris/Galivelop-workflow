@@ -4,6 +4,8 @@ import sys
 import unittest
 from pathlib import Path
 
+import waits
+
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "exec-default-signals.py"
 
 
@@ -15,7 +17,7 @@ def ignore_interrupts():  # what `cmd &` in a non-interactive shell leaves behin
 class ExecDefaultSignals(unittest.TestCase):
     def run_cmd(self, *cmd, preexec=None):
         return subprocess.run([sys.executable, "-B", str(SCRIPT), *cmd], capture_output=True, text=True,
-                              preexec_fn=preexec, timeout=30)
+                              preexec_fn=preexec, timeout=waits.timeout(30))
 
     def test_a_command_started_with_interrupts_ignored_dies_of_sigint(self):
         r = self.run_cmd("bash", "-c", "kill -INT $$; sleep 1; echo survived", preexec=ignore_interrupts)
