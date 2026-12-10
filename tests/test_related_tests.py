@@ -1,8 +1,10 @@
 """related-tests.sh with deleted files (D29): a push that only deletes still runs the related tests."""
 import json
+import os
 import pathlib
 import re
 import sys
+import time
 import unittest
 
 from test_utils import Base
@@ -126,6 +128,56 @@ class RelatedDeleted(Base):
         self.assertEqual(code, 1, out)
         self.assertIn("src/a.py", out)
         self.assertNotIn("files; the full command", out)
+
+    def test_a_background_child_of_the_command_does_not_hang_the_run(self):  # E175 review
+        import time
+        t0 = time.time()
+        code, out, _ = self.run_with({"fast": ["sleep 6 & echo started"], "slow": []}, ("src/a.py",))
+        self.assertEqual(code, 0, out)
+        self.assertIn("started", out)
+        self.assertLess(time.time() - t0, 5, "the run waited for the background child")
+
+
+class TestLogPruning(Base):
+    def setUp(self):
+        super().setUp()
+        self.logs = self.p.work / ".git" / "gw" / "test-logs"
+        self.logs.mkdir(parents=True)
+
+    def make(self, name, age_minutes):
+        f = self.logs / name
+        f.write_text("x\n")
+        t = time.time() - age_minutes * 60
+        os.utime(f, (t, t))
+        return f
+
+    def new_log(self):
+        code, out = self.p.script("check-green.sh", "test-log", "pre-push-check")
+        self.assertEqual(code, 0, out)
+        return pathlib.Path(out.strip().splitlines()[-1])
+
+    def keep(self, n):
+        cfg = json.loads((self.p.work / ".claude" / "gw.json").read_text())
+        cfg["testLogKeep"] = n
+        (self.p.work / ".claude" / "gw.json").write_text(json.dumps(cfg))
+
+    def test_a_fresh_log_is_not_pruned_even_beyond_testLogKeep(self):
+        self.keep(1)
+        running = self.make("related-tests.AAAAAA", 0)
+        old = self.make("related-tests.BBBBBB", 60)
+        new = self.new_log()
+        self.assertTrue(running.exists(), "the log of a run still going was pruned")
+        self.assertFalse(old.exists(), "an old log beyond testLogKeep must go")
+        self.assertTrue(new.exists())
+
+    def test_the_log_the_check_lock_names_is_never_pruned(self):
+        self.keep(1)
+        held = self.make("pre-push-check.CCCCCC", 600)
+        other = self.make("pre-push-check.DDDDDD", 600)
+        (self.p.work / ".git" / "gw" / "check.lock").symlink_to(f"1|start|sha|{held}")
+        self.new_log()
+        self.assertTrue(held.exists(), "the lock's log was pruned")
+        self.assertFalse(other.exists())
 
 
 if __name__ == "__main__":

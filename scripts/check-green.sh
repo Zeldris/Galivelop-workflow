@@ -29,7 +29,7 @@
 #                                       # E40: once taken, the check-<sha>.log files beside it beyond the newest `checkLogKeep` go.
 #   bash check-green.sh test-log <name>   # E175: creates <git common dir>/gw/test-logs/<name>.XXXXXX (a log that stays if the
 #                                       # tests fail; its caller deletes it when they pass), prunes the folder beyond the newest
-#                                       # `testLogKeep`, prints the path; exit 1 when it cannot (the caller falls back to a temp file)
+#                                       # `testLogKeep` and older than `testLogMinAge` minutes, never the log the check lock names; prints the path; exit 1 when it cannot (the caller falls back to a temp file)
 #   bash check-green.sh lock-release <owner-pid>   # removes the lock only if <owner-pid> owns it
 # GW_CHECK_CACHE=0 makes `has` always miss. Bash 3.2 compatible. Root from this script's path, never from the cwd.
 set -uo pipefail
@@ -375,15 +375,24 @@ sub="${1:-}"
 cmd_test_log() {  # E175: test-log <name>
   [ $# -eq 1 ] || usage "test-log takes one plain name"
   case "$1" in '' | */* | .*) usage "test-log takes one plain name" ;; esac
-  local common dir keep f
+  local common dir keep age f lockfile held=""
   common="$(git rev-parse --git-common-dir 2>/dev/null)" && common="$(cd "$common" 2>/dev/null && pwd)" && [ -n "$common" ] || return 1
   keep="$(cfg_number testLogKeep)" || return 1
   [ "$keep" -ge 1 ] || return 1
+  age="$(cfg_number testLogMinAge)" || return 1
   dir="$common/gw/test-logs"
   mkdir -p "$dir" 2>/dev/null || return 1
-  # newest first; the ones beyond `keep` (this call's file included in the count) go
+  # the log the check lock names belongs to a check that is still running (its `tail -f` follows it): never pruned
+  lockfile="$(readlink "$common/gw/check.lock" 2>/dev/null)"
+  held="${lockfile##*|}"
+  # newest first; the ones beyond `keep` (this call's file included in the count) go, but only if untouched for
+  # `testLogMinAge` minutes: a newer push may not delete the log of one still running (0 = by count alone)
   # shellcheck disable=SC2012  # our own plain file names
-  ls -t "$dir" 2>/dev/null | tail -n +"$keep" | while IFS= read -r f; do rm -f "$dir/$f"; done
+  ls -t "$dir" 2>/dev/null | tail -n +"$keep" | while IFS= read -r f; do
+    [ "$dir/$f" != "$held" ] || continue
+    if [ "$age" -gt 0 ] && [ -z "$(find "$dir/$f" -mmin +"$age" 2>/dev/null)" ]; then continue; fi
+    rm -f "$dir/$f"
+  done
   mktemp "$dir/$1.XXXXXX" 2>/dev/null
 }
 

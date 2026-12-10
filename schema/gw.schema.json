@@ -483,6 +483,7 @@
         "checkTailLines",
         "checkFailNames",
         "testLogKeep",
+        "testLogMinAge",
         "releaseCheckBranches",
         "retro",
         "redWithoutFix",
@@ -1496,6 +1497,12 @@
       "minimum": 1,
       "default": 10,
       "description": "E175: how many logs of failed test runs of the pre-push and related-tests.sh are kept in <git common dir>/gw/test-logs (the newest; the rest are pruned when a new one is made). A run that passes deletes its log; if that folder cannot be used they fall back to a temp file."
+    },
+    "testLogMinAge": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 10,
+      "description": "E175: minutes a log in <git common dir>/gw/test-logs must be untouched before the pruning of testLogKeep may delete it, so a push or related-tests.sh still running never loses its log to a newer one; the log the check lock names is never pruned. 0 prunes by count alone."
     },
     "releaseCheckBranches": {
       "type": "array",

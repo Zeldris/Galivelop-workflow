@@ -1220,6 +1220,18 @@ class PrePushWorktree(Base):
         self.assertNotEqual(code, 0, out)
         self.assertNotIn("failing tests (checkFailNames)", out)
 
+    def test_a_failing_check_keeps_its_log_when_checkFailNames_cannot_be_read(self):  # E175 review
+        p = self.p
+        p.write("check.sh", 'echo "FAIL: test_alpha (m.C)"; exit 1\n')
+        p.commit("failing check")
+        cfg = p.work / ".claude" / "gw" / "scripts" / "config.py"  # only that one read fails, as a crash of config.py would
+        cfg.write_text("import sys\nif sys.argv[-2:] == ['get', 'checkFailNames']:\n    sys.exit(1)\n" + cfg.read_text())
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        found = re.search(r"check failed on \w+: .*\(full log: (\S+)\)", out)
+        self.assertIsNotNone(found, out)
+        self.assertIn("FAIL: test_alpha", Path(found.group(1)).read_text())  # the log is still there
+
     def test_passing_checks_leave_no_log(self):
         code, out = self.p.push("origin", "feature")
         self.assertEqual(code, 0, out)

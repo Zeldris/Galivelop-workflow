@@ -339,15 +339,15 @@ run_checks() {  # run_checks <sha>: every check command on that commit, in $chec
     [ -n "$log" ] || log="$(new_log)" || fail "cannot create a log file in ${TMPDIR:-/tmp}; free space and retry: git push"
     echo "pre-push: check '$cmd' on ${sha:0:7}…"
     if ! (cd "$dir" && GW_PUSH_PROTECTED="$is_protected" bash -c "$cmd") > "$log" 2>&1 < /dev/null; then
+      kept="$log"; log=""  # a failed run keeps its log for the user, whatever the config reads below do
       tail_lines="$(cfg_at "$sha" checkTailLines)" || exit 1
       case "$tail_lines" in ''|*[!0-9]*|0) fail "checkTailLines in .claude/gw.json is not a whole number above 0 ('$tail_lines'); fix it and push again: python3 $config --root $root validate" ;; esac
       tail -n "$tail_lines" "$log" >&2
-      fail_re="$(cfg_at "$sha" checkFailNames)" || exit 1
+      fail_re="$(cfg_at "$sha" checkFailNames)" || fail_re=""  # the names only orient: no names beats no failure message
       if [ -n "$fail_re" ]; then
         names="$(grep -E -- "$fail_re" "$log" 2>/dev/null | tail -n "$tail_lines")"
         [ -z "$names" ] || { echo "pre-push: failing tests (checkFailNames):" >&2; printf '%s\n' "$names" >&2; }
       fi
-      kept="$log"; log=""  # a failed run keeps its log for the user
       fail "check failed on ${sha:0:7}: '$cmd' (full log: $kept)" "fix it, commit and push again; reproduce with: $cmd"
     fi
     : > "$log"  # the lock names this log: it stays until the last command has passed

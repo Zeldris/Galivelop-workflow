@@ -53,7 +53,7 @@ run() {  # run <kind>: every command config.py says applies, one NUL-terminated 
   while IFS= read -r -d $'\001' full; do
     # A command that carries the changed files (2 or more) is not echoed whole: it says how many files and where the
     # full command is (a temp file, kept if the command fails), so a big push does not flood the output (D74).
-    local shown="$full" again="$full" n=0 f cmdfile=""
+    local shown="$full" again="$full" n=0 f cmdfile="" rc
     while IFS= read -r f; do
       [ -n "$f" ] || continue
       case "$full" in *"$f"*) n=$((n + 1));; esac
@@ -67,8 +67,10 @@ run() {  # run <kind>: every command config.py says applies, one NUL-terminated 
     echo "pre-push: related tests ($kind): $shown"
     local log
     log="$(bash "$here/check-green.sh" test-log related-tests 2>/dev/null)" || log="$(mktemp "${TMPDIR:-/tmp}/gw-related-tests.XXXXXX")" || log=""
-    if [ -n "$log" ]; then bash -c "$full" < /dev/null 2>&1 | tee "$log"; else bash -c "$full" < /dev/null; fi
-    if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+    # No pipe, and fd 4 (config.py notes) closed for the command: a background process the command leaves behind would keep a `tee` (and so this hook) waiting for ever.
+    rc=0
+    if [ -n "$log" ]; then bash -c "$full" < /dev/null > "$log" 2>&1 4>&- || rc=$?; cat "$log"; else bash -c "$full" < /dev/null 4>&- || rc=$?; fi
+    if [ "$rc" -ne 0 ]; then
       echo "related-tests: failed ($kind): $shown${log:+ (output kept in $log)}; fix it and run it again: $again" >&2; exit 1
     fi
     [ -z "$log" ] || rm -f "$log"
