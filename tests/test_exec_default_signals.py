@@ -24,6 +24,11 @@ class ExecDefaultSignals(unittest.TestCase):
         self.assertEqual(r.returncode, -signal.SIGINT, r.stdout + r.stderr)
         self.assertNotIn("survived", r.stdout)
 
+    def test_sigpipe_is_default_again_so_a_closed_pipe_kills_the_writer(self):
+        r = self.run_cmd("bash", "-c", "yes | head -n1; echo ${PIPESTATUS[0]} ${PIPESTATUS[1]}")
+        self.assertEqual(r.stdout, "y\n141 0\n", r.stdout + r.stderr)
+        self.assertNotIn("Broken pipe", r.stderr)
+
     def test_the_command_and_its_arguments_run_as_given(self):
         r = self.run_cmd("bash", "-c", 'echo "$1"', "x", "two words")
         self.assertEqual((r.returncode, r.stdout), (0, "two words\n"), r.stderr)

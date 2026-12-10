@@ -16,6 +16,11 @@ if len(sys.argv) < 2:
     sys.exit("exec-default-signals: no command; usage: python3 scripts/exec-default-signals.py <command> [args...]")
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 signal.signal(signal.SIGQUIT, signal.SIG_DFL)
+# Python itself starts with SIGPIPE and SIGXFSZ ignored and exec would hand that on (`yes | head -n1` would then print
+# "Broken pipe" instead of dying of SIGPIPE).
+for _name in ("SIGPIPE", "SIGXFSZ"):
+    if hasattr(signal, _name):
+        signal.signal(getattr(signal, _name), signal.SIG_DFL)
 try:
     os.execvp(sys.argv[1], sys.argv[1:])
 except OSError as e:

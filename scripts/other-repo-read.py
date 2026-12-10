@@ -196,10 +196,23 @@ def clone_roots(root):
         return []
 
 
+def of_clone(repo, clone_commons):
+    """True when `repo` is a checkout (a detached worktree, as gw-update makes for a tag) of a workflow clone."""
+    if not clone_commons:
+        return False
+    theirs = config.git_common_dir(repo)
+    return theirs is not None and os.path.realpath(str(theirs)) in clone_commons
+
+
 def other_repos(event, root, cwd):
     """[(real path, repo root)] of the paths outside `root` and inside another repo, without repeats."""
     found = []
     clones = clone_roots(root)
+    clone_commons = set()
+    for c in clones:
+        common = config.git_common_dir(c)
+        if common is not None:
+            clone_commons.add(os.path.realpath(str(common)))
     for path, must_exist in candidates(event, cwd):
         for text in (path, path.split("=", 1)[1] if path.startswith("--") and "=" in path else None):
             if not text:
@@ -208,7 +221,8 @@ def other_repos(event, root, cwd):
             if inside(real, root) or (must_exist and not os.path.exists(real)):
                 continue
             repo = repo_root(real)
-            if repo and (same_project(repo, root) or any(inside(real, c) for c in clones)):
+            if repo and (same_project(repo, root) or any(inside(real, c) for c in clones)
+                         or of_clone(repo, clone_commons)):
                 continue
             if repo and not any(real == r for r, _ in found):
                 found.append((real, repo))

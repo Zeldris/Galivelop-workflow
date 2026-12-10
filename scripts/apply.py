@@ -691,6 +691,8 @@ def matcher_contains(matcher, tools):
     alts = matcher_alternatives(matcher) or set()
     if tools <= alts:
         return True
+    if re.fullmatch(r"[A-Za-z0-9_|]+", matcher.strip()):
+        return False  # a literal matcher is compared as exact names: `Bash` does not select `BashOutput`
     try:
         return all(re.search(matcher, t) for t in tools)
     except re.error:

@@ -907,8 +907,10 @@ def task_file_ids(ctx):
 def cmd_next_id(ctx, args):
     tasks = task_file_ids(ctx) if not ctx.plans else set()  # E173: no `plan`: the ids come from docs/tasks/<id>.md
     if not ctx.plans and not tasks:
+        record = gwconfig.task_record(ctx.config)["path"]
+        task_py = Path(__file__).resolve().parent / "task.py"
         raise Usage("no plan to read task ids from and no task file in the task record path; set `plan` in "
-                    ".claude/gw.json, pass --plan PATH, or create docs/tasks/<id>.md (python3 scripts/task.py new <id>)")
+                    f".claude/gw.json, pass --plan PATH, or create {record}/<id>.md (python3 {task_py} new <id>)")
     if args.fetch:
         r = ctx.git("fetch", "-q", "--all", "--prune")
         if r.returncode:

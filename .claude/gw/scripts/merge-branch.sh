@@ -195,9 +195,6 @@ open_wave() {  # records a new wave's base; fails closed, since without it the l
   { mkdir -p "$common/gw" && printf '%s\n' "$wave_base" > "$wave_file"; } 2>/dev/null || {
     echo "merge-branch: cannot record the wave base in $wave_file, so the last merge of the wave would miss its related tests; free space or fix its permissions, then run: mkdir -p $(printf '%q' "$common/gw") && echo $wave_base > $(printf '%q' "$wave_file")" >&2; exit 2; }
 }
-# The files the related tests look at: the whole open wave, or this merge alone.
-diff_base="${wave_base:-$before}"
-related_cmd="f=\$(mktemp) && git diff --name-only --no-renames ${diff_base:0:7} HEAD > \"\$f\" && bash $here/related-tests.sh \"\$f\""
 
 # The ids the merge message carries as ONE `Refs:` trailer: the message's own, then the branch name's, then the
 # `Refs:` of the commits the branch brings (oldest first). Values split on commas and whitespace; order kept, no repeats.
@@ -247,18 +244,34 @@ ledger="$(python3 "$config" --root "$root" get metrics.ledger 2>/dev/null)" || l
 commit_ledger="$(python3 "$config" --root "$root" get metrics.commitLedger 2>/dev/null)" || commit_ledger="true"
 commit_refs="$(python3 "$config" --root "$root" get commitRefs 2>/dev/null)" || commit_refs="false"
 ledger="${ledger#./}"
+ledger_commit=""
 if [ -n "$ledger" ] && [ "$commit_ledger" != "false" ] && ! git merge-base --is-ancestor "$branch" HEAD 2>/dev/null \
    && [ -n "$(git status --porcelain --untracked-files=all -- "$ledger" 2>/dev/null)" ]; then
   first_id="${joined%%,*}"
-  if [ -z "$first_id" ] && [ "$commit_refs" = "true" ]; then
+  # An exploration branch carries no `Refs:` and no scope (AGENTS.md, four modes), as merge-main.py does.
+  cur_spike=""
+  if [ -n "$spike_prefix" ] && [ -n "$current_branch" ] && is_spike "$current_branch"; then cur_spike=1; first_id=""; fi
+  # Another dirty file the branch also changes makes git refuse the merge: do not leave a ledger commit behind then.
+  { git diff --name-only --no-renames HEAD; git ls-files --others --exclude-standard; } 2>/dev/null | grep -v -x -F -- "$ledger" > "$logs/dirty" || true
+  git diff --name-only --no-renames "HEAD...$branch" > "$logs/brings" 2>/dev/null || : > "$logs/brings"
+  if [ -s "$logs/dirty" ] && grep -q -x -F -f "$logs/dirty" "$logs/brings"; then
+    ledger_commit=""
+  else
+    ledger_commit=1
+  fi
+fi
+if [ -n "${ledger_commit:-}" ]; then
+  if [ -z "$first_id" ] && [ -z "$cur_spike" ] && [ "$commit_refs" = "true" ]; then
     echo "merge-branch: the ledger ($ledger) needs a commit before the merge but there is no task id for its Refs: trailer, so nothing was merged; put one in the merge message (Refs: <id>) and retry: bash $0 $branch \"<merge message>\"" >&2
     exit 2
   fi
-  case "${lang:-}" in es) nw="Siguiente" ;; *) nw="Next" ;; esac
-  if [ -z "${lang:-}" ]; then
-    case "$(python3 "$config" --root "$root" get languages.docs.primary 2>/dev/null)" in es) nw="Siguiente" ;; esac
-  fi
-  lmsg="chore${first_id:+($first_id)}: commit the metrics ledger before merging $branch
+  doc_lang="${lang:-}"
+  [ -n "$doc_lang" ] || doc_lang="$(python3 "$config" --root "$root" get languages.docs.primary 2>/dev/null)"
+  case "$doc_lang" in
+    es) nw="Siguiente"; lsubject="commitea el ledger de métricas antes de fusionar $branch" ;;
+    *) nw="Next"; lsubject="commit the metrics ledger before merging $branch" ;;
+  esac
+  lmsg="chore${first_id:+($first_id)}: $lsubject
 
 ${first_id:+Refs: $first_id
 }$nw: merge $branch"
@@ -269,6 +282,10 @@ ${first_id:+Refs: $first_id
   echo "merge-branch: committed $ledger before merging"
   before="$(git rev-parse HEAD)"
 fi
+[ -z "$new_wave" ] || wave_base="$before"  # a new wave starts after the ledger commit, which is not the merge's
+# The files the related tests look at: the whole open wave, or this merge alone.
+diff_base="${wave_base:-$before}"
+related_cmd="f=\$(mktemp) && git diff --name-only --no-renames ${diff_base:0:7} HEAD > \"\$f\" && bash $here/related-tests.sh \"\$f\""
 
 if ! git merge --no-ff "$branch" -m "$message" > "$logs/merge.log" 2>&1; then
   # core.quotePath=false: git quotes non-ASCII paths ("bit\303\241cora.md") and they would never match `log`.

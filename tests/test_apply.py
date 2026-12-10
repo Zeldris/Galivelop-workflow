@@ -2572,6 +2572,16 @@ class LegacyNames(unittest.TestCase):
         self.assertIsNone(paths)
         self.assertTrue(mod.name_exists(paths, "merge-branch.sh"))
 
+    def test_literal_matcher_is_compared_as_exact_names_not_as_a_regex(self):  # E170
+        spec = importlib.util.spec_from_file_location("apply_matcher", APPLY_SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertFalse(mod.matcher_contains("Bash", {"Bash", "BashOutput"}))
+        self.assertFalse(mod.matcher_contains("Agent|Task", {"TaskOutput"}))
+        self.assertTrue(mod.matcher_contains("Agent|Task", {"Task"}))
+        self.assertTrue(mod.matcher_contains("^Bash$", {"Bash"}))
+        self.assertTrue(mod.matcher_contains("^mcp__.*github.*__|^Bash$", {"mcp__github__add_issue_comment", "Bash"}))
+
     def test_name_on_disk_counts_even_if_ignored(self):
         self.p.write(".gitignore", ".claude/gw/\n")
         self.p.write(".claude/gw/scripts/merge-x.sh", "x\n")

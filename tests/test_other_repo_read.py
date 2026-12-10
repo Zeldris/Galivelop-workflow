@@ -5,6 +5,7 @@ run the way Claude Code runs a hook: the event JSON on stdin, the answer on stdo
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -199,6 +200,21 @@ class Silent(Base):
         self.silent(self.run_hook(self.event("Read", {"file_path": str(self.other / "scripts" / "apply.py")})))
         out = self.run_hook(self.event("Read", {"file_path": str(self.worktree / "b.txt")}))
         self.warns(out, self.worktree / "b.txt", self.worktree)  # any other repo still warns
+
+    def test_detached_worktree_of_the_workflow_clone_is_silent(self):  # gw-update reads the tag from <scratch>/workflow-vY
+        self.make_workflow()
+        (self.other / ".git").rmdir()
+        git = ["git", "-C", str(self.other), "-c", "user.name=t", "-c", "user.email=t@t"]
+        for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "x"]):
+            subprocess.run(git + args, check=True, capture_output=True)
+        wt = self.tmp / "workflow-v9.9.9"
+        subprocess.run(git + ["worktree", "add", "-q", "--detach", str(wt)], check=True, capture_output=True)
+        (self.p.work / ".claude" / "gw.json").write_text(
+            json.dumps(dict(BASE_CONFIG, workflowClone="../other")))
+        self.silent(self.run_hook(self.event("Bash", {"command": f"cat {wt}/.claude-plugin/plugin.json"})))
+        self.silent(self.run_hook(self.event("Read", {"file_path": str(wt / "scripts" / "apply.py")})))
+        out = self.run_hook(self.event("Read", {"file_path": str(self.worktree / "b.txt")}))
+        self.warns(out, self.worktree / "b.txt", self.worktree)
 
     def test_inside_the_project(self):
         self.p.write("docs/x.md", "x\n")
