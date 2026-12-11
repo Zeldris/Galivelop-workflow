@@ -532,43 +532,43 @@ Solo correcciones y revisiones, sin funciones nuevas: lo evolutivo de las recogi
 
 Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente menor que no está en obra (usuario, 2026-11-05 y 2026-11-24).
 
-Las filas «pendiente» no entraron en la `0.11.0`: pasan al roadmap de la `1.0.0`, que se rehace tras ella (E165; usuario 2026-12-11, Q-73).
+Las filas «pendiente» no entraron en la `0.11.0`: pasan al roadmap de la `1.0.0`, que se rehace tras ella; cada una lo nombra como destino (E165; usuario 2026-12-11, Q-73).
 
 | Id | Tarea | Estado |
 |---|---|---|
-| E87 | `private-check.py` también en el `pre-commit`, con clave para apagarlo (recogida `2026-11-24`, usuario 2026-11-24) | pendiente |
-| E88 | `handoff.py show <sección>` (recogida `2026-11-24`, usuario 2026-11-24) | pendiente |
-| E89 | `config.py set <clave> <valor>`, validado con `schema/gw.schema.json` (recogida `2026-11-24`, usuario 2026-11-24) | pendiente |
-| E90 | Clave `skillsExclude` para no instalar skills sin uso (recogida `2026-11-24`, usuario 2026-11-24) | pendiente |
-| E91 | Aviso de `/clear` por subpaso (`Findings:`), decidido junto con D176 y Q-64 (recogida `2026-11-24`, usuario 2026-11-24) | pendiente |
-| E92 | CI de front en local: estudiar cómo cubrir con `ci-local.py` y `check.sh` lint, tipos, tests, build y pruebas de navegador (Playwright) de un proyecto de front, y qué le falta (pasos `uses:`, Node y Chromium en la máquina); se desarrolla al llegar a la `0.11` (usuario, 2026-11-25) | pendiente |
-| E93 | Registro de las decisiones de los guardianes: cada gancho que avisa o bloquea (`careful`, `scope-guard`, `questions-guard`…) añade una línea a un JSONL que solo crece (hora, gancho, herramienta, decisión, motivo), y `/retro` lo lee; además, cada propuesta de `/retro` y `gw-opt-tokens` trae su prueba y no la aprueba quien la propone (ideas de ARTEX, usuario 2026-11-26) | pendiente |
-| E34 | `scripts/audit.py`: solapes y duplicados entre `AGENTS.md`, skills y `docs/`, con el dueño del dato y los tokens que ahorra; lo usan `gw-opt-tokens`, E31 y el ADE (H17 P9) | pendiente |
-| E36 | Pruebas de comportamiento de las skills (un par de casos por skill, a mano antes de cada versión) (H17 P13) | pendiente |
-| E37 | Citas de repos: en `docs/design` y `docs/research` quedan solo repos públicos con enlace y los proyectos privados del usuario pasan a «proyecto piloto A/B»; la regla en una línea de `AGENTS.md` y la clave `privateNames` de `.claude/gw.json` comprobada por `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 y Q12; usuario, 2026-11-08) | pendiente |
-| E32 | `permissions.deny` de lectura para secretos y gancho `PreToolUse` sobre `cat`/`grep` de esos archivos, con test; en `docs/es/`, qué sale hacia el proveedor (H17 P6) | pendiente (pasa de la `0.7`) |
-| E96 | `review-scope.py --since-findings`: resuelve solo el `--base` del último commit con `Findings:` (también para `--trivial`) (retro de la `0.10`, P1; usuario 2026-11-29) | pendiente |
-| E97 | `gw-selector`: la fila de la revisión antes de `main` aclara que el peldaño grande es el del revisor y la sesión que solo reparte conserva el del orquestador (retro de la `0.10`, P3; usuario 2026-11-29) | pendiente |
-| E106 | `apply.py --check` avisa de una etiqueta más nueva en `origin` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
-| E107 | `recover.py --state` avisa de commits de `origin/main` que faltan a la rama; `session-start.sh` avisa de una bitácora más reciente en otra rama (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
+| E87 | `private-check.py` también en el `pre-commit`, con clave para apagarlo (recogida `2026-11-24`, usuario 2026-11-24; `1.0.0`) | pendiente |
+| E88 | `handoff.py show <sección>` (recogida `2026-11-24`, usuario 2026-11-24; `1.0.0`) | pendiente |
+| E89 | `config.py set <clave> <valor>`, validado con `schema/gw.schema.json` (recogida `2026-11-24`, usuario 2026-11-24; `1.0.0`) | pendiente |
+| E90 | Clave `skillsExclude` para no instalar skills sin uso (recogida `2026-11-24`, usuario 2026-11-24; `1.0.0`) | pendiente |
+| E91 | Aviso de `/clear` por subpaso (`Findings:`), decidido junto con D176 y Q-64 (recogida `2026-11-24`, usuario 2026-11-24; `1.0.0`) | pendiente |
+| E92 | CI de front en local: estudiar cómo cubrir con `ci-local.py` y `check.sh` lint, tipos, tests, build y pruebas de navegador (Playwright) de un proyecto de front, y qué le falta (pasos `uses:`, Node y Chromium en la máquina); se desarrolla al llegar a la `0.11` (usuario, 2026-11-25; `1.0.0`) | pendiente |
+| E93 | Registro de las decisiones de los guardianes: cada gancho que avisa o bloquea (`careful`, `scope-guard`, `questions-guard`…) añade una línea a un JSONL que solo crece (hora, gancho, herramienta, decisión, motivo), y `/retro` lo lee; además, cada propuesta de `/retro` y `gw-opt-tokens` trae su prueba y no la aprueba quien la propone (ideas de ARTEX, usuario 2026-11-26; `1.0.0`) | pendiente |
+| E34 | `scripts/audit.py`: solapes y duplicados entre `AGENTS.md`, skills y `docs/`, con el dueño del dato y los tokens que ahorra; lo usan `gw-opt-tokens`, E31 y el ADE (H17 P9; `1.0.0`) | pendiente |
+| E36 | Pruebas de comportamiento de las skills (un par de casos por skill, a mano antes de cada versión) (H17 P13; `1.0.0`) | pendiente |
+| E37 | Citas de repos: en `docs/design` y `docs/research` quedan solo repos públicos con enlace y los proyectos privados del usuario pasan a «proyecto piloto A/B»; la regla en una línea de `AGENTS.md` y la clave `privateNames` de `.claude/gw.json` comprobada por `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 y Q12; usuario, 2026-11-08; `1.0.0`) | pendiente |
+| E32 | `permissions.deny` de lectura para secretos y gancho `PreToolUse` sobre `cat`/`grep` de esos archivos, con test; en `docs/es/`, qué sale hacia el proveedor (H17 P6; `1.0.0`) | pendiente (pasa de la `0.7`) |
+| E96 | `review-scope.py --since-findings`: resuelve solo el `--base` del último commit con `Findings:` (también para `--trivial`) (retro de la `0.10`, P1; usuario 2026-11-29; `1.0.0`) | pendiente |
+| E97 | `gw-selector`: la fila de la revisión antes de `main` aclara que el peldaño grande es el del revisor y la sesión que solo reparte conserva el del orquestador (retro de la `0.10`, P3; usuario 2026-11-29; `1.0.0`) | pendiente |
+| E106 | `apply.py --check` avisa de una etiqueta más nueva en `origin` (recogida de la `0.10`; usuario 2026-11-29; `1.0.0`) | pendiente |
+| E107 | `recover.py --state` avisa de commits de `origin/main` que faltan a la rama; `session-start.sh` avisa de una bitácora más reciente en otra rama (recogida de la `0.10`; usuario 2026-11-29; `1.0.0`) | pendiente |
 | E108 | `ci-status.py --wait` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
-| E109 | `gw-opt-tokens` propone partir la sesión pasado un contexto medio y un número de compactaciones (clave nueva) (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
-| E110 | `doctor.py` compara las órdenes citadas en `AGENTS.md` con `check`; plantillas renderizadas de `check`; `ci-local.py` recorre los Python locales de `ciPython` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
-| E111 | `gw-media-content`: paso «Qué no se escribe» y lista ampliable de frases de metatexto en `check.py` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
-| E112 | `pre-push` de una rama corre Stylelint (`front.py`) cuando el diff toca `front.stylelintFiles` (recogida de la `0.10`; usuario 2026-11-29; `0.11`) | pendiente |
-| E124 | `config.py doc <clave>`: la sección de una clave en `docs/es/config.md` o `docs/en/config.md` sin leer el archivo (`gw-opt-tokens` del bloque `0.10.1`, P4; usuario 2026-12-02; `0.11`) | pendiente |
-| E127 | Ledger de métricas fuera del árbol: las líneas nuevas van a `<git common dir>/gw/` y `merge-main.py` o `before-stop.py` las pasan al ledger versionado; clave para la ruta (retro de la `0.10.1`, P4; usuario 2026-12-02; `0.11`) | pendiente |
-| E128 | Aviso de `PreToolUse` cuando `push.sh` o `check.sh` van sin `run_in_background`; la lista de órdenes, una clave (retro de la `0.10.1`, P5; usuario 2026-12-02; `0.11`) | pendiente |
-| E155 | `apply.py` imprime el diff por palabras de `AGENTS.md`/`CLAUDE.md` fusionados (P3 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E156 | `gw-update` (partes minor): aviso de rama cortada de la de trabajo, check antes de aplicar y claves nuevas de `gw.json` en el dry run (P4 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E157 | `versionBranch` y `version.py open/close` (necesita ficha) (P5 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E158 | `handoff.py set-field` (P6 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E159 | `review-scope.py --unreviewed` y descartar lo traído de `main` (P10 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E160 | el aviso de las notas del dealer, en el arranque y en `gw-selector` (P12 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E161 | `gw-init` guarda la descripción del proyecto (P17 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E162 | avisos de `commit-msg` y `pre-push` (Siguiente, check en rojo, doble de `changeSize.block`) (P19 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E163 | gancho `PreToolUse` contra `mv`/`cp` hacia `/dev/` (P20 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
-| E164 | desglose de conectores en `measure.py`, lectura de arranque con `recover.py --state` y aviso de `Read` sin `limit` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.11`) | pendiente |
+| E109 | `gw-opt-tokens` propone partir la sesión pasado un contexto medio y un número de compactaciones (clave nueva) (recogida de la `0.10`; usuario 2026-11-29; `1.0.0`) | pendiente |
+| E110 | `doctor.py` compara las órdenes citadas en `AGENTS.md` con `check`; plantillas renderizadas de `check`; `ci-local.py` recorre los Python locales de `ciPython` (recogida de la `0.10`; usuario 2026-11-29; `1.0.0`) | pendiente |
+| E111 | `gw-media-content`: paso «Qué no se escribe» y lista ampliable de frases de metatexto en `check.py` (recogida de la `0.10`; usuario 2026-11-29; `1.0.0`) | pendiente |
+| E112 | `pre-push` de una rama corre Stylelint (`front.py`) cuando el diff toca `front.stylelintFiles` (recogida de la `0.10`; usuario 2026-11-29; `1.0.0`) | pendiente |
+| E124 | `config.py doc <clave>`: la sección de una clave en `docs/es/config.md` o `docs/en/config.md` sin leer el archivo (`gw-opt-tokens` del bloque `0.10.1`, P4; usuario 2026-12-02; `1.0.0`) | pendiente |
+| E127 | Ledger de métricas fuera del árbol: las líneas nuevas van a `<git common dir>/gw/` y `merge-main.py` o `before-stop.py` las pasan al ledger versionado; clave para la ruta (retro de la `0.10.1`, P4; usuario 2026-12-02; `1.0.0`) | pendiente |
+| E128 | Aviso de `PreToolUse` cuando `push.sh` o `check.sh` van sin `run_in_background`; la lista de órdenes, una clave (retro de la `0.10.1`, P5; usuario 2026-12-02; `1.0.0`) | pendiente |
+| E155 | `apply.py` imprime el diff por palabras de `AGENTS.md`/`CLAUDE.md` fusionados (P3 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E156 | `gw-update` (partes minor): aviso de rama cortada de la de trabajo, check antes de aplicar y claves nuevas de `gw.json` en el dry run (P4 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E157 | `versionBranch` y `version.py open/close` (necesita ficha) (P5 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E158 | `handoff.py set-field` (P6 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E159 | `review-scope.py --unreviewed` y descartar lo traído de `main` (P10 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E160 | el aviso de las notas del dealer, en el arranque y en `gw-selector` (P12 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E161 | `gw-init` guarda la descripción del proyecto (P17 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E162 | avisos de `commit-msg` y `pre-push` (Siguiente, check en rojo, doble de `changeSize.block`) (P19 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E163 | gancho `PreToolUse` contra `mv`/`cp` hacia `/dev/` (P20 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E164 | desglose de conectores en `measure.py`, lectura de arranque con `recover.py --state` y aviso de `Read` sin `limit` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
 
 ## `1.0.0` — Versión base
 

@@ -531,43 +531,43 @@ Fixes and reviews only, no new features: new features from the harvests go to `0
 
 New features that do not fit `0.10` (fixes only): the next minor not in progress (user, 2026-11-05 and 2026-11-24).
 
-The "pending" rows did not make it into `0.11.0`: they move to the `1.0.0` roadmap, which is redone after it (E165; user 2026-12-11, Q-73).
+The "pending" rows did not make it into `0.11.0`: they move to the `1.0.0` roadmap, which is redone after it; each one names it as its destination (E165; user 2026-12-11, Q-73).
 
 | Id | Task | State |
 |---|---|---|
-| E87 | `private-check.py` also in the `pre-commit`, with a key to turn it off (harvest `2026-11-24`, user 2026-11-24) | pending |
-| E88 | `handoff.py show <section>` (harvest `2026-11-24`, user 2026-11-24) | pending |
-| E89 | `config.py set <key> <value>`, validated with `schema/gw.schema.json` (harvest `2026-11-24`, user 2026-11-24) | pending |
-| E90 | `skillsExclude` key to skip installing unused skills (harvest `2026-11-24`, user 2026-11-24) | pending |
-| E91 | `/clear` warning per sub-step (`Findings:`), decided together with D176 and Q-64 (harvest `2026-11-24`, user 2026-11-24) | pending |
-| E92 | Local front-end CI: study how `ci-local.py` and `check.sh` can cover lint, types, tests, build and browser tests (Playwright) of a front-end project, and what is missing (`uses:` steps, Node and Chromium on the machine); to be developed when `0.11` starts (user, 2026-11-25) | pending |
-| E93 | Guard decision log: each hook that warns or blocks (`careful`, `scope-guard`, `questions-guard`…) appends a line to an append-only JSONL (time, hook, tool, decision, reason), and `/retro` reads it; also, each proposal of `/retro` and `gw-opt-tokens` carries its evidence and is not approved by whoever proposed it (ideas from ARTEX, user 2026-11-26) | pending |
-| E34 | `scripts/audit.py`: overlaps and duplicates across `AGENTS.md`, skills and `docs/`, with each datum's owner and the tokens it saves; used by `gw-opt-tokens`, E31 and the ADE (H17 P9) | pending |
-| E36 | Behaviour tests for the skills (a couple of cases per skill, run by hand before each version) (H17 P13) | pending |
-| E37 | Repo citations: `docs/design` and `docs/research` keep only public repos with a link and the user's private projects become "pilot project A/B"; the rule in one line of `AGENTS.md` and the `privateNames` key of `.claude/gw.json` checked by `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 and Q12; user, 2026-11-08) | pending |
-| E32 | Read `permissions.deny` for secrets and a `PreToolUse` hook on `cat`/`grep` of those files, with a test; in `docs/en/`, what goes out to the provider (H17 P6) | pending (moves from `0.7`) |
-| E96 | `review-scope.py --since-findings`: resolves the `--base` of the last commit with `Findings:` by itself (also for `--trivial`) (retro of `0.10`, P1; user 2026-11-29) | pending |
-| E97 | `gw-selector`: the pre-`main` review row says the large rung is the reviewer's and a session that only deals work out keeps the orchestrator's (retro of `0.10`, P3; user 2026-11-29) | pending |
-| E106 | `apply.py --check` warns of a newer tag on `origin` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
-| E107 | `recover.py --state` warns of `origin/main` commits missing from the branch; `session-start.sh` warns of a newer log on another branch (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
+| E87 | `private-check.py` also in the `pre-commit`, with a key to turn it off (harvest `2026-11-24`, user 2026-11-24; `1.0.0`) | pending |
+| E88 | `handoff.py show <section>` (harvest `2026-11-24`, user 2026-11-24; `1.0.0`) | pending |
+| E89 | `config.py set <key> <value>`, validated with `schema/gw.schema.json` (harvest `2026-11-24`, user 2026-11-24; `1.0.0`) | pending |
+| E90 | `skillsExclude` key to skip installing unused skills (harvest `2026-11-24`, user 2026-11-24; `1.0.0`) | pending |
+| E91 | `/clear` warning per sub-step (`Findings:`), decided together with D176 and Q-64 (harvest `2026-11-24`, user 2026-11-24; `1.0.0`) | pending |
+| E92 | Local front-end CI: study how `ci-local.py` and `check.sh` can cover lint, types, tests, build and browser tests (Playwright) of a front-end project, and what is missing (`uses:` steps, Node and Chromium on the machine); to be developed when `0.11` starts (user, 2026-11-25; `1.0.0`) | pending |
+| E93 | Guard decision log: each hook that warns or blocks (`careful`, `scope-guard`, `questions-guard`…) appends a line to an append-only JSONL (time, hook, tool, decision, reason), and `/retro` reads it; also, each proposal of `/retro` and `gw-opt-tokens` carries its evidence and is not approved by whoever proposed it (ideas from ARTEX, user 2026-11-26; `1.0.0`) | pending |
+| E34 | `scripts/audit.py`: overlaps and duplicates across `AGENTS.md`, skills and `docs/`, with each datum's owner and the tokens it saves; used by `gw-opt-tokens`, E31 and the ADE (H17 P9; `1.0.0`) | pending |
+| E36 | Behaviour tests for the skills (a couple of cases per skill, run by hand before each version) (H17 P13; `1.0.0`) | pending |
+| E37 | Repo citations: `docs/design` and `docs/research` keep only public repos with a link and the user's private projects become "pilot project A/B"; the rule in one line of `AGENTS.md` and the `privateNames` key of `.claude/gw.json` checked by `names-check.py` ([`I-lifecycle.md`](design/I-lifecycle.md) Q8 and Q12; user, 2026-11-08; `1.0.0`) | pending |
+| E32 | Read `permissions.deny` for secrets and a `PreToolUse` hook on `cat`/`grep` of those files, with a test; in `docs/en/`, what goes out to the provider (H17 P6; `1.0.0`) | pending (moves from `0.7`) |
+| E96 | `review-scope.py --since-findings`: resolves the `--base` of the last commit with `Findings:` by itself (also for `--trivial`) (retro of `0.10`, P1; user 2026-11-29; `1.0.0`) | pending |
+| E97 | `gw-selector`: the pre-`main` review row says the large rung is the reviewer's and a session that only deals work out keeps the orchestrator's (retro of `0.10`, P3; user 2026-11-29; `1.0.0`) | pending |
+| E106 | `apply.py --check` warns of a newer tag on `origin` (harvest of `0.10`; user 2026-11-29; `1.0.0`) | pending |
+| E107 | `recover.py --state` warns of `origin/main` commits missing from the branch; `session-start.sh` warns of a newer log on another branch (harvest of `0.10`; user 2026-11-29; `1.0.0`) | pending |
 | E108 | `ci-status.py --wait` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
-| E109 | `gw-opt-tokens` proposes splitting the session past an average context and a number of compactions (new key) (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
-| E110 | `doctor.py` compares the commands quoted in `AGENTS.md` with `check`; templates rendered from `check`; `ci-local.py` runs the local Pythons of `ciPython` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
-| E111 | `gw-media-content`: "What is not written" step and an extensible list of meta-text phrases in `check.py` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
-| E112 | branch `pre-push` runs Stylelint (`front.py`) when the diff touches `front.stylelintFiles` (harvest of `0.10`; user 2026-11-29; `0.11`) | pending |
-| E124 | `config.py doc <key>`: one key's section of `docs/es/config.md` or `docs/en/config.md` without reading the file (`gw-opt-tokens` of the `0.10.1` block, P4; user 2026-12-02; `0.11`) | pending |
-| E127 | Metrics ledger outside the tree: new lines go to `<git common dir>/gw/` and `merge-main.py` or `before-stop.py` move them into the versioned ledger; a key for the path (retro of `0.10.1`, P4; user 2026-12-02; `0.11`) | pending |
-| E128 | `PreToolUse` warning when `push.sh` or `check.sh` run without `run_in_background`; the command list, a key (retro of `0.10.1`, P5; user 2026-12-02; `0.11`) | pending |
-| E155 | `apply.py` prints the word diff of the merged `AGENTS.md`/`CLAUDE.md` (P3 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
-| E156 | `gw-update` (minor parts): warning for a branch cut from the working branch, check before applying and new `gw.json` keys in the dry run (P4 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
-| E157 | `versionBranch` and `version.py open/close` (needs a task sheet) (P5 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
-| E158 | `handoff.py set-field` (P6 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
-| E159 | `review-scope.py --unreviewed` and drop what came from `main` (P10 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
-| E160 | the dealer notes notice at startup and in `gw-selector` (P12 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
-| E161 | `gw-init` saves the project description (P17 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
-| E162 | `commit-msg` and `pre-push` warnings (Siguiente, red check, double `changeSize.block`) (P19 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
-| E163 | `PreToolUse` hook against `mv`/`cp` to `/dev/` (P20 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
-| E164 | connector breakdown in `measure.py`, startup read with `recover.py --state` and a `Read` without `limit` notice (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `0.11`) | pending |
+| E109 | `gw-opt-tokens` proposes splitting the session past an average context and a number of compactions (new key) (harvest of `0.10`; user 2026-11-29; `1.0.0`) | pending |
+| E110 | `doctor.py` compares the commands quoted in `AGENTS.md` with `check`; templates rendered from `check`; `ci-local.py` runs the local Pythons of `ciPython` (harvest of `0.10`; user 2026-11-29; `1.0.0`) | pending |
+| E111 | `gw-media-content`: "What is not written" step and an extensible list of meta-text phrases in `check.py` (harvest of `0.10`; user 2026-11-29; `1.0.0`) | pending |
+| E112 | branch `pre-push` runs Stylelint (`front.py`) when the diff touches `front.stylelintFiles` (harvest of `0.10`; user 2026-11-29; `1.0.0`) | pending |
+| E124 | `config.py doc <key>`: one key's section of `docs/es/config.md` or `docs/en/config.md` without reading the file (`gw-opt-tokens` of the `0.10.1` block, P4; user 2026-12-02; `1.0.0`) | pending |
+| E127 | Metrics ledger outside the tree: new lines go to `<git common dir>/gw/` and `merge-main.py` or `before-stop.py` move them into the versioned ledger; a key for the path (retro of `0.10.1`, P4; user 2026-12-02; `1.0.0`) | pending |
+| E128 | `PreToolUse` warning when `push.sh` or `check.sh` run without `run_in_background`; the command list, a key (retro of `0.10.1`, P5; user 2026-12-02; `1.0.0`) | pending |
+| E155 | `apply.py` prints the word diff of the merged `AGENTS.md`/`CLAUDE.md` (P3 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E156 | `gw-update` (minor parts): warning for a branch cut from the working branch, check before applying and new `gw.json` keys in the dry run (P4 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E157 | `versionBranch` and `version.py open/close` (needs a task sheet) (P5 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E158 | `handoff.py set-field` (P6 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E159 | `review-scope.py --unreviewed` and drop what came from `main` (P10 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E160 | the dealer notes notice at startup and in `gw-selector` (P12 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E161 | `gw-init` saves the project description (P17 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E162 | `commit-msg` and `pre-push` warnings (Siguiente, red check, double `changeSize.block`) (P19 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E163 | `PreToolUse` hook against `mv`/`cp` to `/dev/` (P20 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E164 | connector breakdown in `measure.py`, startup read with `recover.py --state` and a `Read` without `limit` notice (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
 
 ## `1.0.0` — Base version
 
