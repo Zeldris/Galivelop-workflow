@@ -53,7 +53,7 @@ here, it gets in the way in every project. Read [`AGENTS.md`](../../AGENTS.md) a
   `writing-for-agents` skill.
 - **Templates:** `tests/test_templates.py` applies the workflow to an empty repo, checks the expected result and that
   repeating it changes nothing.
-- **bash 3.2** (macOS): no `mapfile`, no associative arrays. CI runs on Linux and, on every PR and tag, on macOS too.
+- **bash 3.2** (macOS): no `mapfile`, no associative arrays. GitHub Actions runs only on the PR to `main` and on the tag (Linux and macOS); every other branch uses the local CI (`python3 scripts/ci-local.py --record`, `ciOnPush: false`).
 
 ## Repo rules (summary of `AGENTS.md`)
 
