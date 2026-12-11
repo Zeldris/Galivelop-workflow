@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | **`0.11.0` cerrada en la rama** (2026-12-11): versión `v/0.11.0`, trabajo `harvest/0.11`. E168-E178 hechas; fases 1 y 2 antes de `main` hechas (3 hallazgos en `f893bfef`); Q-73 contestada (los evolutivos «pendiente» pasan al roadmap de la `1.0.0`); `version.py 0.11.0`, `apply.py .`, CHANGELOG y README al día. `version.py --release` («all markers at 0.11.0») y check completo en verde sobre la fusión con `main` (`604a2d08`, 4465 tests). Falta, **con confirmación del usuario**: `reviewed.sh`, PR a `main` y `docs/records/release-v0.11.0.md`. `stash@{0}` se puede soltar |
+| Siguiente paso | **`0.11.0` cerrada y revisada** (2026-12-11): fases 1 y 2 hechas, Q-73 contestada (las filas «pendiente» de la `0.11` nombran la `1.0.0` como destino), `version.py --release` («all markers at 0.11.0»), check completo en verde (4465 tests) y `reviewed.sh` (`Revisado: 7f0f6cda`, `8a4e4c4f`). **PR #4** (`ccr-96d7a385-yx2p8o` → `harvest/0.11`) abierto, lo fusiona el usuario; el servidor añade el pie de Claude al cuerpo y no se deja quitar por la API (quitarlo a mano). Luego: PR `harvest/0.11` → `v/0.11.0`, PR `v/0.11.0` → `main` (CI de GitHub) y `docs/records/release-v0.11.0.md`. `stash@{0}` se puede soltar |
 
 ### Fases
 
