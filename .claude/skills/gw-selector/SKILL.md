@@ -12,6 +12,9 @@ metadata:
 
 If `.claude/gw/gw-selector.md` exists in the project, read it first: it holds what is specific to the project.
 
+The `PreToolUse:Agent` hook also tells you to read the project's `.claude/gw/<skill>.md` notes (`gw-selector.md`,
+`gw-orchestrate-dealer.md`) before an Agent call: read them in this first step, before launching any subagent.
+
 Classify the task with the table, then act on its row. Reply in the project's docs language (`languages.docs.primary` in `.claude/gw.json`).
 
 **Config:** read only the keys this skill uses, one command each, never `.claude/gw.json` whole (it costs ~5k tokens

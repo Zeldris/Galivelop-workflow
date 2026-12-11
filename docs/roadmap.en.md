@@ -145,13 +145,15 @@ In this order, because each step uses the previous one.
 | E167 | Close-out retro of 0.10.2: `version.py --release` says to commit when the tree already names the version, `gw-selector` gets the "Closing a version" sequence and `agent-map.md` points to `changelog.py` (`0.10.2`) | done (2026-12-07) |
 | E168 | Harvest for 0.11 (19 projects): proposals P1-P11 in `docs/proposals/2026-12-09-harvest-0.11.md`, approved by the user | 0.11 | in progress (2026-12-09) |
 | E169 | `apply.py`: `--update` refuses on the protected branch unless `--allow-protected` (P1) and update notices: "only the mark changes" in `.gw-new`, the log and `.claude/gw/*.md`, `--summary` with `--update`, `plan_gitignore` without duplicate lines (P3) | 0.11 | done (2026-12-09) |
-| E170 | `doctor.py` and `apply.py` agree on the old `review-before-main` matcher: same text in `doctor.py:768`/`:774` and drop the old one when the new (E139) contains it (P4) | 0.11 | pending (harvest E168) |
-| E171 | Skills `gw-update` (step 1: worktree instead of a `checkout` of the clone, one command with `set -e`, a subagent for the clone and CHANGELOG; step 3: `git diff -U0` of templates, P2) and `gw-selector` (names the `.claude/gw/<skill>.md` of the `PreToolUse:Agent` hook, P9) | 0.11 | pending (harvest E168) |
-| E172 | `merge-branch.sh` treats `docs/metrics/ledger.jsonl` like `merge-main.py` (E65): when merging and when removing the subagent's worktree (P5a) | 0.11 | pending (harvest E168) |
-| E173 | `handoff.py next-id` takes the id from `docs/tasks/<id>.md` when `gw.json` has no `plan` (P6c) | 0.11 | pending (harvest E168) |
-| E174 | `other-repo-read.py` does not warn for the `workflowClone` path; `whole-read.py` does not count the arguments of `git add/rm/mv/commit` as a read (P7a-b) | 0.11 | pending (harvest E168) |
-| E175 | Tests leave a trail: log of `related-tests.sh` and of `pre-push` kept when they fail, `FAIL:`/`ERROR:` names at the end of the `pre-push` `tail` (a `gw.json` key) and a `red-without-fix.sh` note for tests in the same file (P8a-c) | 0.11 | pending (harvest E168) |
-| E176 | Version branch `v/<x.y.z>`: `releaseCheckBranches` and the `versionBranch` key (E157) accept `v/*`, and the docs say so (P11) | 0.11 | pending (harvest E168) |
+| E170 | `doctor.py` and `apply.py` agree on the old `review-before-main` matcher: same text in `doctor.py:768`/`:774` and drop the old one when the new (E139) contains it (P4) | 0.11 | done (harvest E168) |
+| E171 | Skills `gw-update` (step 1: worktree instead of a `checkout` of the clone, one command with `set -e`, a subagent for the clone and CHANGELOG; step 3: `git diff -U0` of templates, P2) and `gw-selector` (names the `.claude/gw/<skill>.md` of the `PreToolUse:Agent` hook, P9) | 0.11 | done (2026-12-09) |
+| E172 | `merge-branch.sh` treats `docs/metrics/ledger.jsonl` like `merge-main.py` (E65): when merging and when removing the subagent's worktree (P5a) | 0.11 | done (2026-12-09) |
+| E173 | `handoff.py next-id` takes the id from `docs/tasks/<id>.md` when `gw.json` has no `plan` (P6c) | 0.11 | done (2026-12-09) |
+| E174 | `other-repo-read.py` does not warn for the `workflowClone` path; `whole-read.py` does not count the arguments of `git add/rm/mv/commit` as a read (P7a-b) | 0.11 | done (2026-12-09) |
+| E175 | Tests leave a trail: log of `related-tests.sh` and of `pre-push` kept when they fail, `FAIL:`/`ERROR:` names at the end of the `pre-push` `tail` (a `gw.json` key) and a `red-without-fix.sh` note for tests in the same file (P8a-c) | 0.11 | done (2026-12-09) |
+| E176 | Version branch `v/<x.y.z>`: `releaseCheckBranches` and the `versionBranch` key (E157) accept `v/*`, and the docs say so (P11) | 0.11 | done (2026-12-09) |
+| E177 | The E22 section of `tests/check.sh` starts with SIGINT and SIGQUIT at their default also on macOS (CI of PR #2) | 0.11 | in progress (2026-12-10) |
+| E178 | GitHub Actions only on the PR into `main` and on the tag; every other branch, local CI (`ciOnPush: false`); fixes from the block's `/code-review` | 0.11 | in progress (2026-12-10) |
 
 ## `0.5.1` — patch
 
