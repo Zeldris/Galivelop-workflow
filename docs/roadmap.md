@@ -532,6 +532,8 @@ Solo correcciones y revisiones, sin funciones nuevas: lo evolutivo de las recogi
 
 Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente menor que no está en obra (usuario, 2026-11-05 y 2026-11-24).
 
+Las filas «pendiente» no entraron en la `0.11.0`: pasan al roadmap de la `1.0.0`, que se rehace tras ella (E165; usuario 2026-12-11, Q-73).
+
 | Id | Tarea | Estado |
 |---|---|---|
 | E87 | `private-check.py` también en el `pre-commit`, con clave para apagarlo (recogida `2026-11-24`, usuario 2026-11-24) | pendiente |

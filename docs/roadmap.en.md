@@ -531,6 +531,8 @@ Fixes and reviews only, no new features: new features from the harvests go to `0
 
 New features that do not fit `0.10` (fixes only): the next minor not in progress (user, 2026-11-05 and 2026-11-24).
 
+The "pending" rows did not make it into `0.11.0`: they move to the `1.0.0` roadmap, which is redone after it (E165; user 2026-12-11, Q-73).
+
 | Id | Task | State |
 |---|---|---|
 | E87 | `private-check.py` also in the `pre-commit`, with a key to turn it off (harvest `2026-11-24`, user 2026-11-24) | pending |
