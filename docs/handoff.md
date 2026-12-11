@@ -8,11 +8,11 @@
 
 | Campo | Valor |
 |---|---|
-| Rama | **`ccr-96d7a385-yx2p8o`** (sesión 2026-12-04; `ccr-d1e2d496-0vzck8` quedó en el mismo commit), con `main` fusionada; `main` = `1698d96b` = **`0.10.1`**. La `0.10.0` y la `0.10.1` se subieron desde `ccr-96d7a385-yx2p8o` |
+| Rama | **`ccr-96d7a385-yx2p8o`** (sesión 2026-12-09; con `harvest/0.11` y `ccr-d1e2d496-0vzck8` fusionadas; el trabajo de la `0.11` se sube aquí y va a `harvest/0.11` por PR). `main` = `ea99a600` = **`0.10.2`** |
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | `0.10.2` preparada en la rama (retro P1-P3 aplicada, textos en `docs/records/release-v0.10.2.md`). Falta la fase 3: `bash scripts/reviewed.sh` y la subida a `main` (el usuario ya confirmó, 2026-12-07). **Release de GitHub `v0.10.2` pendiente: la publica el usuario desde una sesión local con el agente** (etiqueta `v0.10.2` y cuerpo del archivo; la nube la rechaza). Pendiente de acceso a `Zeldris/gvsd-data`: `gvsd show/accept/deliver` de P-xva4sd y el aviso del ADE al portal. Después la `0.11` (E87-E92, E106-E112, E155-E164) y la `1.0.0` como base |
+| Siguiente paso | **`0.11` en obra** (2026-12-09): versión `v/0.11.0`, trabajo `harvest/0.11` (flujo: trabajo → PR → `v/<x.y.z>` → PR → `main`). E168-E177 hechas; PR #2 a `harvest/0.11` abierto, CI en verde en 9b17371e. **E178 (usuario, 2026-12-10): GitHub Actions solo en el PR a `main` y la etiqueta; el resto, CI local.** `/code-review` del bloque hecho (10 hallazgos, 5 importantes). Los 10 hallazgos arreglados y subidos (`6acf1a45`, check completo en verde). CI local en rojo solo en Front (E5): Chromium no se descarga sin red (`ci-local.md`). Falta decidir con el usuario si se fusiona el PR #2 así o se prueba con `/opt/pw-browsers/chromium`; fusionar el PR #2 con confirmación del usuario; seguir a `v/0.11.0`. `stash@{0}` se puede soltar |
 
 ### Fases
 
@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-07 — E166: integración opcional con GVSDealer (clave `gvsd`, Buzón en `session-start`, `gvsd.py skills-install` en gw-init y gw-update; revisión con 7 hallazgos arreglados). Quedan `gvsd show/accept/deliver` de P-xva4sd, que piden escritura en `Zeldris/gvsd-data`
-2. 2026-12-07 — E150-E154 (recogida P7, P13-P15, P21, P22): el ledger sucio no frena `reviewed.sh`/`check.sh`/`merge-main.py`; `clearAfterTask` espera `measure.minCalls`; avisos de `doctor.py`/`merge-main.py` (E152, sin (b2): la entrada de bitácora al activar `commitRefs`, a la `0.11`); `merge-main.py` resuelve la marca de versión de la bitácora (E153); alarma de bucle sin el sistema y `wholeReadPaths` con `.claude/gw.json` (E154; las partes minor, en E164)
-3. 2026-12-06 — E165: el MMC descartado en plan, README, config, diseño y fichas (lo cubre galivelop-ade); la `1.0.0` es la versión base y las fases 7-10 son material de entrada
-4. 2026-12-06 — E149: fusionada la recogida local de 19 proyectos (P1-P23) y renumerados sus ids para no chocar con E134-E148
-5. 2026-12-06 — E148: repaso de documentación de la `0.10.2` (`config.md` ES/EN con E135-E147) y entrada del CHANGELOG
+1. 2026-12-10 — E178: GitHub Actions solo en el PR a main y la etiqueta (check.yml sin push, ciOnPush false, AGENTS.md); /code-review del bloque: 10 hallazgos (related-tests.sh:70, exec-default-signals.py:20, other-repo-read.py:211, apply.py:695, merge-branch.sh:253 importantes; merge-branch.sh:265/:261, check-green.sh:386, pre-push:345, handoff.py:911 leves)
+2. 2026-12-10 — E177: el tramo E22 arranca con SIGINT/SIGQUIT por defecto (exec-default-signals.py); macOS del PR #2 en verde (2026-12-10)
+3. 2026-12-09 — E176: `releaseCheckBranches` acepta `v/*` por defecto (junto a `version/*`); `versionBranch` es de E157 (P11)
+4. 2026-12-09 — E175: los tests dejan rastro: registro del `pre-push` y de `related-tests.sh` en `gw/test-logs` (`testLogKeep`), nombres `FAIL:`/`ERROR:` tras el `tail` (`checkFailNames`) y nota de `red-without-fix.sh` con tests en línea (P8a-c)
+5. 2026-12-09 — E174: `other-repo-read.py` no avisa dentro del clon del flujo (`workflowClone`/`workflowCloneAlso`) y `whole-read.py` no toma por lectura los argumentos de `git add/rm/mv/commit` en una orden que no puede partir (P7a-b)
 
 ## Pendiente
 

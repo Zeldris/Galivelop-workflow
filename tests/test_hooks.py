@@ -644,7 +644,7 @@ class PrePush(Base):
         p.commit("a check that reads the lock")
         code, out = p.push("origin", "feature")
         self.assertEqual(code, 0, out)
-        self.assertRegex(seen.read_text(), r"^\d+\|.*\|" + p.sha() + r"\|.*gw-pre-push-check\.[^|]+\n$")
+        self.assertRegex(seen.read_text(), r"^\d+\|.*\|" + p.sha() + r"\|.*(?:gw-)?pre-push-check\.[^|]+\n$")
         self.assertFalse(os.path.lexists(p.work / ".git" / "gw" / "check.lock"), "released when the hook ends")
 
     def test_checks_know_whether_the_push_goes_to_the_protected_branch(self):
@@ -1202,13 +1202,41 @@ class PrePushWorktree(Base):
             logs.append(Path(found.group(1)))
         self.assertNotEqual(logs[0], logs[1], "a second push must not overwrite the first one's log")
         for log in logs:
-            self.assertRegex(log.name, r"^gw-pre-push-check\.[A-Za-z0-9]{6}$")
+            self.assertRegex(log.name, r"^pre-push-check\.[A-Za-z0-9]{6}$")  # E175: in <git dir>/gw/test-logs
+            self.assertEqual(log.parent, p.work / ".git" / "gw" / "test-logs")
             self.assertIn("boom-", log.read_text())
+
+    def test_a_failing_check_ends_its_tail_with_the_failing_test_names(self):  # E175
+        p = self.p
+        p.write("check.sh", 'echo "FAIL: test_alpha (m.C)"; for i in $(seq 1 60); do echo "noise$i"; done; exit 1\n')
+        p.commit("failing check with a named test")
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        self.assertNotIn("noise20\n", out)
+        self.assertIn("pre-push: failing tests (checkFailNames):\nFAIL: test_alpha (m.C)", out)
+        self.configure(checkFailNames="")
+        p.commit("names off")
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        self.assertNotIn("failing tests (checkFailNames)", out)
+
+    def test_a_failing_check_keeps_its_log_when_checkFailNames_cannot_be_read(self):  # E175 review
+        p = self.p
+        p.write("check.sh", 'echo "FAIL: test_alpha (m.C)"; exit 1\n')
+        p.commit("failing check")
+        cfg = p.work / ".claude" / "gw" / "scripts" / "config.py"  # only that one read fails, as a crash of config.py would
+        cfg.write_text("import sys\nif sys.argv[-2:] == ['get', 'checkFailNames']:\n    sys.exit(1)\n" + cfg.read_text())
+        code, out = p.push("origin", "feature")
+        self.assertNotEqual(code, 0, out)
+        found = re.search(r"check failed on \w+: .*\(full log: (\S+)\)", out)
+        self.assertIsNotNone(found, out)
+        self.assertIn("FAIL: test_alpha", Path(found.group(1)).read_text())  # the log is still there
 
     def test_passing_checks_leave_no_log(self):
         code, out = self.p.push("origin", "feature")
         self.assertEqual(code, 0, out)
         self.assertEqual(list(self.tmp.glob("gw-pre-push-check.*")), [])
+        self.assertEqual(list((self.p.work / ".git" / "gw" / "test-logs").glob("*")), [])
 
     def test_two_pushes_at_once_do_not_touch_each_others_worktree(self):
         p = self.p
@@ -2306,7 +2334,7 @@ class CheckCache(Base):
         code, out = self.push("origin", "feature")
         self.assertEqual(code, 0, out)
         self.assertIn("check lock held (a long check is running", out)
-        self.assertRegex(out, r"its output goes to \S*gw-pre-push-check\.\w+ \(follow it: tail -f ")
+        self.assertRegex(out, r"its output goes to \S*(?:gw-)?pre-push-check\.\w+ \(follow it: tail -f ")
 
     def test_different_check_commands_run_the_check(self):
         self.doc_change()

@@ -765,8 +765,9 @@ def check_settings(rep, root):
                     if ".claude/gw/scripts/" in command:
                         rep.fail(f"settings {event}", f"'{command}' is registered in two entries (matchers "
                                  f"'{other}' and '{matcher}') that match the same tool, so it runs twice",
-                                 "python3 scripts/apply.py --update (from the workflow) drops the old one, "
-                                 "or delete one entry in .claude/settings.json")
+                                 "python3 scripts/apply.py --update (from the workflow) drops the old one when the "
+                                 "template's matcher contains it; a wider one is kept with a warning, so delete "
+                                 "that entry in .claude/settings.json by hand")
                     else:
                         rep.warn(f"settings {event}", f"'{command}' is registered in two entries (matchers "
                                  f"'{other}' and '{matcher}') that match the same tool, so it runs twice",

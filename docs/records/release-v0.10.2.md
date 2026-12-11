@@ -3,9 +3,8 @@
 - **Etiqueta:** `v0.10.2`, sobre el commit de `main` de la subida del 2026-12-07 (el sha se pone al subir).
 - **Título:** el bloque de abajo.
 - **Cuerpo:** el segundo bloque. La entrada completa está en el CHANGELOG.
-- **Publicada:** pendiente. La publica el usuario con el agente desde una sesión local (decisión del 2026-12-07; el
-  proxy de la nube rechaza la creación de la release): subir la etiqueta `v0.10.2` (`release.yml` crea la release) y
-  luego ponerle este cuerpo con `gh release edit v0.10.2 --notes-file <archivo con el bloque>`.
+- **Publicada:** 2026-12-08 11:45 UTC, desde una sesión local: etiqueta `v0.10.2` sobre `ea99a600` (`release.yml` creó
+  la release tras el check en Linux y macOS) y este cuerpo puesto con `gh release edit v0.10.2 --notes-file`.
 
 ```text
 Galivelop-workflow v0.10.2

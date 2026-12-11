@@ -22,6 +22,7 @@
   "pendingClosedIdCheck": true,
   "decisionsFile": "docs/records/decisions.md",
   "protectedBranch": "main",
+  "ciOnPush": false,
   "review": {
     "splitLines": 600
   },
