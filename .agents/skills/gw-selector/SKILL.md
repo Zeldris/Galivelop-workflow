@@ -111,6 +111,15 @@ do the case without it and say so.
 - Decisions reached in a design session go to the project's plan or log (`log` in the config); glossary terms to
   `GLOSSARY.md`; decisions hard to reverse to `docs/adr/`.
 
+## Before the protected branch
+
+In this order; each step ends on what it checks:
+1. `python3 scripts/merge-main.py` ends with the merge done and the ledger committed.
+2. Phase 1: `/code-review` of the diff since the last `Findings:` commit (`review-scope.py --trivial` exits 0: review it in the session).
+3. Phase 2: `python3 <gw-opt-tokens>/scripts/measure.py --since <merge-base with origin/main>`, then `/retro`; the retro is written with its `**Status:**` pending until the user decides.
+4. The harvest record of the version exists and `docs/records/` holds the retro.
+5. Close the version (next section), then the check green on the merge, then `bash scripts/reviewed.sh`.
+
 ## Closing a version
 
 In this order, committing before the last step (`version.py --release` reads `HEAD`, not the tree):

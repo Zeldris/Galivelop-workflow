@@ -24,6 +24,7 @@ retries and redone work.
 
 1. **Measure, do not remember.** Run `python3 <skill folder>/scripts/measure.py` (newest session, from its last `/clear` or compaction, else the last 24 h; if it has fewer than `measure.minCalls` calls, e.g. after a `/clear`, the previous session of the same branch, and it says so). Options:
    `--hours N` (`0` = whole session; given, it replaces the `/clear` start), `--since <ISO|sha>` (from a date or a commit), `--session <path>`, `--top N`;
+   **Before the protected branch** the newest session after a `/clear` is only the closing stretch: pass `--since <merge-base with origin/main>`; if the log cannot cover it, the report says "measures only the closing".
    `--help` lists them. The script finds the project root with `git rev-parse --show-toplevel` and the session log in
    the repo's folder or a parent folder, warning on stderr if the session was opened outside the repo. Read only its
    output, never the raw log. It gives:

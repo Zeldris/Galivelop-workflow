@@ -1,6 +1,6 @@
 # Retro del cierre de la 0.11 (2026-12-11)
 
-**Estado:** pendiente de la decisión del usuario sobre P1 y P2.
+**Estado:** P1 y P2 aprobadas por el usuario («Todo ok», 2026-12-11) y aplicadas.
 
 Sesión: fase 1 y fase 2 antes de `main` de la `0.11` (E168-E178), tras `/clear`. 9 llamadas, contexto medio 94k,
 arranque fijo 87 % (`gw-opt-tokens`: nada que recortar en el proyecto).
