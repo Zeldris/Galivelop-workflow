@@ -17,23 +17,27 @@ here.
 
 ### ES
 
-- **Recogida de la `0.11` (E168):** 19 proyectos recogidos (`docs/proposals/2026-12-09-harvest-0.11.md`, P1-P11 aprobadas); el `--update-state` de la recogida queda para una sesión local, donde están los clones.
+- **Recogida de la `0.11` (E168):** 19 proyectos recogidos (`docs/proposals/2026-12-09-harvest-0.11.md`, P1-P11 aprobadas); el `--update-state` de la recogida lo corrió el usuario en local (`741daa49`, 2026-12-10): el estado de los 19 proyectos está al día.
 - **`apply.py --update` y avisos (E169, E170):** `--update` se niega en la rama protegida salvo `--allow-protected`; «solo cambia la marca» también en `.gw-new`, bitácora y `.claude/gw/*.md`; `--summary` con `--update`; `plan_gitignore` sin líneas duplicadas; `doctor.py` y `apply.py` coherentes sobre el matcher antiguo de `review-before-main`, que se quita si el nuevo lo contiene.
 - **Skills (E171):** `gw-update` usa `worktree add --detach` en vez de `checkout` del clon compartido, prepara la rama con una orden `set -e` y delega el clon y el CHANGELOG en un subagente; `gw-selector` nombra los `.claude/gw/<skill>.md` del gancho `PreToolUse:Agent`.
 - **Fusión e ids (E172, E173):** `merge-branch.sh` trata `docs/metrics/ledger.jsonl` como `merge-main.py`; `handoff.py next-id` saca el id de `docs/tasks/` cuando `gw.json` no tiene `plan`.
 - **Ganchos de aviso (E174):** `other-repo-read.py` no avisa dentro del clon del flujo (`workflowClone`) y `whole-read.py` no toma por lectura los argumentos de `git add/rm/mv/commit`.
 - **Tests con rastro (E175):** el registro de `related-tests.sh` y del `pre-push` se conserva si fallan, los nombres `FAIL:`/`ERROR:` van al final del `tail` y `red-without-fix.sh` anota los tests en el mismo archivo.
-- **Rama de versión (E176):** `releaseCheckBranches` y `versionBranch` aceptan la rama `v/<x.y.z>`; las docs lo dicen.
+- **Rama de versión (E176):** `releaseCheckBranches` acepta la rama `v/<x.y.z>` (`v/*`); las docs lo dicen. La clave `versionBranch` queda para E157.
+- **Señales por defecto (E177):** el tramo E22 de `tests/check.sh` arranca con SIGINT y SIGQUIT por defecto también en macOS (`scripts/exec-default-signals.py`, test `tests/test_exec_default_signals.py`).
+- **GitHub Actions solo en el PR a `main` (E178):** Actions corre solo en el PR a `main` y en la etiqueta; el resto de ramas usa el CI local (`ciOnPush: false`, `python3 scripts/ci-local.py --record`); el `pre-push` conserva el registro del fallo tras vaciar la variable; retro de la `0.11`: `gw-opt-tokens` mide con `--since <merge-base>` antes de `main` y `measure.py` avisa si el log empieza después del periodo; `gw-selector` gana «Before the protected branch».
 
 ### EN
 
-- **`0.11` harvest (E168):** 19 projects harvested (`docs/proposals/2026-12-09-harvest-0.11.md`, P1-P11 approved); the harvest's `--update-state` is left for a local session, where the clones are.
+- **`0.11` harvest (E168):** 19 projects harvested (`docs/proposals/2026-12-09-harvest-0.11.md`, P1-P11 approved); the user ran the harvest's `--update-state` locally (`741daa49`, 2026-12-10): the state of the 19 projects is up to date.
 - **`apply.py --update` and warnings (E169, E170):** `--update` refuses to run on the protected branch unless `--allow-protected`; "only the mark changes" also for `.gw-new`, the log and `.claude/gw/*.md`; `--summary` with `--update`; `plan_gitignore` without duplicate lines; `doctor.py` and `apply.py` agree on the old `review-before-main` matcher, which is removed when the new one contains it.
 - **Skills (E171):** `gw-update` uses `worktree add --detach` instead of `checkout` on the shared clone, prepares the branch with one `set -e` command and delegates the clone and the CHANGELOG to a subagent; `gw-selector` names the `.claude/gw/<skill>.md` notes of the `PreToolUse:Agent` hook.
 - **Merge and ids (E172, E173):** `merge-branch.sh` treats `docs/metrics/ledger.jsonl` like `merge-main.py`; `handoff.py next-id` reads the id from `docs/tasks/` when `gw.json` has no `plan`.
 - **Warning hooks (E174):** `other-repo-read.py` does not warn inside the workflow clone (`workflowClone`) and `whole-read.py` does not count the arguments of `git add/rm/mv/commit` as a read.
 - **Tests leave a trace (E175):** the `related-tests.sh` and `pre-push` log is kept when they fail, `FAIL:`/`ERROR:` names go at the end of the `tail` and `red-without-fix.sh` notes tests in the same file.
-- **Version branch (E176):** `releaseCheckBranches` and `versionBranch` accept the `v/<x.y.z>` branch; the docs say so.
+- **Version branch (E176):** `releaseCheckBranches` accepts the `v/<x.y.z>` branch (`v/*`); the docs say so. The `versionBranch` key is left for E157.
+- **Default signals (E177):** the E22 stretch of `tests/check.sh` starts with SIGINT and SIGQUIT at default also on macOS (`scripts/exec-default-signals.py`, test `tests/test_exec_default_signals.py`).
+- **GitHub Actions only on the PR to `main` (E178):** Actions runs only on the PR to `main` and on the tag; every other branch uses the local CI (`ciOnPush: false`, `python3 scripts/ci-local.py --record`); the `pre-push` keeps the failing log after emptying the variable; `0.11` retro: `gw-opt-tokens` measures with `--since <merge-base>` before `main` and `measure.py` notes when the log starts after the period; `gw-selector` gains "Before the protected branch".
 
 ## [0.10.2] - 2026-12-06
 

@@ -1213,6 +1213,7 @@ class PrePushWorktree(Base):
         code, out = p.push("origin", "feature")
         self.assertNotEqual(code, 0, out)
         self.assertNotIn("noise20\n", out)
+        self.assertIn("noise60", out)
         self.assertIn("pre-push: failing tests (checkFailNames):\nFAIL: test_alpha (m.C)", out)
         self.configure(checkFailNames="")
         p.commit("names off")

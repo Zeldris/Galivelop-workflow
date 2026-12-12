@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# galivelop-workflow v0.10.2
+# galivelop-workflow v0.11.0
 """Run a command with SIGINT and SIGQUIT back at their default action.
 
 A job started with `&` by a non-interactive shell inherits those two signals as ignored, and on macOS's bash 3.2
