@@ -155,6 +155,7 @@ En este orden, porque cada paso usa el anterior.
 | E176 | Rama de versión `v/<x.y.z>`: `releaseCheckBranches` y la clave `versionBranch` (E157) aceptan `v/*`, y las docs lo dicen (P11) | 0.11 | hecho (2026-12-09) |
 | E177 | El tramo E22 de `tests/check.sh` arranca con SIGINT y SIGQUIT por defecto también en macOS (CI del PR #2) | 0.11 | hecho (2026-12-11) |
 | E178 | GitHub Actions solo en el PR a `main` y en la etiqueta; el resto de ramas, CI local (`ciOnPush: false`); arreglos del `/code-review` del bloque | 0.11 | hecho (2026-12-11) |
+| E179 | Los repos temporales de los tests no corren mantenimiento de git en segundo plano y su borrado tolera un archivo que desaparece (`maintenance.lock`, CI de macOS del PR #6; Q-74) | 0.11 | hecho (2026-12-12) |
 
 ## `0.5.1` — parche
 

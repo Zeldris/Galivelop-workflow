@@ -18,6 +18,7 @@ import tempfile
 import textwrap
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import waits
@@ -44,7 +45,10 @@ class Project:
         self.work = tmp / "work"
         gitconfig = tmp / "gitconfig"
         gitconfig.write_text("[user]\n\tname = Test\n\temail = test@example.com\n[commit]\n\tgpgsign = false\n"
-                             "[tag]\n\tgpgsign = false\n[init]\n\tdefaultBranch = main\n[advice]\n\tdetachedHead = false\n")
+                             "[tag]\n\tgpgsign = false\n[init]\n\tdefaultBranch = main\n[advice]\n\tdetachedHead = false\n"
+                             # E179: no auto maintenance or gc in the background, which removes files while a test
+                             # deletes or copies the folder (maintenance.lock on macOS)
+                             "[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n")
         self.env = {k: v for k, v in os.environ.items()
                     if not k.startswith("GIT_") and k not in ("CLAUDECODE", "CLAUDE_PROJECT_DIR", "GW_LOCAL_JSON")}
         self.env.update(GIT_CONFIG_GLOBAL=str(gitconfig), GIT_CONFIG_NOSYSTEM="1", TMPDIR=str(tmp),
@@ -108,6 +112,17 @@ class Project:
             self.git("update-ref", "refs/heads/main", sha, cwd=self.bare)
 
 
+_RMTREE_HANDLER = "onexc" if sys.version_info >= (3, 12) else "onerror"
+
+
+def _vanished_ok(func, path, exc):
+    """rmtree handler (E179): a file that a leftover background git process removed first is not an error; anything
+    else is raised again. `exc` is the exception (onexc) or the sys.exc_info() triple (onerror)."""
+    error = exc[1] if isinstance(exc, tuple) else exc
+    if not isinstance(error, FileNotFoundError):
+        raise error
+
+
 class Snapshot(unittest.TestCase):
     """E46: `build()` sets up the class's repos once, in `self.tmp`; each test gets a fresh copy of that folder at the
     same path (so remotes, worktrees and any other absolute path stay valid) and its own deep copy of the attributes
@@ -135,7 +150,7 @@ class Snapshot(unittest.TestCase):
         if path.exists():
             for d, _, _ in os.walk(path):  # a test may have left a folder read-only
                 os.chmod(d, 0o755)
-            shutil.rmtree(path)
+            shutil.rmtree(path, **{_RMTREE_HANDLER: _vanished_ok})
 
     def setUp(self):
         state = copy.deepcopy(self._state)
@@ -165,6 +180,46 @@ class SnapshotCopies(Snapshot):
 
     def test_second(self):
         self.check_fresh_and_dirty()
+
+
+class NoBackgroundGit(unittest.TestCase):
+    """E179: the test repos run no auto maintenance, and removing a folder tolerates a file that vanished first."""
+
+    def test_project_turns_off_auto_maintenance_and_gc(self):
+        with tempfile.TemporaryDirectory(prefix="gw-e179-") as d:
+            project = Project(Path(d).resolve())
+            self.assertEqual(project.git("config", "--get", "maintenance.auto").stdout.strip(), "false")
+            self.assertEqual(project.git("config", "--get", "gc.auto").stdout.strip(), "0")
+
+    def test_vanished_file_is_ignored_in_both_handler_forms(self):
+        gone = FileNotFoundError(2, "No such file or directory", "maintenance.lock")
+        _vanished_ok(os.unlink, "maintenance.lock", gone)
+        _vanished_ok(os.unlink, "maintenance.lock", (FileNotFoundError, gone, None))
+
+    def test_other_errors_are_raised_again(self):
+        denied = PermissionError(13, "Permission denied", "x")
+        for exc in (denied, (PermissionError, denied, None)):
+            with self.assertRaises(PermissionError) as raised:
+                _vanished_ok(os.unlink, "x", exc)
+            self.assertIs(raised.exception, denied)
+
+    def test_remove_survives_a_file_removed_while_it_walks(self):
+        # Python 3.13 already ignores the vanished file; 3.11 and 3.12 (macOS CI, oldest available) need the handler
+        root = Path(tempfile.mkdtemp(prefix="gw-e179-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        (root / "objects").mkdir()
+        lock = root / "objects" / "maintenance.lock"
+        lock.write_text("")
+        real_unlink = os.unlink
+
+        def racing_unlink(name, *args, **kwargs):  # another process removes the lock just before rmtree does
+            if str(name).endswith("maintenance.lock") and lock.exists():
+                real_unlink(lock)
+            return real_unlink(name, *args, **kwargs)
+
+        with unittest.mock.patch("os.unlink", racing_unlink):
+            Snapshot._remove(root)
+        self.assertFalse(root.exists())
 
 
 class Base(Snapshot):
