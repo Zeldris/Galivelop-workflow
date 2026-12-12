@@ -53,7 +53,7 @@ estorba en todos los proyectos. Lee primero [`AGENTS.md`](../../AGENTS.md) y la 
   `writing-for-agents`.
 - **Plantillas:** `tests/test_templates.py` aplica el flujo a un repo vacío y comprueba lo esperado y que repetirlo
   no cambia nada.
-- **bash 3.2** (macOS): nada de `mapfile` ni arrays asociativos. El CI corre en Linux y, en cada PR y etiqueta, también en macOS.
+- **bash 3.2** (macOS): nada de `mapfile` ni arrays asociativos. GitHub Actions corre solo en el PR a `main` y en la etiqueta (Linux y macOS); el resto de ramas, el CI local (`python3 scripts/ci-local.py --record`, `ciOnPush: false`).
 
 ## Reglas del repo (resumen de `AGENTS.md`)
 
