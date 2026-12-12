@@ -659,3 +659,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a) dejarlos en la sección 0.11 con una línea: no entraron en la 0.11.0 y pasan al roadmap 1.0.0, que se rehace tras ella (E165)
 - Answer: a
 - Answered: 2026-12-11
+
+## Q-74
+- Refs: E178
+- Status: open
+- Asked: 2026-12-12
+- Question: El CI de macOS del PR #6 salió rojo por una carrera en el borrado de repos temporales de los tests (maintenance.lock del mantenimiento en segundo plano de git). ¿a) arreglarla antes de main, o b) relanzar solo el job de macOS sin cambios?
+- Recommendation: a: arreglar la carrera (E179) en la rama, llevarla a v/0.11.0 por PR y esperar el CI nuevo del PR #6
