@@ -72,8 +72,9 @@ python3 scripts/handoff.py preflight --strict || bad  # one pass: preflight runs
 e22_out="$(mktemp "${TMPDIR:-/tmp}/gw-check-e22.XXXXXX")" || exit 1
 trap 'kill "${e22_pid:-}" 2>/dev/null; rm -f "$e22_out"' EXIT
 # `&` in a script makes the job ignore SIGINT and SIGQUIT, and a hook started by the tests could not trap them (its
-# interrupt tests would fail): the subshell restores them before exec.
-( trap - INT QUIT; exec bash tests/old-python.sh ) >"$e22_out" 2>&1 &
+# interrupt tests would fail): `trap - INT QUIT` is not enough on macOS's bash 3.2 (the CI failed on it), so the
+# job is started by a script that sets them back to their default action before exec.
+python3 scripts/exec-default-signals.py bash tests/old-python.sh >"$e22_out" 2>&1 &
 e22_pid=$!
 
 section "python"

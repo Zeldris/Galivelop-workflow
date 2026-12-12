@@ -53,7 +53,7 @@ here, it gets in the way in every project. Read [`AGENTS.md`](../../AGENTS.md) a
   `writing-for-agents` skill.
 - **Templates:** `tests/test_templates.py` applies the workflow to an empty repo, checks the expected result and that
   repeating it changes nothing.
-- **bash 3.2** (macOS): no `mapfile`, no associative arrays. CI runs on Linux and, on every PR and tag, on macOS too.
+- **bash 3.2** (macOS): no `mapfile`, no associative arrays. GitHub Actions runs only on the PR to `main` and on the tag (Linux and macOS); every other branch uses the local CI (`python3 scripts/ci-local.py --record`, `ciOnPush: false`).
 
 ## Repo rules (summary of `AGENTS.md`)
 
@@ -111,7 +111,7 @@ unfolded fragments. Keys `changelogFragments` and `changelogFragmentsDir` ([conf
 **Every change to a copyable file** (`scripts/`, `skills/`, `templates/`, `schema/`) between two releases **bumps the
 version**, a patch at least: a project that copied in between would see "local edits" it never made.
 `python3 scripts/version.py --release` checks it against the last `vX.Y.Z` tag reachable from the commit (it needs the
-tags: `git fetch --tags origin`), and this repo's `check` runs it on every push to `main` (`GW_PUSH_PROTECTED`) and in `bash scripts/check.sh` on a `version/*` branch (`releaseCheckBranches`). `python3 scripts/version.py --suggest` suggests the bump from the non-merge commits since that
+tags: `git fetch --tags origin`), and this repo's `check` runs it on every push to `main` (`GW_PUSH_PROTECTED`) and in `bash scripts/check.sh` on a `version/*` or `v/*` branch (`releaseCheckBranches`). `python3 scripts/version.py --suggest` suggests the bump from the non-merge commits since that
 tag (`feat` → minor, `fix` and `perf` → patch, `!` or `BREAKING CHANGE:` → major, minor in `0.x`) and warns when
 `plugin.json` does not match; it only suggests (exit 0) and `--release` prints the same as a warning.
 `--release` also requires every repo path quoted in backticks in the new CHANGELOG entry (`docs/…`, `scripts/…`, `CHANGELOG.md`…; read from

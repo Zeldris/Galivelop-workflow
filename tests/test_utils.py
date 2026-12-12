@@ -1271,7 +1271,11 @@ class HandoffNextId(PlanRepo):
         self.plan(self.START)
         self.assertEqual(self.next_id("INS"), (0, "INS-3"))
         self.assertEqual(self.handoff("next-id", "INS"),
-                         (2, "handoff: no plan to read task ids from; set `plan` in .claude/gw.json or pass --plan PATH"))
+                         (2, "handoff: no plan to read task ids from and no task file in the task record path; set `plan` in "
+                             ".claude/gw.json, pass --plan PATH, or create docs/tasks/<id>.md "
+                             f"(python3 {self.p.work / '.claude' / 'gw' / 'scripts' / 'task.py'} new <id>)"))
+        self.p.write("docs/tasks/INS-7.md", "# INS-7\n")  # E173: no `plan`: the id comes from the task file
+        self.assertEqual(self.handoff("next-id", "INS"), (0, "INS-8"))
         self.p.git("remote", "set-url", "origin", str(self.tmp / "gone.git"))
         code, out = self.next_id("INS", "--fetch")
         self.assertEqual(code, 1, out)
@@ -1836,6 +1840,68 @@ class MergeBranch(Base):
         self.assertEqual(code, 0, out)
         self.assertEqual(self.merge_trailers(), ["Refs: D16, D12, D13"])
         self.assertEqual(self.p.git("log", "-1", "--format=%B").stdout.count("Refs:"), 1)
+
+    def test_e172_a_dirty_ledger_in_the_tree_is_committed_alone_before_the_merge(self):
+        ledger = "docs/metrics/ledger.jsonl"
+        self.p.write(ledger, '{"n": 1}\n'); self.p.commit("ledger", env=DAY)
+        self.agent(name="agent/D16-x", path=ledger, text='{"n": 1}\n{"n": 2}\n')
+        self.p.write("other.txt", "x\n"); self.p.git("add", "other.txt"); self.p.commit("other", env=DAY)
+        (self.p.work / ledger).write_text('{"n": 1}\n{"n": 3}\n')
+        code, out = self.p.script("merge-branch.sh", "agent/D16-x", "Merge agent\n\nRefs: D16", "--reviewed")
+        self.assertNotEqual(code, 0, out)  # both sides edit the same line: a real conflict, not a dirty-tree refusal
+        self.assertIn("committed docs/metrics/ledger.jsonl before merging", out)
+        self.assertNotIn("would be overwritten", out)
+
+    def test_e172_a_spike_branch_needs_no_refs_for_the_ledger_commit(self):
+        set_config(self.p, commitRefs=True)
+        ledger = "docs/metrics/ledger.jsonl"
+        self.p.write(ledger, '{"n": 1}\n'); self.p.commit("ledger", env=DAY)
+        self.p.git("switch", "-q", "-c", "spike/y")
+        self.p.write("y.txt", "y\n"); self.p.git("add", "y.txt"); self.p.commit("spike y", env=DAY)
+        self.p.git("switch", "-q", "-c", "spike/x", "HEAD~1")
+        (self.p.work / ledger).write_text('{"n": 1}\n{"n": 2}\n')
+        code, out = self.p.script("merge-branch.sh", "spike/y", "Merge y", "--reviewed")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("no task id", out)
+        subjects = self.p.git("log", "--format=%B", "-3", "--no-merges").stdout
+        self.assertIn("chore: commit the metrics ledger before merging spike/y", subjects)
+        self.assertNotIn("Refs:", subjects.split("spike y")[0])
+
+    def test_e172_a_dirty_file_the_branch_changes_leaves_no_ledger_commit_behind(self):
+        ledger = "docs/metrics/ledger.jsonl"
+        self.p.write(ledger, '{"n": 1}\n'); self.p.write("src/a.py", "a\n"); self.p.commit("base", env=DAY)
+        self.agent(name="agent/D16-x", path="src/a.py", text="from the agent\n")
+        (self.p.work / ledger).write_text('{"n": 1}\n{"n": 2}\n')
+        (self.p.work / "src" / "a.py").write_text("dirty\n")
+        head = self.p.git("rev-parse", "HEAD").stdout
+        code, out = self.p.script("merge-branch.sh", "agent/D16-x", "Merge agent\n\nRefs: D16", "--reviewed")
+        self.assertEqual(code, 1, out)
+        self.assertNotIn("committed docs/metrics/ledger.jsonl", out)
+        self.assertEqual(self.p.git("rev-parse", "HEAD").stdout, head)
+
+    def test_e172_the_ledger_commit_subject_follows_the_docs_language(self):
+        set_config(self.p, languages={"docs": {"primary": "es"}})
+        self.p.commit("lang", env=DAY)
+        ledger = "docs/metrics/ledger.jsonl"
+        self.p.write(ledger, '{"n": 1}\n'); self.p.commit("ledger", env=DAY)
+        self.agent(name="agent/D16-x")
+        (self.p.work / ledger).write_text('{"n": 1}\n{"n": 2}\n')
+        code, out = self.p.script("merge-branch.sh", "agent/D16-x", "Fusionar\n\nRefs: D16\nSiguiente: x", "--reviewed")
+        self.assertEqual(code, 0, out)
+        self.assertIn("chore(D16): commitea el ledger de métricas antes de fusionar agent/D16-x",
+                      self.p.git("log", "--format=%s", "-3").stdout)
+
+    def test_e172_a_ledger_dirty_in_the_subagent_worktree_does_not_block_its_removal(self):
+        ledger = "docs/metrics/ledger.jsonl"
+        self.p.write(ledger, '{"n": 1}\n'); self.p.commit("ledger", env=DAY)
+        wt = self.agent(name="agent/D16-x")
+        (wt / ledger).write_text('{"n": 1}\n{"n": 2}\n')
+        code, out = self.p.script("merge-branch.sh", "agent/D16-x", "Merge agent\n\nRefs: D16", "--reviewed")
+        self.assertEqual(code, 0, out)
+        self.assertIn("ledger lines of", out)
+        self.assertNotIn("not removed", out)
+        self.assertFalse(wt.exists(), out)
+        self.assertIn('{"n": 2}', (self.p.work / ledger).read_text())
 
     def test_a_message_that_already_has_the_refs_is_left_alone(self):
         self.agent(name="agent/D16-x")

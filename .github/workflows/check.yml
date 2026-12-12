@@ -1,9 +1,11 @@
 name: Check
 
 on:
-  push:
-    branches-ignore: [main]
+  # Only this repo (usuario, 2026-12-10): GitHub runs the check where the merge is decided, a pull request into main
+  # (from the version branch v/X.Y.Z) and a tag (release.yml calls this file); every other branch is checked locally
+  # (`python3 scripts/ci-local.py --record`, `ciOnPush: false`).
   pull_request:
+    branches: [main]
   workflow_call:
 
 permissions:
@@ -13,8 +15,8 @@ jobs:
   check:
     strategy:
       matrix:
-        # Only this repo (usuario, 2026-11-30): a branch push runs Linux alone (macOS runners queue for 15 minutes and are
-        # cancelled); macOS runs on every PR and on a tag (release.yml calls this file), where the merge is decided.
+        # Only this repo (usuario, 2026-11-30): Linux alone on a branch push (none now, 2026-12-10); macOS runs on every
+        # PR into main and on a tag (release.yml calls this file), where the merge is decided.
         os: [ubuntu-latest]
         include: ${{ fromJSON(github.event_name == 'push' && github.ref_type == 'branch' && '[]' || '[{"os":"macos-latest"}]') }}
     runs-on: ${{ matrix.os }}

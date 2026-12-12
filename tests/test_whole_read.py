@@ -586,6 +586,15 @@ class Deny(Base):  # E70: wholeReadDenyPaths rejects the whole read instead of w
         self.assertIn("wholeReadDenyPaths", text)
         self.assertIn("python3 tools/plan.py", self.denial(self.bash("cat docs/plan.md")))
 
+    def test_git_add_rm_mv_commit_arguments_are_no_read_even_when_unsplit(self):  # E174
+        self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool"}))
+        self.put("docs/plan.md", 10)
+        for command in ("git add docs/plan.md 'x", "git -C . rm docs/plan.md \"x", "git mv docs/plan.md docs/p2.md 'x",
+                        "git commit -m 'x docs/plan.md", "git status && git add docs/plan.md 'x"):
+            self.assertEqual(self.bash(command), "", command)
+        text = self.denial(self.bash("git add a; cat docs/plan.md 'y"))  # another command of the line still counts
+        self.assertIn("docs/plan.md may not be read whole", text)
+
     def test_a_partial_read_or_a_filter_passes(self):
         self.write_config(dict(self.cfg, wholeReadDenyPaths={"docs/plan.md": "tool"}))
         path = self.put_lines("docs/plan.md", 40)

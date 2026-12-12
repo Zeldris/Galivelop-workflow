@@ -53,7 +53,7 @@ estorba en todos los proyectos. Lee primero [`AGENTS.md`](../../AGENTS.md) y la 
   `writing-for-agents`.
 - **Plantillas:** `tests/test_templates.py` aplica el flujo a un repo vacío y comprueba lo esperado y que repetirlo
   no cambia nada.
-- **bash 3.2** (macOS): nada de `mapfile` ni arrays asociativos. El CI corre en Linux y, en cada PR y etiqueta, también en macOS.
+- **bash 3.2** (macOS): nada de `mapfile` ni arrays asociativos. GitHub Actions corre solo en el PR a `main` y en la etiqueta (Linux y macOS); el resto de ramas, el CI local (`python3 scripts/ci-local.py --record`, `ciOnPush: false`).
 
 ## Reglas del repo (resumen de `AGENTS.md`)
 
@@ -112,7 +112,7 @@ plegar. Claves `changelogFragments` y `changelogFragmentsDir` ([config](config.m
 la versión**, aunque sea un parche: un proyecto que copió entre las dos vería «ediciones locales» que no hizo.
 `python3 scripts/version.py --release` lo comprueba contra la última etiqueta `vX.Y.Z` alcanzable desde el commit
 (necesita las etiquetas: `git fetch --tags origin`), y el `check` de este repo lo corre en cada subida a `main`
-(`GW_PUSH_PROTECTED`) y en `bash scripts/check.sh` en una rama `version/*` (`releaseCheckBranches`). `python3 scripts/version.py --suggest` sugiere el salto según los commits sin merge desde esa
+(`GW_PUSH_PROTECTED`) y en `bash scripts/check.sh` en una rama `version/*` o `v/*` (`releaseCheckBranches`). `python3 scripts/version.py --suggest` sugiere el salto según los commits sin merge desde esa
 etiqueta (`feat` → menor, `fix` y `perf` → parche, `!` o `BREAKING CHANGE:` → mayor, en la `0.x` menor) y avisa si
 `plugin.json` no casa; solo sugiere (sale con 0) y `--release` muestra lo mismo como aviso.
 `--release` también exige que cada ruta del repo citada entre comillas invertidas en la entrada nueva del CHANGELOG

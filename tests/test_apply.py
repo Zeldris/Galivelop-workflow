@@ -42,6 +42,7 @@ class Fixture:
         self.env.update(GIT_CONFIG_GLOBAL=str(gitconfig), GIT_CONFIG_NOSYSTEM="1", TMPDIR=str(tmp), HOME=str(home),
                         GW_PERSONAL_NOTES=str(tmp / "no-personal-notes"))  # never the real ~/.claude/gw/notas
         self.run("git", "init", "-q", str(self.work), cwd=tmp)
+        self.run("git", "symbolic-ref", "HEAD", "refs/heads/work")  # E169: --update refuses on protectedBranch (main)
         self.write(".claude/gw.json", json.dumps({**BASE_CONFIG, "ciYamlCheck": False, **(config or {})}, indent=2) + "\n")  # E54: --update would add the E51 entry
         self.write("check.sh", "exit 0\n")
         # The project's own log (no marker): apply.py must leave it alone. AGENTS.md and the CI file come from the
@@ -611,6 +612,31 @@ class Apply(unittest.TestCase):
         self.assertIn("PreToolUse registers a workflow command under the matcher 'Read|Bash|mcp__shell__run'", out)
         self.assertIn("kept, as it is wider than the template's", out)
         self.assertIn("delete that command from that entry", out)
+
+    def _guard_entries(self):
+        s = json.loads(self.p.read(".claude/settings.json"))
+        return s, [e for e in s["hooks"]["PreToolUse"] if any("review-before-main.sh" in h["command"] for h in e["hooks"])]
+
+    def test_old_review_guard_matcher_inside_the_new_one_is_dropped(self):  # E170
+        self.applied()
+        s, guards = self._guard_entries()
+        s["hooks"]["PreToolUse"].append({"matcher": "mcp__github__create_pull_request|Bash", "hooks": list(guards[0]["hooks"])})
+        self.p.write(".claude/settings.json", json.dumps(s))
+        out = self.applied("--update")
+        self.assertIn("removed from matcher (mcp__github__create_pull_request|Bash)", out)
+        _, guards = self._guard_entries()
+        self.assertEqual(len(guards), 1, "the guard no longer runs twice on Bash")
+
+    def test_old_review_guard_matcher_wider_than_the_new_one_is_kept_with_a_warning(self):  # E170
+        self.applied()
+        s, guards = self._guard_entries()
+        s["hooks"]["PreToolUse"].append({"matcher": "mcp__github__create_pull_request|Edit", "hooks": list(guards[0]["hooks"])})
+        self.p.write(".claude/settings.json", json.dumps(s))
+        out = self.applied("--update")
+        _, guards = self._guard_entries()
+        self.assertEqual(len(guards), 2)
+        self.assertNotIn("removed from matcher", out)
+        self.assertIn("kept, as it is wider than the template's", out)
 
     def test_070_settings_end_with_only_the_new_whole_read_matcher(self):
         self.applied()
@@ -2546,6 +2572,16 @@ class LegacyNames(unittest.TestCase):
         self.assertIsNone(paths)
         self.assertTrue(mod.name_exists(paths, "merge-branch.sh"))
 
+    def test_literal_matcher_is_compared_as_exact_names_not_as_a_regex(self):  # E170
+        spec = importlib.util.spec_from_file_location("apply_matcher", APPLY_SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertFalse(mod.matcher_contains("Bash", {"Bash", "BashOutput"}))
+        self.assertFalse(mod.matcher_contains("Agent|Task", {"TaskOutput"}))
+        self.assertTrue(mod.matcher_contains("Agent|Task", {"Task"}))
+        self.assertTrue(mod.matcher_contains("^Bash$", {"Bash"}))
+        self.assertTrue(mod.matcher_contains("^mcp__.*github.*__|^Bash$", {"mcp__github__add_issue_comment", "Bash"}))
+
     def test_name_on_disk_counts_even_if_ignored(self):
         self.p.write(".gitignore", ".claude/gw/\n")
         self.p.write(".claude/gw/scripts/merge-x.sh", "x\n")
@@ -3621,6 +3657,91 @@ class TemplateAtFallback(unittest.TestCase):
         self.assertEqual(plan.warnings, ["languages.docs.primary is 'gl' but the workflow has no templates/gl/ folder, "
                                          "so the English templates (en) are used"])
         self.plan("es").template_at("a.md", "0.1.0")  # a language with a folder says nothing
+
+
+class ProtectedAndSummary(unittest.TestCase):
+    """E169: --update refuses on protectedBranch (P1); P3: the marker-only .gw-new, --update --summary, .gitignore dups."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="gw-e169-")).resolve()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.p = Fixture(self.tmp)
+
+    def test_update_on_the_protected_branch_fails_with_the_fix_unless_allowed(self):
+        p = self.p
+        p.run("git", "symbolic-ref", "HEAD", "refs/heads/main")
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 2, out)
+        self.assertIn("current branch is main (protectedBranch)", out)
+        self.assertIn("--allow-protected", out)
+        self.assertFalse((p.work / "AGENTS.md").exists())
+        self.assertEqual(p.run_apply("--update", "--dry-run")[0], 0)  # a dry run writes nothing: allowed
+        code, out = p.run_apply("--update", "--allow-protected")
+        self.assertEqual(code, 0, out)
+        self.assertTrue((p.work / "AGENTS.md").exists())
+
+    def test_update_on_a_detached_head_fails_closed(self):
+        p = self.p
+        p.write("a.txt", "x\n")
+        p.run("git", "add", "-A")
+        p.run("git", "commit", "-qm", "x")
+        p.run("git", "checkout", "-q", "--detach")
+        code, out = p.run_apply("--update")
+        self.assertEqual(code, 2, out)
+        self.assertIn("could not be read (detached HEAD", out)
+        self.assertIn("git switch -c", out)
+        self.assertFalse((p.work / "AGENTS.md").exists())
+        self.assertEqual(p.run_apply("--update", "--allow-protected")[0], 0)
+
+    def test_init_with_update_on_the_protected_branch_writes_nothing(self):
+        p = self.p
+        p.run("git", "symbolic-ref", "HEAD", "refs/heads/main")
+        (p.work / ".claude/gw.json").unlink()
+        code, out = p.run_apply("--init", "--update", "--check-command", "true")
+        self.assertEqual(code, 2, out)
+        self.assertIn("current branch is main", out)
+        self.assertFalse((p.work / ".claude/gw.json").exists())
+
+    def test_only_marker_looks_at_the_marker_line_not_at_prose(self):
+        plan = load_apply().Plan(self.p.work, "0.2.0", True)
+        mine = "<!-- galivelop-workflow v0.1.0 -->\nsee galivelop-workflow v0.1.0 notes\n"
+        theirs = "<!-- galivelop-workflow v0.2.0 -->\nsee galivelop-workflow v0.2.0 notes\n"
+        self.p.write("a.md", mine)
+        self.assertFalse(plan.only_marker("a.md", theirs.encode()))
+        self.p.write("a.md", "<!-- galivelop-workflow v0.1.0 -->\nsame\n")
+        self.assertTrue(plan.only_marker("a.md", b"<!-- galivelop-workflow v0.2.0 -->\nsame\n"))
+
+    def test_update_on_another_branch_runs(self):
+        self.assertEqual(self.p.run_apply("--update")[0], 0)
+
+    def test_gw_new_that_only_changes_the_version_marker_says_so(self):
+        p = self.p
+        self.assertEqual(p.run_apply()[0], 0)
+        text = p.read("AGENTS.md")
+        self.assertIn("galivelop-workflow v", text)
+        import re
+        p.write("AGENTS.md", re.sub(r"galivelop-workflow v\d+\.\d+\.\d+", "galivelop-workflow v0.0.1", text, count=1))
+        code, out = p.run_apply()
+        self.assertEqual(code, 0, out)
+        self.assertIn("only the version marker changes", out)
+        self.assertNotIn("diff -w", out)
+
+    def test_update_accepts_summary_and_counts_what_it_applied(self):
+        code, out = self.p.run_apply("--update", "--summary")
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"\d+ create")
+        self.assertNotRegex(out, r"(?m)^  create ")  # no per-file listing
+        self.assertTrue((self.p.work / "AGENTS.md").exists())
+        self.assertEqual(self.p.run_apply("--summary")[0], 2)  # still refused alone
+
+    def test_gitignore_block_does_not_repeat_a_line_two_stacks_share(self):
+        p = self.p
+        p.write("setup.cfg", "\n")
+        (p.work / ".claude/gw.json").unlink()
+        code, out = p.run_apply("--init", "--check-command", "true")
+        self.assertEqual(code, 0, out)
+        lines = p.read(".gitignore").splitlines()
+        self.assertEqual(lines.count("__pycache__/"), 1, lines)
 
 
 if __name__ == "__main__":

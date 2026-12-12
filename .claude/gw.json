@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/gw.schema.json",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "schemaVersion": 2,
   "languages": {
     "code": "en",
@@ -22,6 +22,7 @@
   "pendingClosedIdCheck": true,
   "decisionsFile": "docs/records/decisions.md",
   "protectedBranch": "main",
+  "ciOnPush": false,
   "review": {
     "splitLines": 600
   },
