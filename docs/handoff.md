@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | **`0.11.0` en el PR #6 a `main`, CI relanzado** (2026-12-13): el macOS del PR #6 salió rojo por la carrera de `maintenance.lock` (Q-74 a); E179 la arregla (`3f1edc46`, arreglos del `/code-review` en `58453f52`), `Revisado: 3f7c85c6`, PR #7 (→ `harvest/0.11`) y #8 (→ `v/0.11.0`) fusionados. **Pendiente:** CI del PR #6 sobre `13c598fa` (`python3 scripts/ci-status.py --sha 13c598fa --wait`); con verde en Linux y macOS, fusionar #6 (autorizado); si sale rojo, no fusionar y leerlo con `--failed`. Luego preguntar si la release se crea a mano o con la etiqueta. `stash@{0}` se puede soltar |
+| Siguiente paso | **`0.11.0` en el PR #6 a `main`, E179 ampliado** (2026-12-13): el CI del PR #6 sobre `13c598fa` volvió a salir rojo en macOS por la misma carrera de `maintenance.lock`, ahora en `test_harvest.py` (no se fusionó). `6f661ca1` la apaga en toda la batería: `tests/check.sh` carga `tests/git-no-maintenance.sh` (config de git por entorno). **Pendiente:** check completo y `/code-review` de `6f661ca1`, `reviewed.sh`, PR a `harvest/0.11` y a `v/0.11.0`, y esperar el CI del PR #6; con verde en Linux y macOS, fusionar #6 (autorizado). Luego preguntar si la release se crea a mano o con la etiqueta |
 
 ### Fases
 
