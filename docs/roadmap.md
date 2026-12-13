@@ -156,6 +156,7 @@ En este orden, porque cada paso usa el anterior.
 | E177 | El tramo E22 de `tests/check.sh` arranca con SIGINT y SIGQUIT por defecto también en macOS (CI del PR #2) | 0.11 | hecho (2026-12-11) |
 | E178 | GitHub Actions solo en el PR a `main` y en la etiqueta; el resto de ramas, CI local (`ciOnPush: false`); arreglos del `/code-review` del bloque | 0.11 | hecho (2026-12-11) |
 | E179 | Los repos temporales de los tests no corren mantenimiento de git en segundo plano y su borrado tolera un archivo que desaparece (`maintenance.lock`, CI de macOS del PR #6; Q-74) | 0.11 | hecho (2026-12-12) |
+| E180 | `test_check_summary.test_no_fifo_is_left_in_tmpdir_after_an_interrupt` es inestable en macOS: en la tanda de Python 3.11 el check no acabó en 270 s tras el SIGINT (CI del PR #6 sobre `6fc86b4e`; Q-75) | 0.11.1 | pendiente |
 
 ## `0.5.1` — parche
 
