@@ -668,3 +668,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: arreglar la carrera (E179) en la rama, llevarla a v/0.11.0 por PR y esperar el CI nuevo del PR #6
 - Answer: a
 - Answered: 2026-12-12
+
+## Q-75
+- Refs: E179
+- Status: open
+- Asked: 2026-12-13
+- Question: El CI de macOS del PR #6 sobre 6fc86b4e falló por otra cosa: la carrera de maintenance.lock ya no aparece, pero test_check_summary.test_no_fifo_is_left_in_tmpdir_after_an_interrupt agotó su espera (270 s) en la tanda de Python 3.11; Linux en verde y en los CI anteriores esa prueba pasó. a) relanzar solo macOS (unas 2,5 h) y apuntar la prueba como inestable para 0.11.1; b) investigarla y arreglarla antes de relanzar.
+- Recommendation: a: relanzar solo el job de macOS y apuntar la prueba inestable como tarea nueva para 0.11.1
