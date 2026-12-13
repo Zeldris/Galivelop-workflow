@@ -154,6 +154,7 @@ In this order, because each step uses the previous one.
 | E176 | Version branch `v/<x.y.z>`: `releaseCheckBranches` and the `versionBranch` key (E157) accept `v/*`, and the docs say so (P11) | 0.11 | done (2026-12-09) |
 | E177 | The E22 section of `tests/check.sh` starts with SIGINT and SIGQUIT at their default also on macOS (CI of PR #2) | 0.11 | done (2026-12-11) |
 | E178 | GitHub Actions only on the PR into `main` and on the tag; every other branch, local CI (`ciOnPush: false`); fixes from the block's `/code-review` | 0.11 | done (2026-12-11) |
+| E179 | The tests' temporary repos run no background git maintenance and removing them tolerates a file that vanishes (`maintenance.lock`, macOS CI of PR #6; Q-74) | 0.11 | done (2026-12-12) |
 
 ## `0.5.1` — patch
 
