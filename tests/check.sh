@@ -4,6 +4,9 @@
 set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root" || exit 1
+# E179: no background git maintenance in any git the tests spawn (both stretches inherit it).
+# shellcheck source=tests/git-no-maintenance.sh
+. "$root/tests/git-no-maintenance.sh"
 fail=0
 # Each section that fails is named once, at the end, as `FAILED: <section>`: scripts/check.sh reads those lines
 # for its last line `CHECK FAILED: … (failed: <sections>)`.

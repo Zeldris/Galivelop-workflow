@@ -26,7 +26,7 @@ here.
 - **Rama de versión (E176):** `releaseCheckBranches` acepta la rama `v/<x.y.z>` (`v/*`); las docs lo dicen. La clave `versionBranch` queda para E157.
 - **Señales por defecto (E177):** el tramo E22 de `tests/check.sh` arranca con SIGINT y SIGQUIT por defecto también en macOS (`scripts/exec-default-signals.py`, test `tests/test_exec_default_signals.py`).
 - **GitHub Actions solo en el PR a `main` (E178):** Actions corre solo en el PR a `main` y en la etiqueta; el resto de ramas usa el CI local (`ciOnPush: false`, `python3 scripts/ci-local.py --record`); el `pre-push` conserva el registro del fallo tras vaciar la variable; retro de la `0.11`: `gw-opt-tokens` mide con `--since <merge-base>` antes de `main` y `measure.py` avisa si el log empieza después del periodo; `gw-selector` gana «Before the protected branch».
-- **Tests sin carrera en macOS (E179):** los repos temporales de los tests no corren mantenimiento de git en segundo plano (`maintenance.auto=false`, `gc.auto=0`) y su borrado tolera un archivo que desaparece (`maintenance.lock`, CI de macOS del PR #6).
+- **Tests sin carrera en macOS (E179):** la batería que corre `tests/check.sh` (el CI) no lanza mantenimiento de git en segundo plano (`maintenance.auto=false`, `gc.auto=0`, que `tests/check.sh` exporta por entorno) y su borrado tolera un archivo que desaparece (`maintenance.lock`, CI de macOS del PR #6).
 
 ### EN
 
@@ -39,7 +39,7 @@ here.
 - **Version branch (E176):** `releaseCheckBranches` accepts the `v/<x.y.z>` branch (`v/*`); the docs say so. The `versionBranch` key is left for E157.
 - **Default signals (E177):** the E22 stretch of `tests/check.sh` starts with SIGINT and SIGQUIT at default also on macOS (`scripts/exec-default-signals.py`, test `tests/test_exec_default_signals.py`).
 - **GitHub Actions only on the PR to `main` (E178):** Actions runs only on the PR to `main` and on the tag; every other branch uses the local CI (`ciOnPush: false`, `python3 scripts/ci-local.py --record`); the `pre-push` keeps the failing log after emptying the variable; `0.11` retro: `gw-opt-tokens` measures with `--since <merge-base>` before `main` and `measure.py` notes when the log starts after the period; `gw-selector` gains "Before the protected branch".
-- **No race in the macOS tests (E179):** the tests' temporary repos run no background git maintenance (`maintenance.auto=false`, `gc.auto=0`) and removing them tolerates a file that vanishes (`maintenance.lock`, macOS CI of PR #6).
+- **No race in the macOS tests (E179):** the suite run by `tests/check.sh` (the CI) runs no background git maintenance (`maintenance.auto=false`, `gc.auto=0`, exported by `tests/check.sh` through the environment) and removing them tolerates a file that vanishes (`maintenance.lock`, macOS CI of PR #6).
 
 ## [0.10.2] - 2026-12-06
 
