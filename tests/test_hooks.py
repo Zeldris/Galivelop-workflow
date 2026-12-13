@@ -149,7 +149,10 @@ class Snapshot(unittest.TestCase):
     def _remove(path):
         if path.exists():
             for d, _, _ in os.walk(path):  # a test may have left a folder read-only
-                os.chmod(d, 0o755)
+                try:
+                    os.chmod(d, 0o755)
+                except FileNotFoundError:  # a background process removed it first
+                    pass
             shutil.rmtree(path, **{_RMTREE_HANDLER: _vanished_ok})
 
     def setUp(self):
@@ -219,6 +222,31 @@ class NoBackgroundGit(unittest.TestCase):
 
         with unittest.mock.patch("os.unlink", racing_unlink):
             Snapshot._remove(root)
+        self.assertFalse(root.exists())
+
+    def test_remove_passes_the_handler_to_rmtree(self):
+        root = Path(tempfile.mkdtemp(prefix="gw-e179-"))
+        self.addCleanup(shutil.rmtree, root, True)
+        with unittest.mock.patch("shutil.rmtree") as rmtree:
+            Snapshot._remove(root)
+        rmtree.assert_called_once_with(root, **{_RMTREE_HANDLER: _vanished_ok})
+
+    def test_remove_tolerates_a_folder_that_vanished_before_chmod(self):
+        root = Path(tempfile.mkdtemp(prefix="gw-e179-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        (root / "sub").mkdir()
+        real_chmod = os.chmod
+        calls = []
+
+        def vanishing_chmod(path, mode, *args, **kwargs):
+            calls.append(path)
+            if len(calls) == 1:
+                raise FileNotFoundError(2, "No such file or directory", str(path))
+            return real_chmod(path, mode, *args, **kwargs)
+
+        with unittest.mock.patch("os.chmod", vanishing_chmod):
+            Snapshot._remove(root)
+        self.assertGreaterEqual(len(calls), 2)
         self.assertFalse(root.exists())
 
 
