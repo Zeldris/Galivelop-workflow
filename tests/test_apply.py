@@ -36,7 +36,9 @@ class Fixture:
         home.mkdir()
         gitconfig = tmp / "gitconfig"
         gitconfig.write_text("[user]\n\tname = Test\n\temail = test@example.com\n[commit]\n\tgpgsign = false\n"
-                             "[init]\n\tdefaultBranch = main\n")
+                             "[init]\n\tdefaultBranch = main\n"
+                             # E179: no auto maintenance or gc in the background (it removes files under the cleanup)
+                             "[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n")
         self.env = {k: v for k, v in os.environ.items()
                     if not k.startswith("GIT_") and k not in ("CLAUDECODE", "CLAUDE_PROJECT_DIR", "CLAUDE_CODE_REMOTE")}
         self.env.update(GIT_CONFIG_GLOBAL=str(gitconfig), GIT_CONFIG_NOSYSTEM="1", TMPDIR=str(tmp), HOME=str(home),
@@ -3585,7 +3587,7 @@ class TemplateAtFallback(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, self.tmp)
+        self.addCleanup(shutil.rmtree, self.tmp, True)  # E179: its git may run auto maintenance
         self.flow = self.tmp / "flow"
         for rel, text in (("templates/es/a.md", "es a\n"), ("templates/en/a.md", "en a\n"),
                           ("templates/en/b.md", "en b\n")):
