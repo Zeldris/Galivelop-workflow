@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Meant to be sourced (bash 3.2 compatible), not run: bash/source tests/git-no-maintenance.sh
 # E179: on macOS CI git starts detached background maintenance after commits; it races with the tests' shutil.rmtree
 # of their temporary repos and fails at random with FileNotFoundError: 'maintenance.lock'. This turns it off for every

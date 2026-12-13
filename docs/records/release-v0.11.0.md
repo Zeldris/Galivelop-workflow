@@ -39,7 +39,7 @@ quedaba abierto de la `0.11` pasa a su roadmap.
   los argumentos de `git add/rm/mv/commit`.
 - Tests con rastro (E175, E177, E179): el registro de `related-tests.sh` y del `pre-push` se conserva si fallan, con los
   `FAIL:`/`ERROR:` al final; el tramo E22 de `tests/check.sh` arranca con señales por defecto también en macOS; sus
-  repos temporales no corren mantenimiento de git en segundo plano.
+  batería de `tests/check.sh` (el CI) no lanza mantenimiento de git en segundo plano.
 - Rama de versión y CI (E176, E178): ramas `v/*` en `releaseCheckBranches`; Actions solo en el PR a `main` y en la
   etiqueta; `gw-opt-tokens` mide desde la base de la rama.
 
@@ -74,7 +74,7 @@ open in `0.11` moves to its roadmap.
   the arguments of `git add/rm/mv/commit` as a read.
 - Tests leave a trace (E175, E177, E179): the `related-tests.sh` and `pre-push` log is kept when they fail, with
   `FAIL:`/`ERROR:` last; the E22 stretch of `tests/check.sh` starts with default signals also on macOS; their
-  temporary repos run no background git maintenance.
+  `tests/check.sh` suite (the CI) runs no background git maintenance.
 - Version branch and CI (E176, E178): `v/*` branches in `releaseCheckBranches`; Actions only on the PR to `main` and
   on the tag; `gw-opt-tokens` measures from the branch base.
 ````

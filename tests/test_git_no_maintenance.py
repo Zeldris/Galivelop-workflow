@@ -41,6 +41,11 @@ class GitNoMaintenance(unittest.TestCase):
         text = (ROOT / "tests" / "check.sh").read_text()
         self.assertIn('. "$root/tests/git-no-maintenance.sh"', text)
         self.assertLess(text.index("git-no-maintenance.sh"), text.index("old-python.sh"))
+        self.assertIn("\n. \"$root/tests/git-no-maintenance.sh\"\n", text)
+        self.assertLess(text.index("git-no-maintenance.sh"), text.index("E22 runs alongside"))
+
+    def test_shellcheck_directive_first_line(self):
+        self.assertEqual(SCRIPT.read_text().splitlines()[0], "# shellcheck shell=bash")
 
 
 if __name__ == "__main__":
