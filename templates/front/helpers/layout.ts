@@ -1,4 +1,4 @@
-// galivelop-workflow v0.10.2
+// galivelop-workflow v0.11.0
 // Layout checks that need no baseline (ref-front-testing, section 3). Each failure names the element and the reason.
 import type { Locator, Page } from '@playwright/test';
 

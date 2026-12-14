@@ -56,6 +56,7 @@ class Project:
         self.env.update(GIT_CONFIG_GLOBAL=str(gitconfig), GIT_CONFIG_NOSYSTEM="1", TMPDIR=str(tmp), HOME=str(home),
                         GW_NOTAS_PERSONALES=str(tmp / "no-personal-notes"))  # never the real notes, nor an exported one
         self.run("git", "init", "-q", str(self.work), cwd=tmp)
+        self.run("git", "symbolic-ref", "HEAD", "refs/heads/work")  # E169: --update refuses on protectedBranch (main)
         self.write("check.sh", "exit 0\n")
 
     def run(self, *cmd, cwd=None):

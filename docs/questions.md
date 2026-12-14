@@ -650,3 +650,21 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: dejarlo fuera de la 0.10.2, anotado en pending
 - Answer: pendiente
 - Answered: 2026-12-03
+
+## Q-73
+- Refs: E178
+- Status: answered
+- Asked: 2026-12-11
+- Question: ¿Adónde van los ~30 evolutivos pendientes (E87-E164) de la sección 0.11 del roadmap al cerrar la 0.11.0? a) dejarlos con una línea «pasan al roadmap 1.0.0»; b) sección nueva 0.12; c) moverlos a la sección 1.0.0
+- Recommendation: a) dejarlos en la sección 0.11 con una línea: no entraron en la 0.11.0 y pasan al roadmap 1.0.0, que se rehace tras ella (E165)
+- Answer: a
+- Answered: 2026-12-11
+
+## Q-74
+- Refs: E178
+- Status: answered
+- Asked: 2026-12-12
+- Question: El CI de macOS del PR #6 salió rojo por una carrera en el borrado de repos temporales de los tests (maintenance.lock del mantenimiento en segundo plano de git). ¿a) arreglarla antes de main, o b) relanzar solo el job de macOS sin cambios?
+- Recommendation: a: arreglar la carrera (E179) en la rama, llevarla a v/0.11.0 por PR y esperar el CI nuevo del PR #6
+- Answer: a
+- Answered: 2026-12-12

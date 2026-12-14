@@ -288,6 +288,14 @@ class CheckSummary(unittest.TestCase):
         self.assertIn("prot=true", out)
         self.assertIn("check: branch version/1.2.0 matches releaseCheckBranches: running with GW_PUSH_PROTECTED=true", out)
 
+    def test_release_check_branches_default_covers_the_v_slash_version_branch(self):
+        self.configure(self.PROT)
+        self.git("checkout", "-q", "-b", "v/0.11.0")
+        rc, out, _ = self.run_check()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("prot=true", out)
+        self.assertIn("check: branch v/0.11.0 matches releaseCheckBranches: running with GW_PUSH_PROTECTED=true", out)
+
     def test_release_check_branches_given_value_and_empty_list(self):
         self.configure(self.PROT, release=["rel-*"])
         self.git("checkout", "-q", "-b", "rel-x/y")

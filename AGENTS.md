@@ -34,7 +34,7 @@ Cada regla de abajo que tiene un check lo nombra entre paréntesis; las demás s
 - **Al cerrar cada fase, tarea o PR**, se para y se informa de qué queda hecho y qué sigue; con la bitácora al día, se
   pide `/clear` (la bitácora basta); un «Siguiente» tras un cierre se contesta igual (`clearAfterTask`).
 - **La sesión se abre desde la carpeta del repo**; si no, no carga `.claude/settings.json` (`doctor.py` lo detecta).
-- **Al cerrar cada bloque o fase, mira el CI de la última subida** (`python3 scripts/ci-status.py`; `ciIgnore`; un
+- **Al cerrar cada bloque o fase, mira el CI** (en una rama de trabajo, el local: `python3 scripts/ci-local.py --record`; en el PR a `main`, `python3 scripts/ci-status.py`; `ciIgnore`; un
   rojo se lee con `--failed`, no con el registro entero del job; pendiente, `--wait` en segundo plano). Un CI que no arranca (sin cuota de Actions) cuenta
   como rojo y se dice al usuario. Solo si él lo confirma vale el check pasado en local sobre el mismo commit, apuntado
   en la bitácora como «comprobado solo en local»; un CI que arrancó y falló nunca se sustituye así. Para un PR,
@@ -43,8 +43,9 @@ Cada regla de abajo que tiene un check lo nombra entre paréntesis; las demás s
 
 ## Comprobar
 
-- **Check del repo:** `bash tests/check.sh` (qué comprueba, en sus `== …`); lo corre el CI en cada push que no sea a `main` (solo
-  Linux) y en cada PR y etiqueta (Linux y macOS; solo este repo, usuario 2026-11-30). El `pre-push` de una rama solo corre los tests del cambio (`branchCheck`,
+- **Check del repo:** `bash tests/check.sh` (qué comprueba, en sus `== …`); lo corre GitHub solo en el PR a `main` (de `v/X.Y.Z`) y en la
+  etiqueta (Linux y macOS; solo este repo, usuario 2026-12-10); en el resto de ramas y PR, el CI local
+  (`python3 scripts/ci-local.py --record`, `ciOnPush: false`). El `pre-push` de una rama solo corre los tests del cambio (`branchCheck`,
   D49): **antes de subir a `main` o de cerrar un bloque, `bash scripts/check.sh`**, que apunta el verde (`config.md`).
 - **Un solo archivo de tests:** `python3 -B -m unittest discover -s tests -p 'test_X.py'` (`tests/` no es un
   paquete).

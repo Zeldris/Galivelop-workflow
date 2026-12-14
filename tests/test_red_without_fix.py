@@ -148,6 +148,19 @@ class FixAt(Base):
         self.assertEqual(code, 2, out)
         self.assertIn("touch test code", out)
 
+    def test_inline_test_code_refusal_adds_the_configured_note(self):  # E175
+        self.p.write("m.py", "def helper():\n    return 1\n")
+        self.p.commit("m", env=DAY)
+        self.p.write("m.py", "def helper():\n    return 2\n\ndef test_it():\n    pass\n")
+        code, out = self.run_script("true", "m.py")
+        self.assertEqual(code, 2, out)
+        self.assertIn("note (redWithoutFix.inlineTestNote): If the test is inline in the fix file", out)
+        set_config(self.p, redWithoutFix={"inlineTestNote": ""})
+        code, out = self.run_script("true", "m.py")
+        self.assertEqual(code, 2, out)
+        self.assertIn("touch test code", out)
+        self.assertNotIn("inlineTestNote", out)
+
     def test_missing_value(self):
         code, out = self.run_script("--fix-at")
         self.assertEqual(code, 2, out)

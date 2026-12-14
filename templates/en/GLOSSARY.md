@@ -1,4 +1,4 @@
-<!-- galivelop-workflow v0.10.2 -->
+<!-- galivelop-workflow v0.11.0 -->
 # Glossary
 
 Vocabulary of {{project}}. The workflow's terms come first; the project adds its own domain terms below and keeps
