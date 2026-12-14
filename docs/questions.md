@@ -680,7 +680,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-76
 - Refs: E179
-- Status: open
+- Status: answered
 - Asked: 2026-12-14
 - Question: ¿La release v0.11.0 de GitHub se crea a mano (a) o subiendo la etiqueta v0.11.0 para que la cree release.yml (b)?
 - Recommendation: b: subir la etiqueta v0.11.0 sobre 25958268 desde aquí; si el proxy da 403, queda pendiente para una sesión local o a mano
+- Answer: c: la sube el usuario con los agentes desde una sesión local (etiqueta v0.11.0 sobre 25958268)
+- Answered: 2026-12-14

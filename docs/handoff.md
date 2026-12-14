@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.11.0` en `main`** (`25958268`, 2026-12-14; fusión del PR #6 con las tres fases hechas y el CI en verde en Linux y macOS, este tras relanzar el job por la prueba inestable E180) |
-| Siguiente paso | **`0.11.0` en `main`, release pendiente** (2026-12-14): título y cuerpo en `docs/records/release-v0.11.0.md`; falta que el usuario diga si crea la release de GitHub a mano o se sube la etiqueta `v0.11.0` sobre `25958268` (`release.yml`; si el proxy da 403, queda para una sesión local). Al publicarse, rellenar «Publicada» en ese registro. Luego: `0.11.1` con E180 (prueba inestable de `test_check_summary` en macOS), desde la última `main` |
+| Siguiente paso | **`0.11.0` en `main`, release pendiente en local** (2026-12-14, Q-76): el usuario publica la release v0.11.0 con los agentes desde una sesión local (etiqueta `v0.11.0` sobre `25958268`, `release.yml`; título y cuerpo en `docs/records/release-v0.11.0.md`). Al publicarse, rellenar «Publicada» en ese registro. Luego: `0.11.1` con E180 (prueba inestable de `test_check_summary` en macOS), desde la última `main` |
 
 ### Fases
 
