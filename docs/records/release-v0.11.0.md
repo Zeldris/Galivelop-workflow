@@ -3,7 +3,9 @@
 - **Etiqueta:** `v0.11.0`, sobre `25958268`, el commit de `main` de la fusión del PR #6 (2026-12-14; CI en verde en Linux y macOS, este tras relanzar el job).
 - **Título:** el bloque de abajo.
 - **Cuerpo:** el segundo bloque. La entrada completa está en el CHANGELOG.
-- **Publicada:** pendiente.
+- **Publicada:** 2026-12-14, 09:26 UTC, por `release.yml` al subir la etiqueta (Linux y macOS en verde); el cuerpo se sustituyó
+  después con `gh release edit` por el bloque de abajo.
+  <https://github.com/Zeldris/Galivelop-workflow/releases/tag/v0.11.0>
 
 ```text
 Galivelop-workflow v0.11.0

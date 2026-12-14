@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.11.0` en `main`** (`25958268`, 2026-12-14; fusión del PR #6 con las tres fases hechas y el CI en verde en Linux y macOS, este tras relanzar el job por la prueba inestable E180) |
-| Siguiente paso | **`0.11.0` en `main`, release pendiente en local** (2026-12-14, Q-76): el usuario publica la release v0.11.0 con los agentes desde una sesión local (etiqueta `v0.11.0` sobre `25958268`, `release.yml`; título y cuerpo en `docs/records/release-v0.11.0.md`). Al publicarse, rellenar «Publicada» en ese registro. Luego: `0.11.1` con E180 (prueba inestable de `test_check_summary` en macOS), desde la última `main` |
+| Siguiente paso | **`0.11.1`** con E180 (prueba inestable de `test_check_summary` en macOS), desde la última `main`. Release `v0.11.0` publicada (2026-12-14, etiqueta sobre `25958268`) |
 
 ### Fases
 
@@ -37,11 +37,11 @@ desde una sesión local.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-10 — E178: GitHub Actions solo en el PR a main y la etiqueta (check.yml sin push, ciOnPush false, AGENTS.md); /code-review del bloque: 10 hallazgos (related-tests.sh:70, exec-default-signals.py:20, other-repo-read.py:211, apply.py:695, merge-branch.sh:253 importantes; merge-branch.sh:265/:261, check-green.sh:386, pre-push:345, handoff.py:911 leves)
-2. 2026-12-10 — E177: el tramo E22 arranca con SIGINT/SIGQUIT por defecto (exec-default-signals.py); macOS del PR #2 en verde (2026-12-10)
-3. 2026-12-09 — E176: `releaseCheckBranches` acepta `v/*` por defecto (junto a `version/*`); `versionBranch` es de E157 (P11)
-4. 2026-12-09 — E175: los tests dejan rastro: registro del `pre-push` y de `related-tests.sh` en `gw/test-logs` (`testLogKeep`), nombres `FAIL:`/`ERROR:` tras el `tail` (`checkFailNames`) y nota de `red-without-fix.sh` con tests en línea (P8a-c)
-5. 2026-12-09 — E174: `other-repo-read.py` no avisa dentro del clon del flujo (`workflowClone`/`workflowCloneAlso`) y `whole-read.py` no toma por lectura los argumentos de `git add/rm/mv/commit` en una orden que no puede partir (P7a-b)
+1. 2026-12-14 — E179: release `v0.11.0` publicada (etiqueta sobre `25958268`, `release.yml` en verde en Linux y macOS; notas bilingües en `docs/records/release-v0.11.0.md`)
+2. 2026-12-10 — E178: GitHub Actions solo en el PR a main y la etiqueta (check.yml sin push, ciOnPush false, AGENTS.md); /code-review del bloque: 10 hallazgos (related-tests.sh:70, exec-default-signals.py:20, other-repo-read.py:211, apply.py:695, merge-branch.sh:253 importantes; merge-branch.sh:265/:261, check-green.sh:386, pre-push:345, handoff.py:911 leves)
+3. 2026-12-10 — E177: el tramo E22 arranca con SIGINT/SIGQUIT por defecto (exec-default-signals.py); macOS del PR #2 en verde (2026-12-10)
+4. 2026-12-09 — E176: `releaseCheckBranches` acepta `v/*` por defecto (junto a `version/*`); `versionBranch` es de E157 (P11)
+5. 2026-12-09 — E175: los tests dejan rastro: registro del `pre-push` y de `related-tests.sh` en `gw/test-logs` (`testLogKeep`), nombres `FAIL:`/`ERROR:` tras el `tail` (`checkFailNames`) y nota de `red-without-fix.sh` con tests en línea (P8a-c)
 
 ## Pendiente
 
