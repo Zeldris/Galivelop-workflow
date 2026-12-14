@@ -8,11 +8,11 @@
 
 | Campo | Valor |
 |---|---|
-| Rama | **`ccr-96d7a385-yx2p8o`** (sesión 2026-12-09; con `harvest/0.11` y `ccr-d1e2d496-0vzck8` fusionadas; el trabajo de la `0.11` se sube aquí y va a `harvest/0.11` por PR). `main` = `ea99a600` = **`0.10.2`** |
+| Rama | **`ccr-96d7a385-yx2p8o`** (sesión 2026-12-09; con `harvest/0.11` y `ccr-d1e2d496-0vzck8` fusionadas; el trabajo de la `0.11` se sube aquí y va a `harvest/0.11` por PR). `main` = `25958268` = **`0.11.0`** |
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
-| Último punto estable | **`0.10.1` en `main`** (`1698d96b`, 2026-12-02; las tres fases hechas, `reviewed.sh` y subida; etiqueta `v0.10.1` sobre ese commit). Release de GitHub `v0.10.1` publicada (2026-12-02 22:49 UTC, por `release.yml`, con el cuerpo de `docs/records/release-v0.10.1.md`; el job de macOS se canceló una vez por la cola de runners y se relanzó) |
-| Siguiente paso | **`0.11.0` en el PR #6 a `main`, macOS relanzado** (2026-12-13): E179 apagó la carrera de `maintenance.lock` en toda la batería (PR #9 y #10). El CI del PR #6 sobre `6fc86b4e`: Linux en verde; macOS rojo por el tiempo agotado de `test_check_summary.test_no_fifo_is_left_in_tmpdir_after_an_interrupt` (prueba inestable, E180 para `0.11.1`). Q-75 a: se relanzó solo el job de macOS. **Pendiente:** su resultado (`gh api repos/Zeldris/Galivelop-workflow/commits/6fc86b4e713b269096fa187643f1f14d0544ba95/check-runs`); con verde en Linux y macOS, fusionar #6 (autorizado); si sale rojo, no fusionar y leerlo con `--failed` |
+| Último punto estable | **`0.11.0` en `main`** (`25958268`, 2026-12-14; fusión del PR #6 con las tres fases hechas y el CI en verde en Linux y macOS, este tras relanzar el job por la prueba inestable E180) |
+| Siguiente paso | **`0.11.0` en `main`, release pendiente** (2026-12-14): título y cuerpo en `docs/records/release-v0.11.0.md`; falta que el usuario diga si crea la release de GitHub a mano o se sube la etiqueta `v0.11.0` sobre `25958268` (`release.yml`; si el proxy da 403, queda para una sesión local). Al publicarse, rellenar «Publicada» en ese registro. Luego: `0.11.1` con E180 (prueba inestable de `test_check_summary` en macOS), desde la última `main` |
 
 ### Fases
 
