@@ -578,7 +578,7 @@ Arreglos pedidos por otros proyectos en el Buzón de `gvsd` (usuario, 2026-12-15
 | Id | Tarea | Estado |
 |---|---|---|
 | E180 | `test_check_summary.test_no_fifo_is_left_in_tmpdir_after_an_interrupt` es inestable en macOS: en la tanda de Python 3.11 el check no acabó en 270 s tras el SIGINT (CI del PR #6 sobre `6fc86b4e`; Q-75) | pendiente |
-| E181 | `before-stop.py` calla mientras haya un subagente en marcha, también si la llamada `Agent` no lleva `run_in_background` (P-mmneb7 n.º 1, P-dg6837 n.º 5) | pendiente |
+| E181 | `before-stop.py` calla mientras haya un subagente en marcha, también si la llamada `Agent` no lleva `run_in_background` (P-mmneb7 n.º 1, P-dg6837 n.º 5) | hecho (2026-12-15) |
 | E182 | `doctor.py`: el aviso de `projectSkillPrefix` se salta las skills con la marca `gvsd-skill` (P-h0qgvs, P-e1ae2w n.º 2) | pendiente |
 | E183 | `before-stop.py` reconoce `ci-status.py --wait` en segundo plano sin `--sha` y con redirección o tubería (P-tep7yf n.º 2) | pendiente |
 | E184 | `handoff.py check <ruta>` compara con la bitácora de esa ruta y no con la de `HEAD`; antes, reproducirlo (P-tep7yf n.º 3) | pendiente |

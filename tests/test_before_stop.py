@@ -798,8 +798,9 @@ class BackgroundSubagents(PushHelpers):
 
     def launch(self, ident, stamp=None, text=None, background=True):
         """The Agent tool_use (run_in_background) and its tool_result, as Claude Code 2.1.322 writes them."""
+        given = {} if background is None else {"run_in_background": background}  # None: the call leaves it out
         use = self.line("assistant", {"type": "tool_use", "id": "t-" + ident, "name": "Agent",
-                                      "input": {"prompt": "work", "run_in_background": background}}, stamp=stamp)
+                                      "input": {"prompt": "work", **given}}, stamp=stamp)
         result = self.line("user", {"type": "tool_result", "tool_use_id": "t-" + ident, "content": [
             {"type": "text", "text": text or f"Async agent launched successfully. (internal)\nagentId: {ident} "
                                               f"(internal ID)\nThe agent is working in the background."}]}, stamp=stamp)
@@ -886,6 +887,15 @@ class BackgroundSubagents(PushHelpers):
         self.assertStillBlocks(self.stop(self.transcript(self.launch("a1", background=False))))
         result_only = "".join(self.launch("a1").splitlines(True)[1:])
         self.assertStillBlocks(self.stop(self.transcript(result_only)))
+
+    def test_agent_call_without_the_key_counts_when_it_was_launched(self):
+        # E181: Claude Code launches in the background by default, so most calls carry no run_in_background
+        launch = self.launch("a1", background=None)
+        self.assertNotIn("run_in_background", launch)
+        self.assertWaits(self.stop(self.transcript(launch)), "a1")
+        self.assertStillBlocks(self.stop(self.transcript(launch, self.done("a1"))))
+        report = self.launch("a1", background=None, text="DONE: whole\nagentId: a1")  # it ran in the foreground
+        self.assertStillBlocks(self.stop(self.transcript(report)))
 
     def test_old_launch_expires_and_zero_means_never(self):
         old = "2026-01-01T00:00:00.000Z"

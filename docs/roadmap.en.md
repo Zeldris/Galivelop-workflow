@@ -577,7 +577,7 @@ Fixes other projects asked for in the `gvsd` inbox (user, 2026-12-15, Q-77). Eac
 | Id | Task | State |
 |---|---|---|
 | E180 | `test_check_summary.test_no_fifo_is_left_in_tmpdir_after_an_interrupt` is flaky on macOS: in the Python 3.11 stretch the check did not end within 270 s after the SIGINT (CI of PR #6 on `6fc86b4e`; Q-75) | pending |
-| E181 | `before-stop.py` stays quiet while a subagent is running, also when the `Agent` call carries no `run_in_background` (P-mmneb7 no. 1, P-dg6837 no. 5) | pending |
+| E181 | `before-stop.py` stays quiet while a subagent is running, also when the `Agent` call carries no `run_in_background` (P-mmneb7 no. 1, P-dg6837 no. 5) | done (2026-12-15) |
 | E182 | `doctor.py`: the `projectSkillPrefix` warning skips the skills with the `gvsd-skill` mark (P-h0qgvs, P-e1ae2w no. 2) | pending |
 | E183 | `before-stop.py` recognises a background `ci-status.py --wait` without `--sha` and with a redirection or pipe (P-tep7yf no. 2) | pending |
 | E184 | `handoff.py check <path>` compares with the log at that path, not the one in `HEAD`; reproduce it first (P-tep7yf no. 3) | pending |

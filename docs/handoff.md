@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.11.0` en `main`** (`25958268`, 2026-12-14; fusión del PR #6 con las tres fases hechas y el CI en verde en Linux y macOS, este tras relanzar el job por la prueba inestable E180) |
-| Siguiente paso | **`0.11.1`** (arreglos, E180-E191, [roadmap](roadmap.md)): empezar por E181 (`before-stop.py` solo cuenta los subagentes con `run_in_background: true`) y seguir en orden. Después, la **`0.12.0`** (evolutivos, marca y catálogo, E192-E218 y las seis que suben de la `1.0.0`; Q-77). Cada fila nombra su petición de `gvsd`: 22 aceptadas por entregar al publicar (`gvsd deliver <id> --version <v>`). Release `v0.11.0` publicada. Presupuesto de compactaciones: 2 |
+| Siguiente paso | **`0.11.1`** (arreglos, E180-E191, [roadmap](roadmap.md)): E181 hecha; sigue E182 (`doctor.py` y las skills de `gvsd`) y, en orden, hasta E191, con E180. Después, la **`0.12.0`** (evolutivos, marca y catálogo, E192-E218 y las seis que suben de la `1.0.0`; Q-77). Cada fila nombra su petición de `gvsd`: 22 aceptadas por entregar al publicar (`gvsd deliver <id> --version <v>`). Release `v0.11.0` publicada. Presupuesto de compactaciones: 2 |
 
 ### Fases
 

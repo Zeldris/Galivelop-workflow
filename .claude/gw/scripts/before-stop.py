@@ -269,8 +269,9 @@ def running_subagents(path, tail_bytes, max_age=0, now=None):
     transcripts (Claude Code 2.1.322). `path` is the hook's `transcript_path` (JSONL). Only its last `tail_bytes`
     bytes are read (a long session's transcript is huge; 0 turns the look off), and a first line the tail cut in the
     middle is dropped. In file order:
-      - start: the tool_result of an `Agent` tool_use with `input.run_in_background: true` whose text STARTS with
-        "Async agent launched successfully." gives the id in its first `agentId: <id>` line;
+      - start: the tool_result of an `Agent` tool_use whose text STARTS with "Async agent launched successfully."
+        gives the id in its first `agentId: <id>` line. The call often carries no `run_in_background` (E181: the
+        background is the default, observed 2026-12-15), so only an explicit `false` rules it out;
       - end: a `<task-notification>` with `<task-id>` and any `<status>` but `running`. It arrives as a `user` entry
         (`origin.kind` "task-notification", or no origin) or, when the main agent is mid-turn, as an `attachment`
         entry whose `attachment.type` is `queued_command` and whose `prompt` starts with it; a user entry with another
@@ -299,7 +300,7 @@ def running_subagents(path, tail_bytes, max_age=0, now=None):
     background, pending = set(), {}  # Agent tool_use ids in background; SendMessage tool_use id -> (target, before)
     for raw in lines:
         if b"agentId" not in raw and b"task-notification" not in raw and b"SendMessage" not in raw \
-                and b"run_in_background" not in raw and b"is_error" not in raw:
+                and b'"Agent"' not in raw and b"is_error" not in raw:
             continue  # cheap filter: most lines are none of these
         try:
             entry = json.loads(raw)
@@ -324,7 +325,7 @@ def running_subagents(path, tail_bytes, max_age=0, now=None):
                 continue
             kind, inp = item.get("type"), item.get("input")
             if kind == "tool_use" and isinstance(inp, dict):
-                if item.get("name") == "Agent" and inp.get("run_in_background") is True:
+                if item.get("name") == "Agent" and inp.get("run_in_background") is not False:
                     background.add(item.get("id"))
                 elif item.get("name") == "SendMessage" and isinstance(inp.get("to"), str) and inp["to"] in state:
                     pending[item.get("id")] = (inp["to"], state[inp["to"]])
