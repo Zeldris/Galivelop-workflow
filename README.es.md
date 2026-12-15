@@ -7,7 +7,7 @@ reales y generalizada para cualquier repositorio. Es la **fuente única y versio
 y plantillas: una mejora se hace una vez aquí y llega a todos los proyectos que lo usan.
 
 > **Estado: `0.11.0`, etapa 1 en rodaje.** Ya se aplica a proyectos reales con un agente de IA. Solo la última menor
-> publicada recibe parches (hoy `0.11.x`); lo nuevo va a la siguiente versión: la `1.0.0` será la versión base (la gestión visual la cubre galivelop-ade). Ver el
+> publicada recibe parches (hoy `0.11.x`); lo nuevo va a la siguiente versión, la `0.12.0`; la `1.0.0` será la versión base (la gestión visual la cubre galivelop-ade). Ver el
 > [roadmap](docs/roadmap.md), el [plan](docs/plan.md), la [bitácora](docs/handoff.md) y el [changelog](CHANGELOG.md).
 
 ## Qué resuelve

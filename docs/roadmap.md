@@ -156,7 +156,6 @@ En este orden, porque cada paso usa el anterior.
 | E177 | El tramo E22 de `tests/check.sh` arranca con SIGINT y SIGQUIT por defecto también en macOS (CI del PR #2) | 0.11 | hecho (2026-12-11) |
 | E178 | GitHub Actions solo en el PR a `main` y en la etiqueta; el resto de ramas, CI local (`ciOnPush: false`); arreglos del `/code-review` del bloque | 0.11 | hecho (2026-12-11) |
 | E179 | Los repos temporales de los tests no corren mantenimiento de git en segundo plano y su borrado tolera un archivo que desaparece (`maintenance.lock`, CI de macOS del PR #6; Q-74) | 0.11 | hecho (2026-12-12) |
-| E180 | `test_check_summary.test_no_fifo_is_left_in_tmpdir_after_an_interrupt` es inestable en macOS: en la tanda de Python 3.11 el check no acabó en 270 s tras el SIGINT (CI del PR #6 sobre `6fc86b4e`; Q-75) | 0.11.1 | pendiente |
 
 ## `0.5.1` — parche
 
@@ -534,12 +533,12 @@ Solo correcciones y revisiones, sin funciones nuevas: lo evolutivo de las recogi
 
 Funciones nuevas que no caben en la `0.10` (solo correcciones): la siguiente menor que no está en obra (usuario, 2026-11-05 y 2026-11-24).
 
-Las filas «pendiente» no entraron en la `0.11.0`: pasan al roadmap de la `1.0.0`, que se rehace tras ella; cada una lo nombra como destino (E165; usuario 2026-12-11, Q-73).
+Las filas «pendiente» no entraron en la `0.11.0`: pasan al roadmap de la `1.0.0`, que se rehace tras ella; cada una lo nombra como destino (E165; usuario 2026-12-11, Q-73); las que piden otros proyectos por `gvsd` van a la `0.12.0` (usuario 2026-12-15, Q-77).
 
 | Id | Tarea | Estado |
 |---|---|---|
-| E87 | `private-check.py` también en el `pre-commit`, con clave para apagarlo (recogida `2026-11-24`, usuario 2026-11-24; `1.0.0`) | pendiente |
-| E88 | `handoff.py show <sección>` (recogida `2026-11-24`, usuario 2026-11-24; `1.0.0`) | pendiente |
+| E87 | `private-check.py` también en el `pre-commit`, con clave para apagarlo (recogida `2026-11-24`, usuario 2026-11-24; `0.12.0`) | pendiente |
+| E88 | `handoff.py show <sección>` (recogida `2026-11-24`, usuario 2026-11-24; `0.12.0`) | pendiente |
 | E89 | `config.py set <clave> <valor>`, validado con `schema/gw.schema.json` (recogida `2026-11-24`, usuario 2026-11-24; `1.0.0`) | pendiente |
 | E90 | Clave `skillsExclude` para no instalar skills sin uso (recogida `2026-11-24`, usuario 2026-11-24; `1.0.0`) | pendiente |
 | E91 | Aviso de `/clear` por subpaso (`Findings:`), decidido junto con D176 y Q-64 (recogida `2026-11-24`, usuario 2026-11-24; `1.0.0`) | pendiente |
@@ -556,25 +555,78 @@ Las filas «pendiente» no entraron en la `0.11.0`: pasan al roadmap de la `1.0.
 | E108 | `ci-status.py --wait` (recogida de la `0.10`; usuario 2026-11-29; `0.10.1`) | hecho (2026-11-30) |
 | E109 | `gw-opt-tokens` propone partir la sesión pasado un contexto medio y un número de compactaciones (clave nueva) (recogida de la `0.10`; usuario 2026-11-29; `1.0.0`) | pendiente |
 | E110 | `doctor.py` compara las órdenes citadas en `AGENTS.md` con `check`; plantillas renderizadas de `check`; `ci-local.py` recorre los Python locales de `ciPython` (recogida de la `0.10`; usuario 2026-11-29; `1.0.0`) | pendiente |
-| E111 | `gw-media-content`: paso «Qué no se escribe» y lista ampliable de frases de metatexto en `check.py` (recogida de la `0.10`; usuario 2026-11-29; `1.0.0`) | pendiente |
-| E112 | `pre-push` de una rama corre Stylelint (`front.py`) cuando el diff toca `front.stylelintFiles` (recogida de la `0.10`; usuario 2026-11-29; `1.0.0`) | pendiente |
+| E111 | `gw-media-content`: paso «Qué no se escribe» y lista ampliable de frases de metatexto en `check.py` (recogida de la `0.10`; usuario 2026-11-29; `0.12.0`) | pendiente |
+| E112 | `pre-push` de una rama corre Stylelint (`front.py`) cuando el diff toca `front.stylelintFiles` (recogida de la `0.10`; usuario 2026-11-29; `0.12.0`) | pendiente |
 | E124 | `config.py doc <clave>`: la sección de una clave en `docs/es/config.md` o `docs/en/config.md` sin leer el archivo (`gw-opt-tokens` del bloque `0.10.1`, P4; usuario 2026-12-02; `1.0.0`) | pendiente |
 | E127 | Ledger de métricas fuera del árbol: las líneas nuevas van a `<git common dir>/gw/` y `merge-main.py` o `before-stop.py` las pasan al ledger versionado; clave para la ruta (retro de la `0.10.1`, P4; usuario 2026-12-02; `1.0.0`) | pendiente |
 | E128 | Aviso de `PreToolUse` cuando `push.sh` o `check.sh` van sin `run_in_background`; la lista de órdenes, una clave (retro de la `0.10.1`, P5; usuario 2026-12-02; `1.0.0`) | pendiente |
 | E155 | `apply.py` imprime el diff por palabras de `AGENTS.md`/`CLAUDE.md` fusionados (P3 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
 | E156 | `gw-update` (partes minor): aviso de rama cortada de la de trabajo, check antes de aplicar y claves nuevas de `gw.json` en el dry run (P4 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
-| E157 | `versionBranch` y `version.py open/close` (necesita ficha) (P5 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E157 | `versionBranch` y `version.py open/close` (necesita ficha) (P5 de la recogida `2026-12-06`; usuario 2026-12-06; `0.12.0`) | pendiente |
 | E158 | `handoff.py set-field` (P6 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
 | E159 | `review-scope.py --unreviewed` y descartar lo traído de `main` (P10 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
 | E160 | el aviso de las notas del dealer, en el arranque y en `gw-selector` (P12 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
 | E161 | `gw-init` guarda la descripción del proyecto (P17 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
 | E162 | avisos de `commit-msg` y `pre-push` (Siguiente, check en rojo, doble de `changeSize.block`) (P19 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
 | E163 | gancho `PreToolUse` contra `mv`/`cp` hacia `/dev/` (P20 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
-| E164 | desglose de conectores en `measure.py`, lectura de arranque con `recover.py --state` y aviso de `Read` sin `limit` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `1.0.0`) | pendiente |
+| E164 | desglose de conectores en `measure.py`, lectura de arranque con `recover.py --state` y aviso de `Read` sin `limit` (P13 y P15 de la recogida `2026-12-06`; usuario 2026-12-06; `0.12.0`) | pendiente |
+
+## `0.11.1` — parche
+
+Arreglos pedidos por otros proyectos en el Buzón de `gvsd` (usuario, 2026-12-15, Q-77). Cada fila nombra su petición, que se entrega al publicar.
+
+| Id | Tarea | Estado |
+|---|---|---|
+| E180 | `test_check_summary.test_no_fifo_is_left_in_tmpdir_after_an_interrupt` es inestable en macOS: en la tanda de Python 3.11 el check no acabó en 270 s tras el SIGINT (CI del PR #6 sobre `6fc86b4e`; Q-75) | pendiente |
+| E181 | `before-stop.py` calla mientras haya un subagente en marcha, también si la llamada `Agent` no lleva `run_in_background` (P-mmneb7 n.º 1, P-dg6837 n.º 5) | pendiente |
+| E182 | `doctor.py`: el aviso de `projectSkillPrefix` se salta las skills con la marca `gvsd-skill` (P-h0qgvs, P-e1ae2w n.º 2) | pendiente |
+| E183 | `before-stop.py` reconoce `ci-status.py --wait` en segundo plano sin `--sha` y con redirección o tubería (P-tep7yf n.º 2) | pendiente |
+| E184 | `handoff.py check <ruta>` compara con la bitácora de esa ruta y no con la de `HEAD`; antes, reproducirlo (P-tep7yf n.º 3) | pendiente |
+| E185 | `test-run.py` y `tests-for.py --run` importan el `tests/__init__.py` del proyecto (P-7t0fym) | pendiente |
+| E186 | `pre-push`: diagnosticar el check en rojo al crear una rama en un commit que ya está en `main`, y arreglarlo (P-hwwzdk) | pendiente |
+| E187 | `apply.py --update` pone la marca de versión en las plantillas rellenas que no cambiaron, y `gw-update` pide al subagente de lectura el texto fusionado de cada `.gw-new` (P-gr64sv n.º 1 y 2) | pendiente |
+| E188 | `check.py` de `gw-media-content` acepta `u/<nombre>` sin reglas y guiones en `r/u_…` (P-p25ncy, P-dg6837 n.º 10) | pendiente |
+| E189 | Los 9 leves abiertos de `merge-main.py` que lista galivelop-ade (P-tj55jk R4c) | pendiente |
+| E190 | `gw-opt-ai`: `log-format.md` documenta las operaciones de imagen, con un caso de `measure.py` (P-mv3kem) | pendiente |
+| E191 | Enlace al Discord de Galivelop en `README.md` y `README.es.md`, en una línea (P-mhknpf) | pendiente |
+
+## `0.12` — evolutivos del Buzón de `gvsd`
+
+Lo nuevo que piden otros proyectos, la marca y el catálogo (usuario, 2026-12-15, Q-77). También entran E87, E88, E111, E112, E157 y E164, en la tabla de la `0.11`. La `1.0.0` sigue siendo la versión base.
+
+| Id | Tarea | Estado |
+|---|---|---|
+| E192 | Clave `versionBranches`: `doctor.py` avisa de una rama de versión sin proteger y de un PR de trabajo a `main`, y la regla va en la plantilla de `AGENTS.md`; se diseña con E157 (P-31z9hn) | pendiente |
+| E193 | `review-scope.py` compara con la rama de versión de destino y no siempre con la protegida; se diseña con E157 (P-qga42k) | pendiente |
+| E194 | Gancho que, tras una fusión o una subida con la bitácora al día, dice el peso del contexto y pide `/clear`; junto con E91 (P-zw43bv, Q-243 del ADE) | pendiente |
+| E195 | Tope de llamadas de un subagente con un contador en un gancho, y el tope como clave (P-zw43bv, P-tj55jk R4a) | pendiente |
+| E196 | `whole-read.py` avisa a la tercera lectura del mismo registro y al leer la bitácora entera fuera del arranque; `merge-branch.sh --help` dice qué hace (P-zw43bv, P-dg6837 n.º 9) | pendiente |
+| E197 | Aviso de una línea de `## Workflow` de `pendingFile` que nombra código del proyecto (P-zw43bv) | pendiente |
+| E198 | `gw-selector` nombra `gw-reviewer` como único agente de revisión (P-tj55jk R4b, P-dg6837 n.º 12) | pendiente |
+| E199 | `commit-msg`: rechaza `Siguiente:`, `Findings:` o `Retries:` en un párrafo aparte y avisa si el contador de «Pendiente» no cuadra con `pendingFile` (P-dg6837 n.º 1 y 2) | pendiente |
+| E200 | `change-size`: cuenta desde el último `Findings:`, solo código y sin los archivos del flujo copiados (P-dg6837 n.º 3, P-eqgdxr n.º 1) | pendiente |
+| E201 | `review-scope.py` sin copia del flujo a mano dice «trivial» o «no trivial» y marca lo que no pudo saber (P-dg6837 n.º 4) | pendiente |
+| E202 | `recover.py --state` dice qué hacer con una sesión abierta fuera del repo y avisa de una rama de publicación por detrás de `main`; junto con E107 (P-dg6837 n.º 6) | pendiente |
+| E203 | `pre-push` no sugiere `git rebase -i` (P-dg6837 n.º 7) | pendiente |
+| E204 | `merge-branch.sh` avisa de un conflicto en la bitácora y propone la versión de la rama principal (P-dg6837 n.º 8) | pendiente |
+| E205 | Guías: la revisión empieza tras `/clear`, la plantilla de encargo del dealer y la lectura delegada de `gw-update`; antes, ver qué está ya hecho; junto con E156 (P-dg6837 n.º 11, 13 y 14) | pendiente |
+| E206 | `REVIEW.md`: sin guardas temporales en tests, datos sintéticos en los de lógica y selectores de atributo sin uso (P-dg6837 n.º 16) | pendiente |
+| E207 | `before-stop.py` no pide esperar el CI de commits intermedios de una rama que no va a `main`, y respeta `agentSignatures: false` (P-eqgdxr n.º 6, P-hf9jb7 n.º 1) | pendiente |
+| E208 | Informe de gasto que suma el ledger de varios repos de la máquina; opcional, el check dentro de `grun hold` (P-eqgdxr n.º 3) | pendiente |
+| E209 | `roadmap.py done` acepta los estados abiertos del proyecto o dice cuáles acepta, y `questions.py answer` de una cerrada sugiere `questions.py add` (P-eqgdxr n.º 4 y 8) | pendiente |
+| E210 | `red-without-fix.sh` acepta varias órdenes, y el worker entrega su salida por cada test nuevo (P-eqgdxr n.º 5) | pendiente |
+| E211 | `merge-main.py --ledger-only`, y el commit del ledger antes de `git checkout -b` (P-eqgdxr n.º 7) | pendiente |
+| E212 | Skill `retro`: con `gvsd.enabled`, envía con `gvsd send` las propuestas generales aprobadas y apunta su id (P-bx0hdb) | pendiente |
+| E213 | `gw-opt-ai` para voz: `references/speech.md`, calidad por tipo de modelo y factor de tiempo real en `measure.py` (P-2f68gs) | pendiente |
+| E214 | `pre-push` exporta al check la rama de destino de la subida (P-q5gb5r) | pendiente |
+| E215 | `doctor.py`: línea `INFO gvsd` cuando está instalado y apagado, con la orden que lo activa (P-e1ae2w n.º 1) | pendiente |
+| E216 | `pre-push` no repite el check completo cuando lo que sube es solo documentación (P-mmneb7 n.º 3) | pendiente |
+| E217 | Marca de la familia: `docs/brand.md`, `Palette:` y monograma en los README (P-00hahv) | pendiente |
+| E218 | Catálogo: `galivelop-product.json` y `docs/icon.svg` dentro de la release (P-7mh4cz) | pendiente |
 
 ## `1.0.0` — Versión base
 
-El roadmap de la 1.0.0 a la 2.0.0 se rehace tras la 0.11.0 (usuario, 2026-12-06).
+El roadmap de la 1.0.0 a la 2.0.0 se rehace tras la 0.12.0 (usuario, 2026-12-06 y 2026-12-15, Q-77).
 
 Sin MMC. Las filas siguientes son material de entrada del roadmap 1.0.0-2.0.0.
 

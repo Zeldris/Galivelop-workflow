@@ -155,7 +155,6 @@ In this order, because each step uses the previous one.
 | E177 | The E22 section of `tests/check.sh` starts with SIGINT and SIGQUIT at their default also on macOS (CI of PR #2) | 0.11 | done (2026-12-11) |
 | E178 | GitHub Actions only on the PR into `main` and on the tag; every other branch, local CI (`ciOnPush: false`); fixes from the block's `/code-review` | 0.11 | done (2026-12-11) |
 | E179 | The tests' temporary repos run no background git maintenance and removing them tolerates a file that vanishes (`maintenance.lock`, macOS CI of PR #6; Q-74) | 0.11 | done (2026-12-12) |
-| E180 | `test_check_summary.test_no_fifo_is_left_in_tmpdir_after_an_interrupt` is flaky on macOS: in the Python 3.11 stretch the check did not end within 270 s after the SIGINT (CI of PR #6 on `6fc86b4e`; Q-75) | 0.11.1 | pending |
 
 ## `0.5.1` — patch
 
@@ -533,12 +532,12 @@ Fixes and reviews only, no new features: new features from the harvests go to `0
 
 New features that do not fit `0.10` (fixes only): the next minor not in progress (user, 2026-11-05 and 2026-11-24).
 
-The "pending" rows did not make it into `0.11.0`: they move to the `1.0.0` roadmap, which is redone after it; each one names it as its destination (E165; user 2026-12-11, Q-73).
+The "pending" rows did not make it into `0.11.0`: they move to the `1.0.0` roadmap, which is redone after it; each one names it as its destination (E165; user 2026-12-11, Q-73); the ones other projects ask for through `gvsd` go to `0.12.0` (user 2026-12-15, Q-77).
 
 | Id | Task | State |
 |---|---|---|
-| E87 | `private-check.py` also in the `pre-commit`, with a key to turn it off (harvest `2026-11-24`, user 2026-11-24; `1.0.0`) | pending |
-| E88 | `handoff.py show <section>` (harvest `2026-11-24`, user 2026-11-24; `1.0.0`) | pending |
+| E87 | `private-check.py` also in the `pre-commit`, with a key to turn it off (harvest `2026-11-24`, user 2026-11-24; `0.12.0`) | pending |
+| E88 | `handoff.py show <section>` (harvest `2026-11-24`, user 2026-11-24; `0.12.0`) | pending |
 | E89 | `config.py set <key> <value>`, validated with `schema/gw.schema.json` (harvest `2026-11-24`, user 2026-11-24; `1.0.0`) | pending |
 | E90 | `skillsExclude` key to skip installing unused skills (harvest `2026-11-24`, user 2026-11-24; `1.0.0`) | pending |
 | E91 | `/clear` warning per sub-step (`Findings:`), decided together with D176 and Q-64 (harvest `2026-11-24`, user 2026-11-24; `1.0.0`) | pending |
@@ -555,25 +554,78 @@ The "pending" rows did not make it into `0.11.0`: they move to the `1.0.0` roadm
 | E108 | `ci-status.py --wait` (harvest of `0.10`; user 2026-11-29; `0.10.1`) | done (2026-11-30) |
 | E109 | `gw-opt-tokens` proposes splitting the session past an average context and a number of compactions (new key) (harvest of `0.10`; user 2026-11-29; `1.0.0`) | pending |
 | E110 | `doctor.py` compares the commands quoted in `AGENTS.md` with `check`; templates rendered from `check`; `ci-local.py` runs the local Pythons of `ciPython` (harvest of `0.10`; user 2026-11-29; `1.0.0`) | pending |
-| E111 | `gw-media-content`: "What is not written" step and an extensible list of meta-text phrases in `check.py` (harvest of `0.10`; user 2026-11-29; `1.0.0`) | pending |
-| E112 | branch `pre-push` runs Stylelint (`front.py`) when the diff touches `front.stylelintFiles` (harvest of `0.10`; user 2026-11-29; `1.0.0`) | pending |
+| E111 | `gw-media-content`: "What is not written" step and an extensible list of meta-text phrases in `check.py` (harvest of `0.10`; user 2026-11-29; `0.12.0`) | pending |
+| E112 | branch `pre-push` runs Stylelint (`front.py`) when the diff touches `front.stylelintFiles` (harvest of `0.10`; user 2026-11-29; `0.12.0`) | pending |
 | E124 | `config.py doc <key>`: one key's section of `docs/es/config.md` or `docs/en/config.md` without reading the file (`gw-opt-tokens` of the `0.10.1` block, P4; user 2026-12-02; `1.0.0`) | pending |
 | E127 | Metrics ledger outside the tree: new lines go to `<git common dir>/gw/` and `merge-main.py` or `before-stop.py` move them into the versioned ledger; a key for the path (retro of `0.10.1`, P4; user 2026-12-02; `1.0.0`) | pending |
 | E128 | `PreToolUse` warning when `push.sh` or `check.sh` run without `run_in_background`; the command list, a key (retro of `0.10.1`, P5; user 2026-12-02; `1.0.0`) | pending |
 | E155 | `apply.py` prints the word diff of the merged `AGENTS.md`/`CLAUDE.md` (P3 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
 | E156 | `gw-update` (minor parts): warning for a branch cut from the working branch, check before applying and new `gw.json` keys in the dry run (P4 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
-| E157 | `versionBranch` and `version.py open/close` (needs a task sheet) (P5 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E157 | `versionBranch` and `version.py open/close` (needs a task sheet) (P5 of the `2026-12-06` harvest; user 2026-12-06; `0.12.0`) | pending |
 | E158 | `handoff.py set-field` (P6 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
 | E159 | `review-scope.py --unreviewed` and drop what came from `main` (P10 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
 | E160 | the dealer notes notice at startup and in `gw-selector` (P12 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
 | E161 | `gw-init` saves the project description (P17 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
 | E162 | `commit-msg` and `pre-push` warnings (Siguiente, red check, double `changeSize.block`) (P19 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
 | E163 | `PreToolUse` hook against `mv`/`cp` to `/dev/` (P20 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
-| E164 | connector breakdown in `measure.py`, startup read with `recover.py --state` and a `Read` without `limit` notice (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `1.0.0`) | pending |
+| E164 | connector breakdown in `measure.py`, startup read with `recover.py --state` and a `Read` without `limit` notice (P13 y P15 of the `2026-12-06` harvest; user 2026-12-06; `0.12.0`) | pending |
+
+## `0.11.1` — patch
+
+Fixes other projects asked for in the `gvsd` inbox (user, 2026-12-15, Q-77). Each row names its request, delivered on release.
+
+| Id | Task | State |
+|---|---|---|
+| E180 | `test_check_summary.test_no_fifo_is_left_in_tmpdir_after_an_interrupt` is flaky on macOS: in the Python 3.11 stretch the check did not end within 270 s after the SIGINT (CI of PR #6 on `6fc86b4e`; Q-75) | pending |
+| E181 | `before-stop.py` stays quiet while a subagent is running, also when the `Agent` call carries no `run_in_background` (P-mmneb7 no. 1, P-dg6837 no. 5) | pending |
+| E182 | `doctor.py`: the `projectSkillPrefix` warning skips the skills with the `gvsd-skill` mark (P-h0qgvs, P-e1ae2w no. 2) | pending |
+| E183 | `before-stop.py` recognises a background `ci-status.py --wait` without `--sha` and with a redirection or pipe (P-tep7yf no. 2) | pending |
+| E184 | `handoff.py check <path>` compares with the log at that path, not the one in `HEAD`; reproduce it first (P-tep7yf no. 3) | pending |
+| E185 | `test-run.py` and `tests-for.py --run` import the project's `tests/__init__.py` (P-7t0fym) | pending |
+| E186 | `pre-push`: diagnose the red check when a branch is created on a commit already in `main`, and fix it (P-hwwzdk) | pending |
+| E187 | `apply.py --update` sets the version mark in filled-in templates that did not change, and `gw-update` asks the reading subagent for the merged text of each `.gw-new` (P-gr64sv no. 1 and 2) | pending |
+| E188 | `gw-media-content`'s `check.py` accepts `u/<name>` without rules and hyphens in `r/u_…` (P-p25ncy, P-dg6837 no. 10) | pending |
+| E189 | The 9 open minors of `merge-main.py` listed by galivelop-ade (P-tj55jk R4c) | pending |
+| E190 | `gw-opt-ai`: `log-format.md` documents the image operations, with a `measure.py` case (P-mv3kem) | pending |
+| E191 | Link to the Galivelop Discord in `README.md` and `README.es.md`, in one line (P-mhknpf) | pending |
+
+## `0.12` — features from the `gvsd` inbox
+
+The new things other projects ask for, the brand and the catalogue (user, 2026-12-15, Q-77). E87, E88, E111, E112, E157 and E164 also go in, in the `0.11` table. `1.0.0` is still the base version.
+
+| Id | Task | State |
+|---|---|---|
+| E192 | `versionBranches` key: `doctor.py` warns of an unprotected version branch and of a work PR to `main`, and the rule goes in the `AGENTS.md` template; designed with E157 (P-31z9hn) | pending |
+| E193 | `review-scope.py` compares with the target version branch, not always with the protected one; designed with E157 (P-qga42k) | pending |
+| E194 | Hook that, after a merge or push with the log up to date, tells the context weight and asks for `/clear`; together with E91 (P-zw43bv, the ADE's Q-243) | pending |
+| E195 | Subagent call cap with a counter in a hook, and the cap as a key (P-zw43bv, P-tj55jk R4a) | pending |
+| E196 | `whole-read.py` warns on the third read of the same record and when the log is read whole outside the startup; `merge-branch.sh --help` says what it does (P-zw43bv, P-dg6837 no. 9) | pending |
+| E197 | Warning for a line in `pendingFile`'s `## Workflow` that names project code (P-zw43bv) | pending |
+| E198 | `gw-selector` names `gw-reviewer` as the only review agent (P-tj55jk R4b, P-dg6837 no. 12) | pending |
+| E199 | `commit-msg`: rejects `Siguiente:`, `Findings:` or `Retries:` in a separate paragraph and warns when the Pending counter does not match `pendingFile` (P-dg6837 no. 1 and 2) | pending |
+| E200 | `change-size`: counts from the last `Findings:`, code only and without the vendored workflow files (P-dg6837 no. 3, P-eqgdxr no. 1) | pending |
+| E201 | `review-scope.py` without a workflow copy at hand says "trivial" or "not trivial" and marks what it could not know (P-dg6837 no. 4) | pending |
+| E202 | `recover.py --state` says what to do with a session opened outside the repo and warns of a release branch behind `main`; together with E107 (P-dg6837 no. 6) | pending |
+| E203 | `pre-push` does not suggest `git rebase -i` (P-dg6837 no. 7) | pending |
+| E204 | `merge-branch.sh` warns of a conflict in the log and proposes the main branch's version (P-dg6837 no. 8) | pending |
+| E205 | Guides: the review starts after `/clear`, the dealer's brief template and `gw-update`'s delegated reading; first check what is already done; together with E156 (P-dg6837 no. 11, 13 and 14) | pending |
+| E206 | `REVIEW.md`: no temporary guards in tests, synthetic data in logic tests and unused attribute selectors (P-dg6837 no. 16) | pending |
+| E207 | `before-stop.py` does not ask to wait for the CI of intermediate commits on a branch not going to `main`, and honours `agentSignatures: false` (P-eqgdxr no. 6, P-hf9jb7 no. 1) | pending |
+| E208 | Spend report that adds up the ledger of several repos on the machine; optionally, the check inside `grun hold` (P-eqgdxr no. 3) | pending |
+| E209 | `roadmap.py done` accepts the project's open statuses or says which ones it accepts, and `questions.py answer` of a closed one suggests `questions.py add` (P-eqgdxr no. 4 and 8) | pending |
+| E210 | `red-without-fix.sh` accepts several commands, and the worker returns its output for each new test (P-eqgdxr no. 5) | pending |
+| E211 | `merge-main.py --ledger-only`, and the ledger commit before `git checkout -b` (P-eqgdxr no. 7) | pending |
+| E212 | `retro` skill: with `gvsd.enabled`, sends the approved general proposals with `gvsd send` and records their id (P-bx0hdb) | pending |
+| E213 | `gw-opt-ai` for speech: `references/speech.md`, quality per model type and real-time factor in `measure.py` (P-2f68gs) | pending |
+| E214 | `pre-push` exports the push's target branch to the check (P-q5gb5r) | pending |
+| E215 | `doctor.py`: an `INFO gvsd` line when it is installed but off, with the command that turns it on (P-e1ae2w no. 1) | pending |
+| E216 | `pre-push` does not repeat the full check when the push is documentation only (P-mmneb7 no. 3) | pending |
+| E217 | Family brand: `docs/brand.md`, `Palette:` and monogram in the READMEs (P-00hahv) | pending |
+| E218 | Catalogue: `galivelop-product.json` and `docs/icon.svg` inside the release (P-7mh4cz) | pending |
 
 ## `1.0.0` — Base version
 
-The roadmap from 1.0.0 to 2.0.0 is redone after 0.11.0 (user, 2026-12-06).
+The roadmap from 1.0.0 to 2.0.0 is redone after 0.12.0 (user, 2026-12-06 and 2026-12-15, Q-77).
 
 No MMC. The rows below are input material for the 1.0.0-2.0.0 roadmap.
 

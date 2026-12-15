@@ -7,7 +7,7 @@ generalised for any repository. It is the **single, versioned source** of its sk
 an improvement is made once here and reaches every project that uses it.
 
 > **Status: `0.11.0`, stage 1 being run in.** It is already applied to real projects by an AI agent. Only the latest
-> published minor gets patches (`0.11.x` today); new work goes into the next version: `1.0.0` will be the base version (the visual management is covered by galivelop-ade). See the
+> published minor gets patches (`0.11.x` today); new work goes into the next version, `0.12.0`; `1.0.0` will be the base version (the visual management is covered by galivelop-ade). See the
 > [roadmap](docs/roadmap.en.md), the [plan](docs/plan.en.md), the [log](docs/handoff.md) and the
 > [changelog](CHANGELOG.md).
 

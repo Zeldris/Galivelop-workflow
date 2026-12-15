@@ -689,7 +689,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-77
 - Refs: E166
-- Status: open
+- Status: answered
 - Asked: 2026-12-15
 - Question: Las 24 peticiones del Buzón de gvsd están aceptadas: ¿en qué versión entra lo nuevo? a) 0.11.1 para los arreglos y abrir una 0.12.0 para lo evolutivo (cambia E165 y Q-73); b) 0.11.1 para los arreglos y lo evolutivo a la 1.0.0
 - Recommendation: a: 0.11.1 solo con arreglos (E180, P-mmneb7 n.º 1, P-h0qgvs, P-e1ae2w prefijo, P-tep7yf, P-7t0fym, P-hwwzdk, P-gr64sv, P-p25ncy, P-mv3kem, P-mhknpf, leves de merge-main.py de P-tj55jk) y una 0.12.0 nueva con los evolutivos, marca y catálogo; la 1.0.0 queda como versión base
+- Answer: a
+- Answered: 2026-12-15
