@@ -12,7 +12,7 @@
 | Check | `bash tests/check.sh` en verde en local. **El CI sí arranca** (2026-11-01, repo público). |
 | Fase en curso | **6 cerrada**. Próxima: **7. Rodaje etapa 1** |
 | Último punto estable | **`0.11.0` en `main`** (`25958268`, 2026-12-14; fusión del PR #6 con las tres fases hechas y el CI en verde en Linux y macOS, este tras relanzar el job por la prueba inestable E180) |
-| Siguiente paso | **`0.11.1`** con E180 (prueba inestable de `test_check_summary` en macOS), desde la última `main`. Release `v0.11.0` publicada (2026-12-14, etiqueta sobre `25958268`) |
+| Siguiente paso | **Q-77** (¿evolutivos de `gvsd` a una `0.12.0` nueva o a la `1.0.0`?); con la respuesta, filas en `docs/roadmap.md` y `docs/roadmap.en.md`. Después, la **`0.11.1`** desde la última `main`: `P-mmneb7` n.º 1 (`before-stop.py` solo cuenta los subagentes con `run_in_background: true`) y E180. Buzón de `gvsd` (2026-12-15): 24 peticiones aceptadas, `P-xva4sd` y `P-w9fwez` entregadas, 22 por entregar (`gvsd inbox --json`); `gvsd.enabled` activo aquí. Release `v0.11.0` publicada |
 
 ### Fases
 

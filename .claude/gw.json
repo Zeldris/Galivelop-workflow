@@ -232,5 +232,8 @@
   },
   "modes": {
     "questions": true
+  },
+  "gvsd": {
+    "enabled": true
   }
 }

@@ -571,7 +571,6 @@ El importante se arregló en D172 (el aviso de D169 solo corre en el repo del fl
   que el cierre de una tarea (commit con `Refs:` de una tarea que pasa a hecha) pida el `/clear` por regla, sin
   depender del umbral, o bajar `clearAfterTask`.
 - `0.10` · **D173 (`whole-read.py`, revisión de la fase 1 de la `0.9`):** la condición de un solo operando se evalúa antes de expandir los globs: `cat docs/*.md | head -n 200` aplica el rango a cada archivo expandido. Arreglo: aplicar el rango solo si el operando no tiene `*?[` o se expande a un único archivo.
-- `0.10.2` · **E166, pasos de P-xva4sd** (usuario, 2026-12-06): `gvsd show P-xva4sd`, `gvsd accept P-xva4sd --person` y, tras publicar, `gvsd deliver P-xva4sd --version <versión>`; piden escritura en `Zeldris/gvsd-data` (esta sesión no la tiene: `gvsd show` falla al clonar). Con ello, el aviso al portal de arriba. No se probó `gvsd inbox --ack` contra un data repo real, solo con un `gvsd` falso.
 
 
 ## De la revisión de la fase 1 de la `0.9.1` (D179)
