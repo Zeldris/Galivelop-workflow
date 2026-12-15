@@ -695,3 +695,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: 0.11.1 solo con arreglos (E180, P-mmneb7 n.º 1, P-h0qgvs, P-e1ae2w prefijo, P-tep7yf, P-7t0fym, P-hwwzdk, P-gr64sv, P-p25ncy, P-mv3kem, P-mhknpf, leves de merge-main.py de P-tj55jk) y una 0.12.0 nueva con los evolutivos, marca y catálogo; la 1.0.0 queda como versión base
 - Answer: a
 - Answered: 2026-12-15
+
+## Q-78
+- Refs: E127
+- Status: open
+- Asked: 2026-12-15
+- Question: P-tep7yf (world-maker-fantasy) solo se da por entregada con el ledger de métricas fuera del árbol (E127/E79), que hoy está en la 1.0.0: ¿a) sube a la 0.12.0, o b) se queda en la 1.0.0 y se les dice en el Hilo?
+- Recommendation: a: subir E127 (que cubre E79) a la 0.12.0 y dejar E80 y E89 en la 1.0.0
